@@ -186,9 +186,8 @@ body.menu-open .menu a { transform: none; }
 .wordmark__pink { aspect-ratio: 1050 / 248; -webkit-mask-image: url("../logo/pink.svg"); mask-image: url("../logo/pink.svg"); }
 .wordmark__room { aspect-ratio: 1342 / 248; -webkit-mask-image: url("../logo/room.svg"); mask-image: url("../logo/room.svg"); }
 .hero__foot { display: flex; justify-content: space-between; align-items: end; padding-top: 18px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
-.hero__foot a { position: relative; }
-.hero__foot a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: var(--pink); transform: scaleX(.25); transform-origin: left; transition: transform .6s var(--ease); }
-.hero__foot a:hover::after { transform: scaleX(1); }
+.hero__foot span { position: relative; }
+.hero__foot span::after { content: ""; position: absolute; left: 0; width: 25%; bottom: -3px; height: 1px; background: var(--pink); }
 .scrollcue { display: inline-flex; gap: 10px; align-items: center; }
 .scrollcue i { display: inline-block; width: 1px; height: 28px; background: var(--ink); transform-origin: top; animation: cue 2.2s var(--ease) infinite; }
 @keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
@@ -275,7 +274,7 @@ body.menu-open .menu a { transform: none; }
   background: var(--paper-2) center/cover no-repeat;
   filter: blur(1.5px); opacity: 0; transition: opacity .45s ease-out;
   /* two gradients intersected: fade in from the top and towards both side edges */
-  --fade: linear-gradient(to bottom, transparent, #000 22%), linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  --fade: linear-gradient(to bottom, transparent, #000 22%, #000 70%, transparent), linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
   -webkit-mask-image: var(--fade); -webkit-mask-composite: source-in;
   mask-image: var(--fade); mask-composite: intersect;
 }
