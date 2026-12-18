@@ -1,0 +1,18 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Raw footage and source files stay out of the repo (keep them in the shared drive)
+*.mov
+*.MOV
+*.psd
+*.ai
+/raw/
+
+# Local deploy tooling
+.vercel/
+.netlify/
+node_modules/
