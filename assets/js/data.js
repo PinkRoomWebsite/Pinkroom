@@ -234,11 +234,7 @@ window.PR_TEAM = [
 ];
 
 window.PR_CITIES = [
-  // places we've worked
   { city: "Salzburg", tz: "Europe/Vienna", coords: "47.80° N, 13.04° E" },
-  { city: "Tromsø", tz: "Europe/Oslo", coords: "69.65° N, 18.96° E" },
   { city: "London", tz: "Europe/London", coords: "51.51° N, 0.13° W" },
-  { city: "Marrakech", tz: "Africa/Casablanca", coords: "31.63° N, 7.99° W" },
-  { city: "Julian Alps", tz: "Europe/Ljubljana", coords: "46.38° N, 13.84° E" },
-  { city: "Corsica", tz: "Europe/Paris", coords: "42.04° N, 9.01° E" }
+  { city: "Nepal", tz: "Asia/Kathmandu", coords: "27.72° N, 85.32° E" }
 ];

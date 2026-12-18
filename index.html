@@ -6,13 +6,13 @@
   <title>PINK ROOM — Creative Production House, Salzburg</title>
   <meta name="claude:search" content="Prototype website for a young creative production house. A light, minimal portfolio with a large wordmark, a running world clock, a scroll-driven showreel, a project grid and index, and an about section. Paper grain texture and a custom cursor.">
   <meta name="description" content="PINK ROOM is a young creative production house from Salzburg. Concept, creative direction, film and photography — all in-house. We dare.">
-  <meta name="theme-color" content="#f4f2ed">
+  <meta name="theme-color" content="#f6f3ec">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/courier-prime-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body data-page="home">
+<body data-page="home" data-view="index">
   <div class="grain" aria-hidden="true"></div>
   <div class="cursor" aria-hidden="true"><span></span></div>
 
@@ -32,46 +32,57 @@
       <a href="#index" data-cursor="link" data-view-link="index">Index</a>
       <a href="#about" data-cursor="link">About</a>
     </nav>
-    <div class="clock" data-clock></div>
+    <div class="bar__right">
+      <div class="clock" data-clock></div>
+      <button class="bar__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu>Menu</button>
+    </div>
   </header>
+  <nav class="menu" id="menu" aria-label="Mobile">
+    <a href="#work" data-menu-link>Work</a>
+    <a href="#index" data-menu-link data-view-link="index">Index</a>
+    <a href="#about" data-menu-link>About</a>
+  </nav>
 
   <main>
     <!-- HERO -->
-    <section class="hero" aria-label="Intro">
-      <p class="hero__cph fade" data-fit>Creative Production House</p>
-
-      <div class="hero__meta fade">
-        <p>Concept, Creative Direction<br>Film &amp; Photography</p>
-        <p>Everything in-house<br>Since 2027 as an agency</p>
-        <p>Salzburg, Austria<br><span class="mute" data-coords>47.80° N, 13.04° E</span></p>
+    <section class="hero" aria-label="Intro" data-hero>
+      <div class="hero__top fade">
+        <p class="hero__cph">Creative Production House</p>
+        <p class="hero__meta">Concept, Creative Direction,<br>Film &amp; Photography. All in-house.</p>
+        <p class="hero__meta hero__loc">Salzburg, Austria<br><span class="mute" data-coords>47.80° N, 13.04° E</span></p>
       </div>
 
-      <div>
+      <div class="strip fade" aria-label="Recent work" data-strip></div>
+
+      <div class="hero__bottom">
         <h1 class="wordmark">
           <span class="sr">Pink Room</span>
           <span class="wordmark__row" aria-hidden="true">
-            <span class="mask"><span class="wordmark__pink reveal-up" style="display:block"></span></span>
-            <span class="mask"><span class="wordmark__room reveal-up" style="display:block"></span></span>
+            <span class="mask"><span class="wordmark__pink reveal-up"></span></span>
+            <span class="mask"><span class="wordmark__room reveal-up"></span></span>
           </span>
-          <span class="wordmark__dare script" aria-hidden="true" data-dare>We dare.</span>
         </h1>
         <div class="hero__foot">
           <span class="scrollcue"><i></i> Scroll</span>
-          <span>Showreel below</span>
+          <a href="#reel" data-cursor="link">Enter the Pink Room</a>
         </div>
       </div>
+
+      <!-- "We dare." hangs on the cursor and swings with weight -->
+      <svg class="dare__thread" aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0" /></svg>
+      <span class="dare script" aria-hidden="true" data-dare>We dare.</span>
     </section>
 
     <!-- SHOWREEL -->
-    <section class="reel" aria-label="Showreel">
+    <section class="reel" id="reel" aria-label="Showreel">
       <div class="reel__sticky">
         <div class="reel__frame">
-          <video src="assets/video/showreel.mp4" poster="assets/img/showreel-poster.jpg" muted loop playsinline preload="metadata" data-lazy-video></video>
+          <video src="assets/video/showreel.mp4" poster="assets/img/showreel-poster.jpg" muted loop playsinline preload="metadata" data-reel-video></video>
           <div class="reel__ui">
             <span class="label">Pink Room</span>
-            <div class="reel__title"><b>Showreel</b><span>Click for sound</span></div>
+            <div class="reel__title"><b>Showreel</b><span>Play with sound</span></div>
           </div>
-          <button class="reel__btn" data-reel="assets/video/showreel.mp4" data-cursor="link" aria-label="Play showreel with sound"></button>
+          <button class="reel__btn" type="button" data-reel-play data-cursor="link" aria-label="Play showreel with sound"></button>
         </div>
       </div>
     </section>
@@ -89,8 +100,8 @@
       <div class="section-head">
         <h2>Work<span class="script">selected</span></h2>
         <div class="view-toggle" role="group" aria-label="View">
-          <button type="button" data-view="grid" aria-pressed="true" data-cursor="link">Grid</button>
-          <button type="button" data-view="index" aria-pressed="false" data-cursor="link">Index</button>
+          <button type="button" data-view="index" aria-pressed="true" data-cursor="link">Index</button>
+          <button type="button" data-view="grid" aria-pressed="false" data-cursor="link">Grid</button>
         </div>
       </div>
       <div class="works" data-works></div>
@@ -106,18 +117,18 @@
     <section class="disc" aria-label="What we do">
       <p class="label mute">(What we do)</p>
       <ol>
-        <li class="fade"><b>Concept</b><span>Every project starts with an idea worth defending. We write it, sketch it, pitch it.</span></li>
-        <li class="fade"><b>Creative Direction</b><span>One look, one voice, from the treatment to the last social cut-down.</span></li>
-        <li class="fade"><b>Film</b><span>Campaign films, documentaries, athlete stories. Directed, shot and edited by us.</span></li>
-        <li class="fade"><b>Photography</b><span>Campaign and product stills with an analog heart and a modern eye.</span></li>
-        <li class="fade"><b>Production</b><span>Our own camera, light and grip kit. No middlemen, small crews, fast decisions.</span></li>
+        <li class="fade"><b>Concept</b><span>Every project starts with an idea worth defending. We dig into the brand, the product and the people behind it, then write treatments, moodboards and storyboards until the idea holds up on its own.</span></li>
+        <li class="fade"><b>Creative Direction</b><span>One look and one voice from the first pitch deck to the last social cut-down. We set the visual language, cast the faces, pick the locations and keep every piece of the campaign speaking the same way.</span></li>
+        <li class="fade"><b>Film</b><span>Campaign films, brand documentaries and athlete stories. Directed, shot and edited by us, from drone and followcam in deep snow to quiet interviews in the studio, finished with our own grade and sound.</span></li>
+        <li class="fade"><b>Photography</b><span>Campaign, lifestyle and product stills with an analog heart and a modern eye. We shoot alongside the film crew, so stills and motion come from the same day and feel like one story.</span></li>
+        <li class="fade"><b>Production</b><span>Our own camera, light and grip kit, plus a team that is used to long days in the mountains. Small crews, short decision paths, and no middlemen between your idea and the finished piece.</span></li>
       </ol>
     </section>
 
     <!-- ABOUT -->
     <section class="about" id="about" aria-label="About us">
       <div class="about__grid">
-        <h2 class="about__lead fade">Grew up together.<br>Now we <span class="script">dare</span> together.</h2>
+        <h2 class="about__lead fade">Met at film school.<br>Stayed for the <span class="script">mountains</span>.</h2>
         <div class="about__copy fade">
           <p>We met while studying film, moved in together and spent every free day in the mountains. Somewhere between the van trips and the late-night edits, a collective became a company.</p>
           <p>From 2027 we are PINK ROOM, a production house. Still the same five people, still between 22 and 29, still a bit too ambitious.</p>
@@ -145,10 +156,10 @@
     </div>
   </footer>
 
-  <div class="modal" role="dialog" aria-modal="true" aria-label="Film player">
-    <button class="modal__close" data-cursor="link">Close ✕</button>
-    <a class="modal__yt" href="https://youtu.be/Gbe9D8iknms" target="_blank" rel="noopener" data-cursor="link">Watch on YouTube ↗</a>
-    <div class="modal__inner"></div>
+  <div class="alti" aria-hidden="true" data-alti>
+    <span class="alti__top">3798 m</span>
+    <span class="alti__track"><span class="alti__mark"><b data-alti-val>3798 m</b></span></span>
+    <span class="alti__bot">Salzburg 424 m</span>
   </div>
   <div class="affe" aria-hidden="true"><img src="assets/img/affe.jpg" alt=""></div>
 
