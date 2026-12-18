@@ -6,7 +6,7 @@
 
   Units: metres. x runs along the long side (east on the plan), z towards the Lager (south), y up.
   Change the room here; everything else follows. Furniture is in furniture.js.
-  This was the game's first room (with the fridge intro and the crew). To play it again, set ROOM = "studio" in flight.js.
+  The game's room (with the fridge intro and the crew). bathroom.js is the other room; ROOM in flight.js picks one.
 */
 import * as THREE from "./vendor/three.min.js";
 import { Sketch, PAPER, INK, NAVY, solid } from "./sketch.js";
@@ -15,7 +15,7 @@ import { pickSpots } from "./cans.js";
 import { Intro } from "./intro.js";
 
 export const NAME = "Pink Room Studio";
-export const PLANE_SCALE = 1;
+export const PLANE_SCALE = 0.3; // 0.3 × the 5 cm plane: about 1.5 cm, fingernail sized
 export const FOG = [5, 22];
 
 export const PLAN = {
@@ -166,7 +166,7 @@ export function buildStudio() {
   return {
     group, door,
     fridgeEye: new THREE.Vector3(cx, PLAN.shelfY[0] + 0.12, fridge.min[2] + 0.07), // on the lower shelf, behind the plane
-    start: { pos: new THREE.Vector3(cx, PLAN.shelfY[0] + 0.035, fridge.max[2] - 0.14), yaw: Math.PI } // lower shelf, nose to the door
+    start: { pos: new THREE.Vector3(cx, PLAN.shelfY[0] + 0.012, fridge.max[2] - 0.14), yaw: Math.PI } // lower shelf, nose to the door
   };
 }
 

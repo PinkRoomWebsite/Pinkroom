@@ -3,7 +3,7 @@
   Opened by clicking "Do you dare?" in the footer (see main.js). Nothing here loads before that.
 
   fly(trigger)  zooms into the clicked text, plays the room's intro and starts the game.
-  ROOM picks the room: "bathroom" (now, fingernail sized plane) or "studio" (the first version, fridge intro and crew).
+  ROOM picks the room: "studio" (our studio, fridge intro and crew) or "bathroom" (the bathroom from Pascal's video).
   Collect all 5 cans (new random spots every flight): slow motion, the picture warps back to the website and you wake up.
   Keyboard: hold W to rise, let go to sink, A D to turn. Esc opens the menu, Enter quits.
   Touch: the finger is a joystick. Drag up to rise, down to sink, sideways to turn; lift the finger and you fall.
@@ -14,7 +14,7 @@ import { PAPER, clamp } from "./sketch.js";
 import { Plane } from "./plane.js";
 import { Cans } from "./cans.js";
 
-const ROOM = "bathroom";
+const ROOM = "studio";
 const KEYS = {
   fly: ["KeyW", "ArrowUp", "Space"], left: ["KeyA", "ArrowLeft"], right: ["KeyD", "ArrowRight"]
 };

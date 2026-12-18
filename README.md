@@ -71,8 +71,10 @@ Breakpoints live at the end of `style.css`: `1100px` (tablet), `820px` (phone), 
 A small game drawn like the site: ink lines on paper, the plane in pink. Nothing of it loads until someone clicks "Do you dare?".
 
 Two rooms, picked by `ROOM` at the top of `flight.js`:
-- `"bathroom"` (current): the bathroom from Pascal's video, the plane fingernail sized (about 1.5 cm). It starts on the shelf above the toilet.
-- `"studio"` (first version): our studio after the floor plan, with the fridge intro and the five of us, plane about 5 cm.
+- `"studio"` (current): our studio after the floor plan, with the fridge intro and the five of us.
+- `"bathroom"`: the bathroom from Pascal's video. It starts on the shelf above the toilet.
+
+The plane is fingernail sized (about 1.5 cm) in both rooms.
 
 Collect the 5 El Tony cans; they float at random spots every flight and each one makes you a little faster. Touch anything and you crash. All 5: slow motion, the picture warps back to the site and you wake up.
 
@@ -82,8 +84,8 @@ Controls: hold `W` (or `Space`) to rise, let go to sink, `A` / `D` turn, `Enter`
 assets/game/
 ├── flight.js            Start, zoom in/out, keyboard, menu, game loop, win sequence (slow motion, warp, waking up)
 ├── plane.js             Flight physics and the chase camera. Feel values in CONFIG at the top
-├── bathroom.js          ← ROOM (current): the bathroom, its furniture, can spots and intro
-├── studio.js            ← ROOM (first version): floor plan (Büro + Lager), pillars, beams, windows, fridge, can spots
+├── bathroom.js          ← ROOM (alternative): the bathroom, its furniture, can spots and intro
+├── studio.js            ← ROOM (current): floor plan (Büro + Lager), pillars, beams, windows, fridge, can spots
 ├── furniture.js         ← Placeholder desks, counter, sofa, shelves, cases, light stands (LAYOUT at the top)
 ├── intro.js             The studio's fridge opening scene; timings in SCRIPT
 ├── cans.js              The El Tony cans
