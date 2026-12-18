@@ -52,6 +52,7 @@ window.PR_PROJECTS = [
     location: "Studio / Lyngen Alps, Norway",
     featured: true,
     cover: "assets/img/contour-10.jpg",
+    youtube: "_FFsIvqWBr0", // The new Contour GUIDE 2.0 climbing skins
     services: ["Concept", "Creative Direction", "Photography", "Moving Image"],
     intro: "Two launches. One in the studio, one above the Arctic Circle.",
     text: [
@@ -69,6 +70,7 @@ window.PR_PROJECTS = [
     location: "Kitzsteinhorn & Stubai Glacier",
     featured: true,
     cover: "assets/img/eltony-cover.jpg",
+    youtube: "IXBIScu3sgQ", // The Austrian Freestyle Team
     services: ["Concept", "Film", "Photography"],
     intro: "Introducing the Austrian freeski team.",
     text: [
