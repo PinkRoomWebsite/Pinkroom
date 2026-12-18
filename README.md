@@ -64,28 +64,37 @@ Breakpoints live at the end of `style.css`: `1100px` (tablet), `820px` (phone), 
 1. Type `dare` anywhere on the page.
 2. Hover the top bar and type `affe`.
 
-3. Click **Do you dare?** in the footer for a bike ride through Salzburg (see below).
+3. Click **Do you dare?** in the footer for a paper plane flight through our studio (see below).
 
-## Bike ride
+## Paper plane
 
-A first-person bike ride through the real terrain around Salzburg, drawn like the site: ink lines on paper, contour lines like the logo.
-Nothing of it loads until someone clicks "Do you dare?".
+A small game drawn like the site: ink lines on paper, the plane in pink. Nothing of it loads until someone clicks "Do you dare?".
 
-Controls: `W` ride, `A` / `D` steer, `S` brake, `Space` jump, `Shift` fast, `Esc` menu, then `Enter` to quit. On phones: drag on the left half, buttons on the right.
+Two rooms, picked by `ROOM` at the top of `flight.js`:
+- `"studio"` (current): our studio after the floor plan, with the fridge intro and the five of us.
+- `"bathroom"`: the bathroom from Pascal's video. It starts on the shelf above the toilet.
+
+The plane is fingernail sized (about 1.5 cm) in both rooms.
+
+Collect the 5 El Tony cans; they float at random spots every flight and each one makes you a little faster. Touch anything and you crash. All 5: slow motion, the picture warps back to the site and you wake up.
+
+Controls: hold `W` (or `Space`) to rise, let go to sink, `A` / `D` turn, `Enter` skips the intro, `Esc` menu, then `Enter` to quit. On phones and tablets the finger is a joystick: drag up to rise, down to sink, sideways to turn.
 
 ```
 assets/game/
-├── ride.js               Start, zoom in/out, keyboard + touch, menu, game loop
-├── bike.js               Bike physics and the camera. Feel values in CONFIG at the top
-├── world.js              Builds the world: terrain, Salzach, houses, landmarks, forest, collisions
-├── salzburg.js           ← MAP: area, start point, river, towns, landmarks (latitude / longitude)
-├── ride.css              Styles of the ride (loaded on start)
-├── salzburg-height.png   Terrain heights (red × 256 + green = metres), made by tools/terrain.py
-└── vendor/three.min.js   three.js r187, only the parts we use
+├── flight.js            Start, zoom in/out, keyboard, menu, game loop, win sequence (slow motion, warp, waking up)
+├── plane.js             Flight physics and the chase camera. Feel values in CONFIG at the top
+├── bathroom.js          ← ROOM (alternative): the bathroom, its furniture, can spots and intro
+├── studio.js            ← ROOM (current): floor plan (Büro + Lager), pillars, beams, windows, fridge, can spots
+├── furniture.js         ← Placeholder desks, counter, sofa, shelves, cases, light stands (LAYOUT at the top)
+├── intro.js             The studio's fridge opening scene; timings in SCRIPT
+├── cans.js              The El Tony cans
+├── sketch.js            The drawing style: paper solids with ink outlines
+├── flight.css           Styles of the game (loaded on start)
+└── vendor/three.min.js  three.js r187, only the parts we use
 ```
 
-- The terrain is real (open elevation data, about 19.5 × 19.5 km from Freilassing to Hallein), shown at half size so a ride across takes about 12 minutes. To change the area, edit the box in `tools/terrain.py` and `salzburg.js`, then run `python3 tools/terrain.py`.
-- Houses are placed by rule inside each town circle in `salzburg.js`, not from real building data yet. Landmarks (Festung, Dom, Mirabell, Hellbrunn, Leopoldskron, Maria Plain, Gaisberg mast, Untersbergbahn, airport) are simple hand-made shapes.
+- The studio follows the floor plan "Bronx Studios EG": 1. Büro (130.54 m²) and 2. Lager (68.67 m²), at real size. Heights, pillars, beams and windows are taken from the video tour, so they are close, not exact.
 - Rebuilding three.js (only needed to update it or use more of it): add the names to `tools/three-entry.js`, then
 
   ```bash

@@ -63,7 +63,7 @@
           </span>
         </h1>
         <div class="hero__foot">
-          <span class="scrollcue"><i></i> Scroll</span>
+          <span>Scroll</span>
           <span>Enter the Pink Room</span>
         </div>
       </div>
@@ -77,10 +77,6 @@
       <div class="reel__sticky">
         <div class="reel__frame">
           <video src="assets/video/showreel.mp4" poster="assets/img/showreel-poster.jpg" muted loop playsinline preload="metadata" data-reel-video></video>
-          <div class="reel__ui">
-            <span class="label">Pink Room</span>
-            <div class="reel__title"><b>Showreel</b><span>Play with sound</span></div>
-          </div>
           <button class="reel__btn" type="button" data-reel-play data-cursor="link" aria-label="Play or pause the showreel"></button>
         </div>
       </div>
@@ -145,13 +141,16 @@
 
   <footer class="foot">
     <div class="foot__big">
-      <button class="foot__dare script" type="button" data-ride data-cursor aria-label="Do you dare? Starts a hidden bike ride">Do you dare?</button>
+      <div class="foot__dare-wrap">
+        <p class="foot__press label">Press me</p>
+        <button class="foot__dare script" type="button" data-game data-cursor aria-label="Do you dare? Press me: starts a hidden paper plane game">Do you dare?</button>
+      </div>
       <a class="foot__mark" href="#top" data-cursor="link" aria-label="Back to top" data-top></a>
     </div>
     <div class="foot__cols">
-      <p>Pink Room<br><span class="mute">Creative Production House</span></p>
-      <p>Salzburg, Austria<br><span class="mute" data-coords>47.80° N, 13.04° E</span></p>
-      <p>Contact<br><span class="mute">Coming soon</span></p>
+      <p>Pink Room<br><span class="mute">Creative<br class="phone"> Production House</span></p>
+      <p>Studio<br><span class="mute">Bräumühlweg 5a<br>5101 Lengfelden<br>Austria</span></p>
+      <p>Contact<br><a class="mute" href="mailto:contact@pinkroom-collective.com" data-cursor="link">contact@<wbr><span class="nowrap">pinkroom-collective.com</span></a></p>
       <p>© <span data-year>2026</span><br><a href="#" class="mute" data-cursor="link">Imprint</a> · <a href="#" class="mute" data-cursor="link">Privacy</a></p>
     </div>
   </footer>
