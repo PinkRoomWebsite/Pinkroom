@@ -93,9 +93,9 @@
     updateClocks();
   };
   clocks.forEach(root => {
-    root.innerHTML = `<button class="clock__btn" type="button" aria-haspopup="listbox" aria-expanded="false" title="Change city">
+    root.innerHTML = `<button class="clock__btn" type="button" aria-expanded="false" title="Change city">
         <span class="clock__dot"></span><span class="clock__city"></span><span class="clock__time"></span></button>
-      <ul class="clock__list" role="listbox">${cities.map((c, i) => `<li><button type="button" data-i="${i}">
+      <ul class="clock__list" aria-label="Choose a city">${cities.map((c, i) => `<li><button type="button" data-i="${i}">
         <span>${esc(c.city)}</span><span class="t" data-tz="${esc(c.tz)}"></span></button></li>`).join("")}</ul>`;
     const btn = $(".clock__btn", root);
     btn.addEventListener("click", e => {
