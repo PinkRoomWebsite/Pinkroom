@@ -225,12 +225,7 @@ body.menu-open .menu a { transform: none; }
 .reel__sticky { position: sticky; top: 0; height: 100svh; display: grid; place-items: center; overflow: hidden; }
 .reel__frame { position: relative; width: 100vw; height: 100svh; overflow: hidden; clip-path: inset(var(--ci, 8%) var(--cx, 8%) round var(--cr, 6px)); will-change: clip-path; background: #000; }
 .reel__frame video { width: 100%; height: 100%; object-fit: cover; transform: scale(var(--sc, 1.06)); will-change: transform; }
-.reel__ui { position: absolute; inset: var(--ci, 8%) var(--cx, 8%); display: grid; grid-template-rows: 1fr auto; padding: var(--pad); color: #fff; pointer-events: none; transition: opacity .4s; }
-.reel__title { align-self: end; display: flex; justify-content: space-between; align-items: end; gap: 20px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
-.reel__title b { font: 500 clamp(28px, 5vw, 84px)/1 var(--sans); font-stretch: 115%; letter-spacing: -.02em; text-transform: none; }
 .reel__btn { position: absolute; inset: 0; z-index: 2; }
-.reel.is-playing .reel__ui { opacity: 0; }
-.reel.has-sound:not(.is-playing) .reel__title span::after { content: " — paused"; }
 
 /* ---------- Work ---------- */
 .section-head { display: flex; justify-content: space-between; align-items: end; padding: clamp(80px, 12vh, 160px) var(--pad) 28px; border-bottom: 1px solid var(--line); margin: 0 var(--pad); padding-left: 0; padding-right: 0; }
