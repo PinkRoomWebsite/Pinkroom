@@ -5,7 +5,7 @@
   fly(trigger)  zooms into the clicked text, plays the room's intro and starts the game.
   ROOM picks the room: "studio" (our studio, fridge intro and crew) or "bathroom" (the bathroom from Pascal's video).
   Collect all 5 cans (new random spots every flight): slow motion, the picture warps back to the website and you wake up.
-  Keyboard: hold W to rise, let go to sink, A D to turn. Esc opens the menu, Enter quits.
+  Keyboard: hold W to rise, let go to sink, A D to turn, Shift for a boost (then it has to recharge). Esc menu, Enter quits.
   Touch: the finger is a joystick. Drag up to rise, down to sink, sideways to turn; lift the finger and you fall.
   Touch anything in the room and you crash.
 */
@@ -16,8 +16,9 @@ import { Cans } from "./cans.js";
 
 const ROOM = "studio";
 const KEYS = {
-  fly: ["KeyW", "ArrowUp", "Space"], left: ["KeyA", "ArrowLeft"], right: ["KeyD", "ArrowRight"]
+  fly: ["KeyW", "ArrowUp", "Space"], left: ["KeyA", "ArrowLeft"], right: ["KeyD", "ArrowRight"], boost: ["ShiftLeft", "ShiftRight"]
 };
+const BOOST_COOLDOWN = 6; // s until Shift can boost again
 const unit = v => clamp(v, -1, 1);
 const STICK = 60; // px of finger travel for a full joystick
 const SLOWMO = 0.12;
@@ -61,6 +62,7 @@ export async function fly(trigger) {
   function retry() {
     plane.place(start.pos, start.yaw);
     cans.reset(room.pickCans());
+    charge = 1;
     ui.count.textContent = 0;
     setState("ready");
   }
@@ -82,7 +84,16 @@ export async function fly(trigger) {
     e.preventDefault();
     if (down) held.add(e.code); else held.delete(e.code);
     if (down && state === "ready" && KEYS.fly.includes(e.code)) launch();
+    if (down && !e.repeat && KEYS.boost.includes(e.code)) dash();
   };
+  // Shift (or the Boost button): a boost like a can's, then BOOST_COOLDOWN seconds to recharge.
+  let charge = 1;
+  const dash = () => {
+    if (state !== "flying" || charge < 1) return;
+    plane.boost();
+    charge = 0;
+  };
+  ui.dash.addEventListener("click", dash);
   const launch = () => { plane.throw(); setState("flying"); };
 
   // Touch: wherever the finger lands is the middle of the joystick. A tap also skips, throws and retries.
@@ -155,11 +166,14 @@ export async function fly(trigger) {
       const n = Math.max(1, Math.ceil(dt / STEP)), step = (dt / n) * timeScale;
       for (let i = 0; i < n; i++) {
         clock += step;
+        charge = Math.min(1, charge + step / BOOST_COOLDOWN);
         plane.update(step, readInput());
         const got = cans.update(step, clock, state === "flying" ? plane.pos : null);
         if (got) collected();
       }
       if (state === "flying" && plane.crashed) setState("crashed");
+      ui.dash.style.setProperty("--charge", charge);
+      ui.dash.classList.toggle("is-ready", charge >= 1);
       plane.updateCamera(dt, timeScale);
     }
     renderer.render(scene, camera);
@@ -301,9 +315,10 @@ function buildUi(place, total) {
     <p class="game__caption" data-caption aria-live="polite"></p>
     <div class="game__task" data-task><p class="label">Task</p><p class="game__big">Collect all ${total} El&nbsp;Tony cans</p></div>
     <p class="game__skip label"><span class="k">Enter</span><span class="t">Tap</span> to skip</p>
-    <p class="game__hint label"><span class="k">Press W to fly out · Hold W to rise, let go to sink · A D turn · Don't touch anything · Esc menu</span><span class="t">Tap and hold to fly out · Drag up to rise, down to sink, sideways to turn · Let go and you fall</span></p>
+    <p class="game__hint label"><span class="k">Press W to fly out · Hold W to rise, let go to sink · A D turn · Shift boost · Don't touch anything · Esc menu</span><span class="t">Tap and hold to fly out · Drag up to rise, down to sink, sideways to turn · Let go and you fall</span></p>
     <div class="game__crash"><p class="game__big">Crashed</p><p class="label">Don't touch walls, floor or furniture · <span class="k">Enter</span><span class="t">Tap</span> to fly again</p></div>
     <button class="game__pause label" data-pause>Menu</button>
+    <button class="game__dash label" data-dash><span class="k">Shift</span> Boost <i></i></button>
     <div class="game__stick" aria-hidden="true"><i></i></div>
     <div class="game__menu" hidden>
       <button class="game__quit" data-quit>Quit</button>
@@ -312,7 +327,7 @@ function buildUi(place, total) {
   const $ = s => root.querySelector(s);
   return {
     root, canvas: $("canvas"), menu: $(".game__menu"), quit: $("[data-quit]"), resume: $("[data-resume]"),
-    count: $("[data-count]"), pause: $("[data-pause]"), stick: $(".game__stick"), knob: $(".game__stick i"), caption: $("[data-caption]"), task: $("[data-task]"), lids: lidsElement()
+    count: $("[data-count]"), pause: $("[data-pause]"), dash: $("[data-dash]"), stick: $(".game__stick"), knob: $(".game__stick i"), caption: $("[data-caption]"), task: $("[data-task]"), lids: lidsElement()
   };
 }
 

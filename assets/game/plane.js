@@ -26,9 +26,9 @@ const CONFIG = {
   maxFall: 1.2,      // m/s
   diveGain: 0.3,     // share of falling speed turned into forward speed
   maxSpeed: 2.0,
-  boost: 0.2,        // m/s added by each can
-  boostPush: 0.4,    // m/s² extra push for boostTime seconds after a can
-  boostTime: 1,
+  boostPush: 3,      // m/s² extra push at the start of a boost (a can or Shift): about twice as fast
+  boostTop: 1.4,     // m/s the top speed rises by at the start of a boost
+  boostTime: 3,      // s until a boost has faded out completely
   maxRoll: 0.6,      // rad (about 35°) at full A / D
   rollRate: 2.5,     // how quickly it banks
   turn: 1.1,         // rad/s at full bank
@@ -41,7 +41,7 @@ const CONFIG = {
 
 // The same plane at another size: k = 0.3 is a plane 0.3 times as big, flying 0.3 times as fast,
 // so it feels the same, just smaller (lengths and speeds scale with k, drag per metre with 1 / k).
-const LENGTHS = ["gravity", "cruise", "thrust", "climb", "headroom", "maxFall", "maxSpeed", "boost", "boostPush",
+const LENGTHS = ["gravity", "cruise", "thrust", "climb", "headroom", "maxFall", "maxSpeed", "boostPush", "boostTop",
   "scale", "radius", "throwSpeed", "camBack", "camUp", "camRadius"];
 function scaled(k) {
   const c = { ...CONFIG, drag: CONFIG.drag / k };
@@ -69,7 +69,7 @@ export class Plane {
   // Put the plane down (on the fridge shelf) facing yaw, waiting to be thrown.
   place(pos, yaw) {
     this.pos.copy(pos);
-    Object.assign(this, { yaw, pitch: 0, roll: 0, speed: 0, vy: 0, power: 0, boostLeft: 0, flying: false, crashed: false });
+    Object.assign(this, { yaw, pitch: 0, roll: 0, speed: 0, vy: 0, power: 0, boostLevel: 0, flying: false, crashed: false });
     this.trail.clear();
     this.pose();
     this.cam.pos.copy(this.chasePoint());
@@ -83,10 +83,9 @@ export class Plane {
     this.power = 1;
   }
 
+  // A boost: full push at once, then it fades out over boostTime (eased, so it lets go gently).
   boost() {
-    this.speed = Math.min(this.C.maxSpeed, this.speed + this.C.boost);
-    this.boostLeft = this.C.boostTime;
-    this.cam.fov += 4;
+    this.boostLevel = 1;
   }
 
   get kmh() { return this.speed * 3.6; }
@@ -106,10 +105,11 @@ export class Plane {
     this.vy = Math.max(this.vy, -C.maxFall);
 
     /* speed: the draft, the boost, air drag, and falling turned into speed */
-    this.boostLeft = Math.max(0, this.boostLeft - dt);
-    const push = this.power * C.thrust + (this.boostLeft > 0 ? C.boostPush : 0);
+    this.boostLevel = Math.max(0, this.boostLevel - dt / C.boostTime);
+    const boost = this.boostLevel * this.boostLevel * (3 - 2 * this.boostLevel); // smoothstep: strong first, soft fade
+    const push = this.power * C.thrust + boost * C.boostPush;
     this.speed += (push + Math.max(0, -this.vy) * C.diveGain - C.drag * this.speed ** 2) * dt;
-    this.speed = clamp(this.speed, 0, C.maxSpeed);
+    this.speed = clamp(this.speed, 0, C.maxSpeed + boost * C.boostTop);
     this.pitch = Math.atan2(this.vy, Math.max(this.speed, 0.3)); // the nose follows the flight path
 
     /* bank and turn: the turn follows the bank, so it eases in and out */
@@ -169,7 +169,7 @@ export class Plane {
     cam.lookAt(this.fwd.clone().multiplyScalar(this.C.camBack).add(this.pos));
     cam.rotateZ(this.roll * 0.3);
     const portrait = Math.min(1.45, Math.max(1, 1 / cam.aspect) ** 0.45); // a wider view on a phone held upright
-    c.fov = damp(c.fov, (this.C.fov + Math.min(1, this.speed / this.C.maxSpeed) * 8) * portrait, 3 * timeScale + 1, dt);
+    c.fov = damp(c.fov, (this.C.fov + Math.min(1.6, this.speed / this.C.maxSpeed) * 8) * portrait, 3 * timeScale + 1, dt);
     if (Math.abs(cam.fov - c.fov) > 0.01) { cam.fov = c.fov; cam.updateProjectionMatrix(); }
   }
 }
