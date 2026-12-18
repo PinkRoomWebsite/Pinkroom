@@ -20,6 +20,7 @@ const CONFIG = {
   drag: 0.4,         // air drag: with W held the plane settles at about 1.5 m/s
   climb: 0.75,       // m/s upwards while W is held
   climbEase: 2.5,    // how quickly it reaches that climb (higher = snappier)
+  powerEase: 6,      // how quickly the draft comes and goes when you press or let go of W
   headroom: 0.35,    // W stops lifting this far below the ceiling
   glide: 0.7,        // share of the pull that lift cancels at cruise speed when you let go
   maxFall: 1.2,      // m/s
@@ -68,7 +69,7 @@ export class Plane {
   // Put the plane down (on the fridge shelf) facing yaw, waiting to be thrown.
   place(pos, yaw) {
     this.pos.copy(pos);
-    Object.assign(this, { yaw, pitch: 0, roll: 0, speed: 0, vy: 0, boostLeft: 0, flying: false, crashed: false });
+    Object.assign(this, { yaw, pitch: 0, roll: 0, speed: 0, vy: 0, power: 0, boostLeft: 0, flying: false, crashed: false });
     this.trail.clear();
     this.pose();
     this.cam.pos.copy(this.chasePoint());
@@ -78,7 +79,8 @@ export class Plane {
   throw() {
     this.flying = true;
     this.speed = this.C.throwSpeed;
-    this.vy = 0.15;
+    this.vy = 0.15 * (this.world.planeScale ?? 1);
+    this.power = 1;
   }
 
   boost() {
@@ -96,13 +98,16 @@ export class Plane {
     /* up and down: W eases into a gentle climb, letting go glides down */
     const lift = Math.min(1, (this.speed / C.cruise) ** 2) * Math.cos(this.roll * 0.6); // a steep bank carries a little less
     const headroom = clamp((this.world.ceilingAt(this.pos.x, this.pos.z) - C.headroom - this.pos.y) / 0.4, -0.5, 1); // eases off under the ceiling
-    if (input.fly) this.vy = damp(this.vy, C.climb * (input.climb ?? 1) * headroom, C.climbEase, dt);
-    else this.vy -= C.gravity * (1 - C.glide * lift) * dt;
+    // power eases between 0 (gliding) and 1 (W held), so pressing and letting go blend in smoothly
+    this.power = damp(this.power, input.fly ? 1 : 0, C.powerEase, dt);
+    const climbing = (C.climb * (input.climb ?? 1) * headroom - this.vy) * C.climbEase;
+    const gliding = -C.gravity * (1 - C.glide * lift);
+    this.vy += (this.power * climbing + (1 - this.power) * gliding) * dt;
     this.vy = Math.max(this.vy, -C.maxFall);
 
     /* speed: the draft, the boost, air drag, and falling turned into speed */
     this.boostLeft = Math.max(0, this.boostLeft - dt);
-    const push = (input.fly ? C.thrust : 0) + (this.boostLeft > 0 ? C.boostPush : 0);
+    const push = this.power * C.thrust + (this.boostLeft > 0 ? C.boostPush : 0);
     this.speed += (push + Math.max(0, -this.vy) * C.diveGain - C.drag * this.speed ** 2) * dt;
     this.speed = clamp(this.speed, 0, C.maxSpeed);
     this.pitch = Math.atan2(this.vy, Math.max(this.speed, 0.3)); // the nose follows the flight path

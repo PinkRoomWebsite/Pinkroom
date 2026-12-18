@@ -130,10 +130,10 @@ export async function fly(trigger) {
     if (on) ui.quit.focus({ preventScroll: true });
   }
 
-  /* ---------- Loop: fixed physics steps, one render per frame ----------
-     Slow motion shrinks each step instead of skipping steps, so it stays as smooth as normal speed. */
+  /* ---------- Loop: every frame is split into equal physics steps of at most STEP ----------
+     No leftover time is carried between frames, so the motion never stutters; slow motion just makes the steps shorter. */
   const STEP = 1 / 120;
-  let last = performance.now(), acc = 0, shown = {};
+  let last = performance.now(), shown = {};
   renderer.setAnimationLoop(now => {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
@@ -152,14 +152,12 @@ export async function fly(trigger) {
         setState("ready");
       }
     } else {
-      acc += dt;
-      while (acc >= STEP) {
-        const step = STEP * timeScale;
+      const n = Math.max(1, Math.ceil(dt / STEP)), step = (dt / n) * timeScale;
+      for (let i = 0; i < n; i++) {
         clock += step;
         plane.update(step, readInput());
         const got = cans.update(step, clock, state === "flying" ? plane.pos : null);
         if (got) collected();
-        acc -= STEP;
       }
       if (state === "flying" && plane.crashed) setState("crashed");
       plane.updateCamera(dt, timeScale);
