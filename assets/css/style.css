@@ -173,7 +173,6 @@ body.menu-open .menu a { transform: none; }
 .hero__meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
 .hero__meta p, .hero__now { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; line-height: 1.5; }
 .hero__meta p:nth-child(2) { text-align: center; }
-.hero__sep { display: none; }
 .hero__now { display: flex; flex-direction: column; align-items: flex-end; }
 .hero__now p { margin: 0; }
 
@@ -189,9 +188,6 @@ body.menu-open .menu a { transform: none; }
 .hero__foot { display: flex; justify-content: space-between; align-items: end; padding-top: 18px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
 .hero__foot span { position: relative; }
 .hero__foot span::after { content: ""; position: absolute; left: 0; width: 25%; bottom: -3px; height: 1px; background: var(--pink); }
-.scrollcue { display: inline-flex; gap: 10px; align-items: center; }
-.scrollcue i { display: inline-block; width: 1px; height: 28px; background: var(--ink); transform-origin: top; animation: cue 2.2s var(--ease) infinite; }
-@keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
 
 /* "We dare.": a body you can grab, swing and throw (assets/js/dare.js) */
 .dare {
@@ -424,13 +420,11 @@ br.phone { display: none; }
   .bar__menu { display: block; }
   .clock__city { min-width: 0; }
   .clock__list { right: -60px; }
-  /* who we are next to the clock, what we do in one line below */
-  .hero__meta { grid-template-columns: 1fr auto; grid-template-areas: "brand now" "craft craft"; row-gap: 10px; }
+  /* who we are next to the clock */
+  .hero__meta { grid-template-columns: 1fr auto; grid-template-areas: "brand now"; }
   .hero__meta, .hero__meta p, .hero__now, .clock__btn { font-size: 9px; letter-spacing: .03em; }
   .hero__meta p:nth-child(1) { grid-area: brand; }
-  .hero__meta p:nth-child(2) { grid-area: craft; text-align: left; padding-top: 12px; border-top: 1px solid var(--line); }
-  .hero__meta p:nth-child(2) br { display: none; }
-  .hero__sep { display: inline; }
+  .hero__meta > p:nth-child(2) { display: none; } /* phones: no services line */
   .hero__now { grid-area: now; }
   .wordmark__row { flex-direction: column; align-items: flex-start; gap: 2vw; }
   .wordmark__pink, .wordmark__room { height: calc((100vw - 2 * var(--pad)) / 5.411); }
