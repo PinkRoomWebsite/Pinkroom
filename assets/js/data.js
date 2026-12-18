@@ -234,7 +234,7 @@ window.PR_TEAM = [
 ];
 
 window.PR_CITIES = [
-  { city: "Salzburg", tz: "Europe/Vienna", coords: "47.80° N, 13.04° E" },
-  { city: "London", tz: "Europe/London", coords: "51.51° N, 0.13° W" },
-  { city: "Nepal", tz: "Asia/Kathmandu", coords: "27.72° N, 85.32° E" }
+  { city: "Salzburg", tz: "Europe/Vienna" },
+  { city: "London", tz: "Europe/London" },
+  { city: "Nepal", tz: "Asia/Kathmandu" }
 ];

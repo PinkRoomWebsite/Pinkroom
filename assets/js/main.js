@@ -13,6 +13,9 @@
   const pad2 = n => String(n).padStart(2, "0");
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const small = src => src.replace(/\.jpg$/, "-sm.webp"); // the 800 px copy of every photo
+  // <img> that lets phones and small tiles load the 800 px copy
+  const pic = (src, alt, sizes, cls = "") => `<img${cls ? ` class="${cls}"` : ""} src="${esc(src)}" srcset="${esc(small(src))} 800w, ${esc(src)} 1600w" sizes="${sizes}" alt="${esc(alt)}" loading="lazy">`;
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -89,7 +92,6 @@
     ci = i; store.set("pr-city", cities[i].city);
     $$(".clock__city").forEach(el => anim ? scramble(el, cities[i].city) : (el.textContent = cities[i].city));
     $$(".clock__list li button").forEach(b => b.setAttribute("aria-current", String(+b.dataset.i === i)));
-    $$("[data-coords]").forEach(el => el.textContent = cities[i].coords);
     updateClocks();
   };
   clocks.forEach(root => {
@@ -280,10 +282,11 @@
     const featured = P.filter(p => p.featured);
     if (works) works.innerHTML = featured.map((p, i) => {
       const flips = (p.gallery || []).filter(g => g !== p.cover).slice(0, 3);
+      const sizes = i % 3 === 0 ? "100vw" : "(max-width: 820px) 100vw, 50vw"; // every third tile is full width
       return `<a class="work" href="project.html#${esc(p.slug)}" data-cursor="link">
         <div class="work__media rv">
-          <img src="${esc(p.cover)}" alt="${esc(p.client)} — ${esc(p.title)}" loading="lazy">
-          ${flips.map(f => `<img class="flip" src="${esc(f)}" alt="" loading="lazy">`).join("")}
+          ${pic(p.cover, `${p.client} — ${p.title}`, sizes)}
+          ${flips.map(f => pic(f, "", sizes, "flip")).join("")}
         </div>
         <div class="work__cap fade">
           <span class="work__num">${pad2(i + 1)}</span>
@@ -307,21 +310,35 @@
       w.addEventListener("mouseleave", () => { clearInterval(t); i = -1; fl.forEach(f => f.classList.remove("on")); });
     });
 
-    /* index (default view): hovered project shows softly blurred behind the list */
+    /* index (default view): the active project shows softly blurred behind the list.
+       Mouse: the hovered row. Touch: the row in the middle of the screen while scrolling. */
     const idx = $("[data-index]"), ixs = $(".index"), layers = $$(".index__bg");
-    if (idx) idx.insertAdjacentHTML("beforeend", P.map((p, i) => `<a class="index__row" href="project.html#${esc(p.slug)}" data-img="${esc(p.cover)}" data-cursor="link">
+    if (idx) idx.insertAdjacentHTML("beforeend", P.map((p, i) => `<a class="index__row" href="project.html#${esc(p.slug)}" data-img="${esc(innerWidth < 900 ? small(p.cover) : p.cover)}" data-cursor="link">
       <span class="n">${pad2(i + 1)}</span><span class="t">${esc(p.title)}</span><span>${esc(p.client)}</span><span>${esc(p.type)}</span><span class="y">${esc(p.year)}</span></a>`).join(""));
     if (idx && layers.length === 2) {
+      const rows = $$(".index__row[data-img]", idx);
       // two layers crossfade, so switching between projects never flashes
-      let front = 0, current = "";
-      $$(".index__row[data-img]", idx).forEach(r => r.addEventListener("mouseenter", () => {
-        ixs.classList.add("is-on");
-        if (r.dataset.img === current) return;
-        current = r.dataset.img; front = 1 - front;
+      let front = 0, current = null;
+      const show = row => {
+        ixs.classList.toggle("is-on", !!row);
+        rows.forEach(r => r.classList.toggle("is-current", r === row));
+        if (!row || row.dataset.img === current) return;
+        current = row.dataset.img; front = 1 - front;
         layers[front].style.backgroundImage = `url("${current}")`;
         layers.forEach((l, i) => l.classList.toggle("is-front", i === front));
-      }));
-      idx.addEventListener("mouseleave", () => ixs.classList.remove("is-on"));
+      };
+      if (fine) {
+        rows.forEach(r => r.addEventListener("mouseenter", () => show(r)));
+        idx.addEventListener("mouseleave", () => show(null));
+      } else {
+        const pick = () => {
+          if (document.body.dataset.view !== "index") return;
+          const mid = innerHeight / 2;
+          show(rows.find(r => { const b = r.getBoundingClientRect(); return b.top <= mid && b.bottom > mid; }) || null);
+        };
+        addEventListener("scroll", () => requestAnimationFrame(pick), { passive: true });
+        pick();
+      }
     }
 
     /* index / grid toggle */
@@ -352,34 +369,38 @@
     const p = P.find(x => x.slug === slug) || P[0];
     document.title = `${p.title} — ${p.client} — PINK ROOM`;
     const gallery = p.gallery.filter(g => g !== p.cover || p.gallery.length === 1);
-    $("[data-project]").innerHTML = `
+    const name = `${p.client} — ${p.title}`;
+    // short credit list: the basics plus optional `credits` pairs from data.js
+    const credits = [["Client", p.client], ["Project", p.type], ["Year", p.year], ["Location", p.location],
+      ["Services", p.services.join(", ")], ...(p.credits || [])];
+    // projects with a film open with the film, the others with their cover photo
+    const top = p.youtube ? `
+      <header class="p-head"><h1>${esc(p.title)}</h1><span class="label">${esc(p.client)} — ${esc(p.year)}</span></header>
+      <section class="p-film">
+        <button class="facade" type="button" data-yt="${esc(p.youtube)}" data-cursor="link" aria-label="Play the film">
+          ${p.loop ? `<video src="${esc(p.loop)}" poster="${esc(p.cover)}" muted loop playsinline autoplay></video>` : `<img src="${esc(p.cover)}" alt="">`}
+          <span>Play film ▶</span></button>
+        <a class="p-film__ext" href="https://youtu.be/${esc(p.youtube)}" target="_blank" rel="noopener">Open on YouTube ↗</a>
+      </section>` : `
       <section class="p-hero">
-        ${p.loop ? `<video src="${esc(p.loop)}" poster="${esc(p.cover)}" muted loop playsinline autoplay></video>` : `<img src="${esc(p.cover)}" alt="${esc(p.client)} — ${esc(p.title)}">`}
+        <img src="${esc(p.cover)}" alt="${esc(name)}">
         <div class="p-hero__shade"></div>
         <div class="p-hero__title"><h1>${esc(p.title)}</h1><span class="label">${esc(p.client)} — ${esc(p.year)}</span></div>
-      </section>
+      </section>`;
+    $("[data-project]").innerHTML = `${top}
       <section class="p-info">
-        <dl class="fade">
-          <dt>Client</dt><dd>${esc(p.client)}</dd>
-          <dt>Project</dt><dd>${esc(p.type)}</dd>
-          <dt>Year</dt><dd>${esc(p.year)}</dd>
-          <dt>Location</dt><dd>${esc(p.location)}</dd>
-          <dt>Services</dt><dd>${p.services.map(esc).join("<br>")}</dd>
-        </dl>
+        <dl class="p-credits fade">${credits.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
         <div class="p-text fade">
           <p class="lead">${esc(p.intro)}</p>
           ${p.text.map(t => `<p>${esc(t)}</p>`).join("")}
         </div>
       </section>
-      ${p.youtube ? `<section class="p-video"><button class="facade" type="button" data-yt="${esc(p.youtube)}" data-cursor="link" aria-label="Play film">
-          <img src="${esc(p.gallery[0] || p.cover)}" alt=""><span>Watch the film ▶</span></button>
-          <a class="p-video__ext" href="https://youtu.be/${esc(p.youtube)}" target="_blank" rel="noopener">Open on YouTube ↗</a></section>` : ""}
-      <section class="p-gallery">${gallery.map(g => `<figure class="rv"><img src="${esc(g)}" alt="${esc(p.client)} — ${esc(p.title)}" loading="lazy"></figure>`).join("")}</section>`;
+      <section class="p-gallery">${gallery.map(g => `<figure class="rv">${pic(g, name, "(max-width: 820px) 100vw, 50vw")}</figure>`).join("")}</section>`;
     const fac = $(".facade");
     fac && fac.addEventListener("click", () => {
       fac.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(fac.dataset.yt)}?autoplay=1&rel=0&modestbranding=1" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(p.title)}"></iframe>`;
     });
-    const heroMedia = $(".p-hero img, .p-hero video");
+    const heroMedia = $(".p-hero img");
     addEventListener("scroll", () => {
       if (heroMedia && !reduce) heroMedia.style.setProperty("--ps", 1.1 - Math.min(scrollY / innerHeight, 1) * .1);
     }, { passive: true });
