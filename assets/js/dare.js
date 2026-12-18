@@ -2,9 +2,10 @@
   "We dare." — the floating word in the hero, as a real 2D rigid body.
 
   - The word is a box with mass and rotational inertia, under moon gravity.
-  - Press and drag: a spring ties the exact point you grabbed to the cursor.
-    The force acts on that point, not the centre, so it creates torque:
-    the word swings and turns like a real object held at one spot.
+  - Press and drag: a stiff, critically damped spring pins the exact point you
+    grabbed to the cursor. It acts on that point, not the centre, so it
+    creates torque: the word hangs, swings and turns like a real object held
+    at one spot, with no rubber-band lag.
   - Let go: it keeps its momentum and spin and flies on in a slow arc.
   - Its four corners collide with the walls, the header line and the top of
     the PINK ROOM wordmark, so it can never sink into or under the logo.
@@ -19,14 +20,13 @@
 
   const CONFIG = {
     gravity: 420,      // px/s², moon-like: long, slow arcs
-    spring: 700,       // grab stiffness (1/s²)
-    springDamp: 28,    // grab damping (1/s)
-    air: 0.25,         // linear air drag (1/s)
-    airSpin: 0.5,      // angular air drag (1/s)
+    grip: 60,          // grab stiffness as a frequency (rad/s); higher = firmer hold
+    air: 0.08,         // linear air drag (1/s); almost none, so throws carry
+    airSpin: 0.15,     // angular air drag (1/s)
     bounce: 0.25,      // restitution on impact
     friction: 0.5,     // Coulomb friction on contact
     nudge: 0.8,        // how much plain hovering carries the word
-    substeps: 4,
+    substeps: 10,
   };
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const floors = [...document.querySelectorAll(".wordmark .mask")]; // masks never move; their letters slide in on load
@@ -35,6 +35,7 @@
   // Body state in hero coordinates. Mass is 1, so forces are accelerations.
   const b = { x: 0, y: 0, vx: 0, vy: 0, a: 0, w: 0, box: null, inertia: 1 };
   const cursor = { x: 0, y: 0, dx: 0, dy: 0, inside: false };
+  const target = { x: 0, y: 0, vx: 0, vy: 0 }; // cursor as the grab spring sees it, interpolated per substep
   let grab = null;   // { rx, ry }: grabbed point in the word's own (unrotated) frame
   let bounds = null; // { left, right, top, floor }
   let last = performance.now();
@@ -89,6 +90,7 @@
     Object.assign(cursor, p, { inside: true });
     const [rx, ry] = rotate(p.x - b.x, p.y - b.y, -b.a);
     grab = { rx, ry };
+    Object.assign(target, p, { vx: 0, vy: 0 });
     word.classList.add("is-held");
   });
   const release = () => { grab = null; word.classList.remove("is-held"); };
@@ -134,10 +136,13 @@
   const tick = dt => {
     let fx = 0, fy = CONFIG.gravity;
     if (grab) {                                           // spring + damper on the grabbed point
+      const k = CONFIG.grip * CONFIG.grip, c = 2 * CONFIG.grip; // critically damped
+      target.x += target.vx * dt; target.y += target.vy * dt;
       const [rx, ry] = rotate(grab.rx, grab.ry, b.a);
       const vx = b.vx - b.w * ry, vy = b.vy + b.w * rx;
-      const sx = CONFIG.spring * (cursor.x - b.x - rx) - CONFIG.springDamp * vx;
-      const sy = CONFIG.spring * (cursor.y - b.y - ry) - CONFIG.springDamp * vy;
+      // damp the velocity *relative to the cursor*, so moving the mouse is not resisted
+      const sx = k * (target.x - b.x - rx) + c * (target.vx - vx);
+      const sy = k * (target.y - b.y - ry) + c * (target.vy - vy);
       fx += sx; fy += sy;
       b.w += (rx * sy - ry * sx) / b.inertia * dt;       // torque from pulling off-centre
     }
@@ -150,7 +155,9 @@
 
   const step = now => {
     const dt = Math.min(1 / 30, (now - last) / 1000) || 1 / 60; last = now;
-    if (!grab) { b.vx += cursor.dx * CONFIG.nudge; b.vy += cursor.dy * CONFIG.nudge; }
+    if (grab) {                                           // spread this frame's cursor move over the substeps
+      target.vx = (cursor.x - target.x) / dt; target.vy = (cursor.y - target.y) / dt;
+    } else { b.vx += cursor.dx * CONFIG.nudge; b.vy += cursor.dy * CONFIG.nudge; }
     cursor.dx = cursor.dy = 0;
     for (let i = 0; i < CONFIG.substeps; i++) tick(dt / CONFIG.substeps);
     word.style.transform =

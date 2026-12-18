@@ -76,45 +76,53 @@
     };
     run();
   };
-  $$("[data-clock]").forEach(root => {
+  // Several clock widgets can exist (hero and top bar); they share one city.
+  const clocks = $$("[data-clock]");
+  const closeClocks = () => clocks.forEach(root => {
+    root.classList.remove("is-open"); $(".clock__btn", root).setAttribute("aria-expanded", "false");
+  });
+  const updateClocks = () => {
+    $$(".clock__time").forEach(t => t.textContent = fmt(cities[ci].tz));
+    $$(".clock__list .t").forEach(t => t.textContent = fmt(t.dataset.tz, false));
+  };
+  const setCity = (i, anim) => {
+    ci = i; store.set("pr-city", cities[i].city);
+    $$(".clock__city").forEach(el => anim ? scramble(el, cities[i].city) : (el.textContent = cities[i].city));
+    $$(".clock__list li button").forEach(b => b.setAttribute("aria-current", String(+b.dataset.i === i)));
+    $$("[data-coords]").forEach(el => el.textContent = cities[i].coords);
+    updateClocks();
+  };
+  clocks.forEach(root => {
     root.innerHTML = `<button class="clock__btn" type="button" aria-haspopup="listbox" aria-expanded="false" title="Change city">
         <span class="clock__dot"></span><span class="clock__city"></span><span class="clock__time"></span></button>
       <ul class="clock__list" role="listbox">${cities.map((c, i) => `<li><button type="button" data-i="${i}">
         <span>${esc(c.city)}</span><span class="t" data-tz="${esc(c.tz)}"></span></button></li>`).join("")}</ul>`;
-    const btn = $(".clock__btn", root), city = $(".clock__city", root), time = $(".clock__time", root);
-    const close = () => { root.classList.remove("is-open"); btn.setAttribute("aria-expanded", "false"); };
-    const update = () => {
-      time.textContent = fmt(cities[ci].tz);
-      $$(".t", root).forEach(t => t.textContent = fmt(t.dataset.tz, false));
-    };
-    const setCity = (i, anim) => {
-      ci = i; store.set("pr-city", cities[i].city);
-      anim ? scramble(city, cities[i].city) : (city.textContent = cities[i].city);
-      $$("li button", root).forEach(b => b.setAttribute("aria-current", String(+b.dataset.i === i)));
-      $$("[data-coords]").forEach(el => el.textContent = cities[i].coords);
-      update();
-    };
+    const btn = $(".clock__btn", root);
     btn.addEventListener("click", e => {
       e.stopPropagation();
       btn.setAttribute("aria-expanded", String(root.classList.toggle("is-open")));
     });
-    $$("li button", root).forEach(b => b.addEventListener("click", () => { setCity(+b.dataset.i, true); close(); }));
-    document.addEventListener("click", close);
-    setCity(ci, false);
-    setInterval(update, 1000);
+    $$("li button", root).forEach(b => b.addEventListener("click", () => { setCity(+b.dataset.i, true); closeClocks(); }));
   });
+  if (clocks.length && cities.length) {
+    document.addEventListener("click", closeClocks);
+    setCity(ci, false);
+    setInterval(updateClocks, 1000);
+  }
 
-  /* ---------- Top bar: hides on scroll down, returns as a glass bar on scroll up ---------- */
+  /* ---------- Top bar ----------
+     Home: no bar over the hero; it slides in as a glass bar once you scroll past it.
+     Project pages: shown at the top, glass once scrolled. */
   const bar = $(".bar");
-  let lastY = scrollY;
-  addEventListener("scroll", () => {
+  const heroEl = $("[data-hero]");
+  const onScroll = () => {
+    if (!bar || document.body.classList.contains("menu-open")) return;
     const y = scrollY;
-    if (bar && !document.body.classList.contains("menu-open")) {
-      bar.classList.toggle("is-hidden", y > lastY && y > 200);
-      bar.classList.toggle("is-solid", y > 40);
-    }
-    lastY = y;
-  }, { passive: true });
+    bar.classList.toggle("is-hidden", !!heroEl && y < heroEl.offsetHeight * .6);
+    bar.classList.toggle("is-solid", y > 40);
+  };
+  addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
 
   /* ---------- Mobile menu ---------- */
   const menuBtn = $("[data-menu]");
