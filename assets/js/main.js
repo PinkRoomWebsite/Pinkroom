@@ -108,12 +108,19 @@
   const openFilm = id => {
     if (!modal) return;
     $(".modal__inner", modal).innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="Film"></iframe>`;
-    const yt = $(".modal__yt", modal); yt && (yt.href = `https://youtu.be/${id}`);
+    const yt = $(".modal__yt", modal); yt && (yt.hidden = false, yt.href = `https://youtu.be/${id}`);
     modal.classList.add("on");
   };
+  const openReel = src => {
+    if (!modal) return;
+    $(".modal__inner", modal).innerHTML = `<video src="${src}" controls autoplay playsinline style="width:100%;height:100%;background:#000"></video>`;
+    const yt = $(".modal__yt", modal); yt && (yt.hidden = true);
+    modal.classList.add("on");
+  };
+  document.addEventListener("click", e => { const t = e.target.closest("[data-reel]"); if (t) openReel(t.dataset.reel); });
   const closeFilm = () => { if (!modal) return; modal.classList.remove("on"); setTimeout(() => $(".modal__inner", modal).innerHTML = "", 400); };
   document.addEventListener("click", e => { const t = e.target.closest("[data-play]"); if (t) openFilm(t.dataset.play); });
-  modal && modal.addEventListener("click", e => { if (!e.target.closest("iframe")) closeFilm(); });
+  modal && modal.addEventListener("click", e => { if (!e.target.closest("iframe, video")) closeFilm(); });
   addEventListener("keydown", e => e.key === "Escape" && closeFilm());
 
   /* ---------- Easter egg #1: type "dare" ---------- */
@@ -123,6 +130,15 @@
     buf = (buf + e.key.toLowerCase()).slice(-4);
     if (buf === "dare") { document.body.classList.add("dare"); setTimeout(() => document.body.classList.remove("dare"), 2600); }
   });
+  /* Easter egg #2: hover the header and type AFFE */
+  const affe = $(".affe"); let overBar = false, abuf = "", affeT;
+  if (bar) { bar.addEventListener("mouseenter", () => overBar = true); bar.addEventListener("mouseleave", () => { overBar = false; abuf = ""; }); }
+  addEventListener("keydown", e => {
+    if (!overBar || !affe || e.key.length !== 1) return;
+    abuf = (abuf + e.key.toLowerCase()).slice(-4);
+    if (abuf === "affe") { abuf = ""; affe.classList.add("on"); clearTimeout(affeT); affeT = setTimeout(() => affe.classList.remove("on"), 2600); }
+  });
+
   console.log("%cPINK ROOM%c  — we dare. (psst: type it)", "color:#e8549a;font:700 16px monospace", "font:12px monospace");
 
   const yr = $("[data-year]"); yr && (yr.textContent = new Date().getFullYear());
@@ -131,13 +147,10 @@
      HOME
      ========================================================= */
   if (page === "home") {
-    /* topo mark follows the mouse a little */
-    const topo = $(".hero__topo");
-    if (topo && fine && !reduce) {
-      let tx = 0, ty = 0, ax = 0, ay = 0;
-      addEventListener("mousemove", e => { tx = (e.clientX / innerWidth - .5); ty = (e.clientY / innerHeight - .5); }, { passive: true });
-      const l = () => { ax += (tx - ax) * .04; ay += (ty - ay) * .04; topo.style.transform = `translate(${ax * -40}px, ${ay * -30 + scrollY * .15}px) rotate(${ax * 8}deg)`; requestAnimationFrame(l); }; l();
-    }
+    /* "Creative Production House" fills the full width */
+    const fit = $("[data-fit]");
+    const doFit = () => { if (!fit) return; fit.style.fontSize = "100px"; const w = fit.parentElement.clientWidth - parseFloat(getComputedStyle(fit.parentElement).paddingLeft) * 2; fit.style.fontSize = (100 * w / fit.scrollWidth) + "px"; };
+    doFit(); document.fonts && document.fonts.ready.then(doFit); addEventListener("resize", doFit);
 
     /* statement: words light up while scrolling */
     const st = $("[data-words]");
@@ -185,7 +198,7 @@
     const featured = P.filter(p => p.featured);
     if (works) works.innerHTML = featured.map((p, i) => {
       const flips = (p.gallery || []).filter(g => g !== p.cover).slice(0, 3);
-      return `<a class="work" href="project.html#${p.slug}" data-cursor="label" data-label="View">
+      return `<a class="work" href="project.html#${p.slug}" data-cursor="link">
         <div class="work__media rv">
           <img src="${p.cover}" alt="${p.client} — ${p.title}" loading="${i < 2 ? "eager" : "lazy"}">
           ${flips.map(f => `<img class="flip" src="${f}" alt="" loading="lazy">`).join("")}
@@ -206,18 +219,15 @@
       w.addEventListener("mouseleave", () => { clearInterval(t); i = -1; fl.forEach(f => f.classList.remove("on")); });
     });
 
-    /* index list + floating preview */
-    const idx = $("[data-index]"), prev = $(".preview"), pimg = prev && $("img", prev);
+    /* index list: hovered project fills the background */
+    const idx = $("[data-index]"), ixs = $(".index"), ibg = $(".index__bg");
     if (idx) idx.insertAdjacentHTML("beforeend", P.map((p, i) => `<a class="index__row" href="project.html#${p.slug}" data-img="${p.cover}" data-cursor="link">
       <span class="n">${pad2(i + 1)}</span><span class="t">${p.title}</span><span>${p.client}</span><span>${p.type}</span><span class="y">${p.year}</span></a>`).join(""));
-    if (idx && prev && fine) {
-      let px = 0, py = 0, qx = 0, qy = 0, on = false;
-      idx.addEventListener("mousemove", e => { px = e.clientX; py = e.clientY; });
+    if (idx && ibg) {
       $$(".index__row[data-img]", idx).forEach(r => {
-        r.addEventListener("mouseenter", () => { pimg.src = r.dataset.img; prev.classList.add("on"); on = true; });
-        r.addEventListener("mouseleave", () => { prev.classList.remove("on"); on = false; });
+        r.addEventListener("mouseenter", () => { ibg.style.backgroundImage = `url("${r.dataset.img}")`; ixs.classList.add("is-on"); });
       });
-      const l = () => { qx += (px - qx) * .15; qy += (py - qy) * .15; prev.style.left = qx + "px"; prev.style.top = qy + "px"; requestAnimationFrame(l); }; l();
+      idx.addEventListener("mouseleave", () => ixs.classList.remove("is-on"));
     }
 
     /* grid / index toggle */
@@ -234,15 +244,6 @@
     const team = $("[data-team]");
     if (team) team.innerHTML = (window.PR_TEAM || []).map((m, i) => `<div class="team__row fade" ${m.img ? `data-img="${m.img}"` : ""}>
       <span class="n">${pad2(i + 1)}</span><span class="name">${m.name}</span><span class="role">${m.role}</span></div>`).join("");
-    if (team && prev && fine) {
-      let px = 0, py = 0;
-      team.addEventListener("mousemove", e => { prev.style.left = e.clientX + "px"; prev.style.top = e.clientY + "px"; });
-      $$(".team__row[data-img]", team).forEach(r => {
-        r.addEventListener("mouseenter", () => { pimg.src = r.dataset.img; prev.classList.add("on"); });
-        r.addEventListener("mouseleave", () => prev.classList.remove("on"));
-      });
-    }
-
     $("[data-top]") && $("[data-top]").addEventListener("click", e => { e.preventDefault(); scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); });
     observe();
   }
@@ -254,7 +255,7 @@
     const slug = location.hash.slice(1) || new URLSearchParams(location.search).get("p");
     addEventListener("hashchange", () => { scrollTo(0, 0); location.reload(); });
     let i = P.findIndex(p => p.slug === slug); if (i < 0) i = 0;
-    const p = P[i], next = P[(i + 1) % P.length];
+    const p = P[i];
     document.title = `${p.title} — ${p.client} — PINK ROOM`;
     const root = $("[data-project]");
     root.innerHTML = `
@@ -276,13 +277,9 @@
           ${p.text.map(t => `<p>${t}</p>`).join("")}
         </div>
       </section>
-      ${p.youtube ? `<section class="p-video"><button class="facade" data-yt="${p.youtube}" data-cursor="label" data-label="Play" aria-label="Play film">
+      ${p.youtube ? `<section class="p-video"><button class="facade" data-yt="${p.youtube}" data-cursor="link" aria-label="Play film">
           <img src="${p.gallery[0] || p.cover}" alt=""><span>Watch the film ▶</span></button></section>` : ""}
-      <section class="p-gallery">${p.gallery.filter(g => g !== p.cover || p.gallery.length === 1).map(g => `<figure class="rv"><img src="${g}" alt="${p.client} — ${p.title}" loading="lazy"></figure>`).join("")}</section>
-      <a class="p-next" href="project.html#${next.slug}" data-cursor="label" data-label="Next">
-        <div class="p-next__row"><span class="mute">(Next project)</span><span>${next.client}</span></div>
-        <div class="p-next__title"><b>${next.title}</b><span class="p-next__img"><img src="${next.cover}" alt="" loading="lazy"></span></div>
-      </a>`;
+      <section class="p-gallery">${p.gallery.filter(g => g !== p.cover || p.gallery.length === 1).map(g => `<figure class="rv"><img src="${g}" alt="${p.client} — ${p.title}" loading="lazy"></figure>`).join("")}</section>`;
     const fac = $(".facade");
     fac && fac.addEventListener("click", () => { fac.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${fac.dataset.yt}?autoplay=1&rel=0&modestbranding=1" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${p.title}"></iframe>`; });
     const hero = $(".p-hero img, .p-hero video");

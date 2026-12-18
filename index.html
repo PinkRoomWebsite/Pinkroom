@@ -38,20 +38,12 @@
   <main>
     <!-- HERO -->
     <section class="hero" aria-label="Intro">
-      <div class="hero__topo" aria-hidden="true"></div>
+      <p class="hero__cph fade" data-fit>Creative Production House</p>
 
       <div class="hero__meta fade">
-        <p>Creative<br>Production House</p>
         <p>Concept, Creative Direction<br>Film &amp; Photography</p>
-        <p>Five friends,<br>one room</p>
+        <p>Everything in-house<br>Since 2027 as an agency</p>
         <p>Salzburg, Austria<br><span class="mute" data-coords>47.80° N, 13.04° E</span></p>
-      </div>
-
-      <div class="hero__center">
-        <figure class="hero__reel fade" data-cursor="label" data-label="Play" data-play="Gbe9D8iknms">
-          <video src="assets/video/raiden-loop.mp4" poster="assets/img/raiden-poster.jpg" muted loop playsinline autoplay preload="metadata"></video>
-          <figcaption>Untouched Height — 2026</figcaption>
-        </figure>
       </div>
 
       <div>
@@ -65,7 +57,21 @@
         </h1>
         <div class="hero__foot">
           <span class="scrollcue"><i></i> Scroll</span>
-          <span>Est. as a collective — Agency since 2027</span>
+          <span>Showreel below</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHOWREEL -->
+    <section class="reel" aria-label="Showreel">
+      <div class="reel__sticky">
+        <div class="reel__frame">
+          <video src="assets/video/showreel.mp4" poster="assets/img/showreel-poster.jpg" muted loop playsinline preload="metadata" data-lazy-video></video>
+          <div class="reel__ui">
+            <span class="label">Pink Room</span>
+            <div class="reel__title"><b>Showreel</b><span>Click for sound</span></div>
+          </div>
+          <button class="reel__btn" data-reel="assets/video/showreel.mp4" data-cursor="link" aria-label="Play showreel with sound"></button>
         </div>
       </div>
     </section>
@@ -76,20 +82,6 @@
       <p class="statement__text" data-words>
         We are a young production house from Salzburg. Five friends who used to share a flat and now share everything else: ideas, kit and a slightly unhealthy love for the mountains. We take projects from first idea to final grade, all in-house. <span class="script">We dare.</span>
       </p>
-    </section>
-
-    <!-- SHOWREEL -->
-    <section class="reel" aria-label="Featured film">
-      <div class="reel__sticky">
-        <div class="reel__frame">
-          <video src="assets/video/raiden-loop.mp4" poster="assets/img/raiden-poster.jpg" muted loop playsinline preload="none" data-lazy-video></video>
-          <div class="reel__ui">
-            <span class="label">Featured film</span>
-            <div class="reel__title"><b>Untouched Height</b><span>Raiden Vision — Campaign film — Watch</span></div>
-          </div>
-          <button class="reel__btn" data-play="Gbe9D8iknms" data-cursor="label" data-label="Play" aria-label="Play film: Untouched Height"></button>
-        </div>
-      </div>
     </section>
 
     <!-- WORK -->
@@ -103,6 +95,7 @@
       </div>
       <div class="works" data-works></div>
       <div class="index" id="index">
+        <div class="index__bg" aria-hidden="true"></div>
         <div class="index__list" data-index>
           <div class="index__row index__head"><span>No.</span><span>Project</span><span>Client</span><span>Discipline</span><span class="y">Year</span></div>
         </div>
@@ -124,7 +117,7 @@
     <!-- ABOUT -->
     <section class="about" id="about" aria-label="About us">
       <div class="about__grid">
-        <h2 class="about__lead fade">Five friends.<br>One <span class="script">pink</span> room.</h2>
+        <h2 class="about__lead fade">Grew up together.<br>Now we <span class="script">dare</span> together.</h2>
         <div class="about__copy fade">
           <p>We met while studying film, moved in together and spent every free day in the mountains. Somewhere between the van trips and the late-night edits, a collective became a company.</p>
           <p>From 2027 we are PINK ROOM, a production house. Still the same five people, still between 22 and 29, still a bit too ambitious.</p>
@@ -142,7 +135,7 @@
   <footer class="foot">
     <div class="foot__big">
       <p class="foot__dare script">We dare.</p>
-      <a class="foot__mark" href="#top" data-cursor="label" data-label="Top" aria-label="Back to top" data-top></a>
+      <a class="foot__mark" href="#top" data-cursor="link" aria-label="Back to top" data-top></a>
     </div>
     <div class="foot__cols">
       <p>Pink Room<br><span class="mute">Creative Production House</span></p>
@@ -157,7 +150,7 @@
     <a class="modal__yt" href="https://youtu.be/Gbe9D8iknms" target="_blank" rel="noopener" data-cursor="link">Watch on YouTube ↗</a>
     <div class="modal__inner"></div>
   </div>
-  <div class="preview" aria-hidden="true"><img alt=""></div>
+  <div class="affe" aria-hidden="true"><img src="assets/img/affe.jpg" alt=""></div>
 
   <script src="assets/js/data.js"></script>
   <script src="assets/js/main.js"></script>

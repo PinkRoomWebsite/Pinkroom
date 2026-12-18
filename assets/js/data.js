@@ -121,7 +121,7 @@ window.PR_PROJECTS = [
     featured: true,
     cover: "assets/img/luki-absolutpark-117.jpg",
     services: ["Photography", "Motion"],
-    intro: "Freestyle frozen mid-air. Shot by Lukas Brückler. [TBC]",
+    intro: "Freestyle frozen mid-air. Shot by Lukas Brüggler. [TBC]",
     text: [
       "Park laps until the light goes blue. A freestyle series with friends in the air and the sky doing the rest. [TBC]"
     ],
@@ -226,19 +226,19 @@ window.PR_PROJECTS = [
 ];
 
 window.PR_TEAM = [
-  { name: "Pascal Hurlbrink", role: "Direction & Camera", img: "assets/img/pascal-8.jpg" },
-  { name: "Matthias Resch", role: "Photography", img: "assets/img/schoeffel-1.jpg" },
-  { name: "Lukas Brückler", role: "Photography & Motion", img: "assets/img/luki-skiarchive-1.jpg" },
-  { name: "Maximilian Reinhardt", role: "[TBC]", img: null },
-  { name: "Philipp Traunmüller", role: "Followcam & Film", img: null }
+  { name: "Pascal Hurlbrink", role: "Crew" },
+  { name: "Matthias Resch", role: "Crew" },
+  { name: "Lukas Brüggler", role: "Crew" },
+  { name: "Maximilian Reinhart", role: "Crew" },
+  { name: "Philipp Traunmüller", role: "Crew" }
 ];
 
 window.PR_CITIES = [
+  // places we've worked
   { city: "Salzburg", tz: "Europe/Vienna", coords: "47.80° N, 13.04° E" },
   { city: "Tromsø", tz: "Europe/Oslo", coords: "69.65° N, 18.96° E" },
   { city: "London", tz: "Europe/London", coords: "51.51° N, 0.13° W" },
-  { city: "New York", tz: "America/New_York", coords: "40.71° N, 74.01° W" },
-  { city: "Los Angeles", tz: "America/Los_Angeles", coords: "34.05° N, 118.24° W" },
-  { city: "Tokyo", tz: "Asia/Tokyo", coords: "35.68° N, 139.69° E" },
-  { city: "Queenstown", tz: "Pacific/Auckland", coords: "45.03° S, 168.66° E" }
+  { city: "Marrakech", tz: "Africa/Casablanca", coords: "31.63° N, 7.99° W" },
+  { city: "Julian Alps", tz: "Europe/Ljubljana", coords: "46.38° N, 13.84° E" },
+  { city: "Corsica", tz: "Europe/Paris", coords: "42.04° N, 9.01° E" }
 ];

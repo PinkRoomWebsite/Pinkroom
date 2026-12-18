@@ -30,3 +30,4 @@ python3 -m http.server 8000
 ## Easter eggs
 
 1. Type `dare` anywhere on the page.
+2. Hover the top bar and type `affe`.
