@@ -203,17 +203,6 @@
      HOME
      ========================================================= */
   if (page === "home") {
-    /* "Creative Production House" spans the full width */
-    const fit = $("[data-fit]");
-    const fitText = () => {
-      if (!fit) return;
-      fit.style.fontSize = "100px";
-      fit.style.fontSize = (100 * fit.parentElement.clientWidth / fit.offsetWidth) + "px";
-    };
-    fitText();
-    document.fonts && document.fonts.ready.then(fitText);
-    addEventListener("resize", fitText);
-
     /* statement: words light up while scrolling */
     const st = $("[data-words]");
     if (st) {
