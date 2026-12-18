@@ -3,12 +3,14 @@
   Opened by clicking "Do you dare?" in the footer (see main.js). Nothing here loads before that.
 
   fly(trigger)  zooms into the clicked text, plays the fridge intro and starts the game.
-  Collect all 5 cans: slow motion, the picture warps back to the website and you wake up.
-  Hold W to rise, let go to sink; touch anything and you crash. Esc opens the menu, Enter quits.
+  Collect all 5 cans (new random spots every flight): slow motion, the picture warps back to the website and you wake up.
+  Keyboard: hold W to rise, let go to sink, A D to turn. Esc opens the menu, Enter quits.
+  Touch: the finger is a joystick. Drag up to rise, down to sink, sideways to turn; lift the finger and you fall.
+  Touch anything in the room and you crash.
 */
 import * as THREE from "./vendor/three.min.js";
-import { PAPER } from "./sketch.js";
-import { buildStudio, PLAN } from "./studio.js";
+import { PAPER, clamp } from "./sketch.js";
+import { buildStudio, pickCans, PLAN } from "./studio.js";
 import { Plane } from "./plane.js";
 import { Cans } from "./cans.js";
 import { Intro, SCRIPT } from "./intro.js";
@@ -16,6 +18,8 @@ import { Intro, SCRIPT } from "./intro.js";
 const KEYS = {
   fly: ["KeyW", "ArrowUp", "Space"], left: ["KeyA", "ArrowLeft"], right: ["KeyD", "ArrowRight"]
 };
+const unit = v => clamp(v, -1, 1);
+const STICK = 60; // px of finger travel for a full joystick
 const SLOWMO = 0.12;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let running = false; // one game at a time: a second click does nothing
@@ -23,7 +27,7 @@ let running = false; // one game at a time: a second click does nothing
 export async function fly(trigger) {
   if (running) return;
   running = true;
-  const ui = buildUi(PLAN.cans.length);
+  const ui = buildUi(PLAN.canCount);
   await loadCss(new URL("./flight.css", import.meta.url));
   await zoom(trigger, ui.root, true);
 
@@ -35,7 +39,8 @@ export async function fly(trigger) {
   const camera = new THREE.PerspectiveCamera(74, 1, 0.005, 40);
   const studio = buildStudio();
   const plane = new Plane(camera);
-  const cans = new Cans(PLAN.cans);
+  const cans = new Cans(PLAN.canCount);
+  cans.reset(pickCans());
   const intro = new Intro(studio.door, studio.fridgeEye);
   scene.add(studio.group, plane.group, cans.group, intro.group);
   const { start } = studio;
@@ -57,7 +62,7 @@ export async function fly(trigger) {
 
   function retry() {
     plane.place(start.pos, start.yaw);
-    cans.reset();
+    cans.reset(pickCans());
     ui.count.textContent = 0;
     setState("ready");
   }
@@ -78,25 +83,52 @@ export async function fly(trigger) {
     if (!Object.values(KEYS).flat().includes(e.code)) return;
     e.preventDefault();
     if (down) held.add(e.code); else held.delete(e.code);
-    if (down && state === "ready" && KEYS.fly.includes(e.code)) { plane.throw(); setState("flying"); }
+    if (down && state === "ready" && KEYS.fly.includes(e.code)) launch();
   };
+  const launch = () => { plane.throw(); setState("flying"); };
+
+  // Touch: wherever the finger lands is the middle of the joystick. A tap also skips, throws and retries.
+  let stick = null;
+  const onPointer = e => {
+    if (e.pointerType === "mouse" || e.target.closest("button")) return;
+    if (e.type === "pointerdown") {
+      if (stick || paused) return;
+      stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0 };
+      ui.stick.style.translate = `${e.clientX}px ${e.clientY}px`;
+      if (state === "intro") introTime = SCRIPT.end;
+      else if (state === "crashed") retry();
+      else if (state === "ready") launch();
+    }
+    if (!stick || e.pointerId !== stick.id) return;
+    if (e.type === "pointermove") {
+      stick.dx = unit((e.clientX - stick.x0) / STICK);
+      stick.dy = unit((e.clientY - stick.y0) / STICK);
+    }
+    if (e.type === "pointerup" || e.type === "pointercancel") stick = null;
+    ui.stick.classList.toggle("is-on", !!stick);
+    ui.knob.style.translate = stick ? `${stick.dx * STICK}px ${stick.dy * STICK}px` : "";
+  };
+  ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(t => ui.root.addEventListener(t, onPointer));
   addEventListener("keydown", onKey, true);
   addEventListener("keyup", onKey, true);
   const onBlur = () => held.clear();
   addEventListener("blur", onBlur);
   ui.quit.addEventListener("click", () => quit());
   ui.resume.addEventListener("click", () => setPaused(false));
+  ui.pause.addEventListener("click", () => setPaused(true));
 
   const isHeld = name => KEYS[name].some(k => held.has(k));
-  const readInput = () => ({
-    fly: isHeld("fly"),
-    steer: (isHeld("left") ? 1 : 0) - (isHeld("right") ? 1 : 0)
-  });
+  // fly: the draft is on; climb: how hard it lifts (0 = holds height, 1 = full climb); steer: left +1, right -1.
+  const readInput = () => stick
+    ? { fly: stick.dy < 0.35, climb: Math.max(0, -stick.dy), steer: -stick.dx }
+    : { fly: isHeld("fly"), climb: 1, steer: (isHeld("left") ? 1 : 0) - (isHeld("right") ? 1 : 0) };
 
   function setPaused(on) {
     paused = on;
     ui.menu.hidden = !on;
     held.clear();
+    stick = null;
+    ui.stick.classList.remove("is-on");
     if (on) ui.quit.focus({ preventScroll: true });
   }
 
@@ -140,7 +172,7 @@ export async function fly(trigger) {
 
   function collected() {
     plane.boost();
-    ui.count.textContent = PLAN.cans.length - cans.left;
+    ui.count.textContent = PLAN.canCount - cans.left;
     ui.count.animate([{ transform: "scale(1.6)", color: "var(--pink)" }, { transform: "scale(1)" }], { duration: 500, easing: "ease-out" });
     if (cans.left === 0) win();
   }
@@ -265,25 +297,26 @@ function buildUi(total) {
   const root = document.createElement("div");
   root.className = "game";
   root.setAttribute("role", "application");
-  root.setAttribute("aria-label", "Paper plane game in the Pink Room studio. Hold W to rise, let go to sink, A and D to turn, Escape for the menu.");
+  root.setAttribute("aria-label", "Paper plane game in the Pink Room studio. Hold W to rise, let go to sink, A and D to turn, Escape for the menu. On touch screens drag your finger like a joystick.");
   root.innerHTML = `
     <canvas class="game__canvas"></canvas>
     <p class="game__place label">Pink Room Studio</p>
     <p class="game__hud label"><span>El Tony</span> <b data-count>0</b> / ${total}</p>
     <p class="game__caption" data-caption aria-live="polite"></p>
     <div class="game__task" data-task><p class="label">Task</p><p class="game__big">Collect all ${total} El&nbsp;Tony cans</p></div>
-    <p class="game__skip label">Enter to skip</p>
-    <p class="game__hint label">Press W to fly out · Hold W to rise, let go to sink · A D turn · Don't touch anything · Esc menu</p>
-    <div class="game__crash"><p class="game__big">Crashed</p><p class="label">Don't touch walls, floor or furniture · Enter to fly again</p></div>
-    <p class="game__touch label">This one needs a keyboard. Try it on a computer.</p>
+    <p class="game__skip label"><span class="k">Enter</span><span class="t">Tap</span> to skip</p>
+    <p class="game__hint label"><span class="k">Press W to fly out · Hold W to rise, let go to sink · A D turn · Don't touch anything · Esc menu</span><span class="t">Tap and hold to fly out · Drag up to rise, down to sink, sideways to turn · Let go and you fall</span></p>
+    <div class="game__crash"><p class="game__big">Crashed</p><p class="label">Don't touch walls, floor or furniture · <span class="k">Enter</span><span class="t">Tap</span> to fly again</p></div>
+    <button class="game__pause label" data-pause>Menu</button>
+    <div class="game__stick" aria-hidden="true"><i></i></div>
     <div class="game__menu" hidden>
       <button class="game__quit" data-quit>Quit</button>
-      <p class="label">Enter to quit · <button data-resume>Fly on (Esc)</button></p>
+      <p class="label"><span class="k">Enter to quit · </span><button data-resume>Fly on<span class="k"> (Esc)</span></button></p>
     </div>`;
   const $ = s => root.querySelector(s);
   return {
     root, canvas: $("canvas"), menu: $(".game__menu"), quit: $("[data-quit]"), resume: $("[data-resume]"),
-    count: $("[data-count]"), caption: $("[data-caption]"), task: $("[data-task]"), lids: lidsElement()
+    count: $("[data-count]"), pause: $("[data-pause]"), stick: $(".game__stick"), knob: $(".game__stick i"), caption: $("[data-caption]"), task: $("[data-task]"), lids: lidsElement()
   };
 }
 

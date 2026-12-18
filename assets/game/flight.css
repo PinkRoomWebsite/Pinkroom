@@ -61,11 +61,21 @@ html.is-playing .cursor { opacity: 0; }
 .game__quit:hover, .game__quit:focus-visible { color: var(--pink); outline: 0; }
 .game__menu button:not(.game__quit) { text-transform: inherit; letter-spacing: inherit; }
 
-/* Not made for phones yet */
-.game__touch { display: none; left: 50%; bottom: var(--pad); transform: translateX(-50%); }
+/* Touch screens: the finger is a joystick; texts and a menu button for touch */
+.game { touch-action: none; }
+.game .t, .game__pause { display: none; }
+.game__pause { position: absolute; left: var(--pad); top: calc(var(--pad) + 2em); color: var(--ink-2); }
+.game__stick {
+  position: absolute; left: -36px; top: -36px; width: 72px; height: 72px; border: 1px solid var(--pink); border-radius: 50%;
+  opacity: 0; transition: opacity .2s; pointer-events: none;
+}
+.game__stick.is-on { opacity: 1; }
+.game__stick i { position: absolute; inset: 22px; border-radius: 50%; background: var(--pink); }
 @media (pointer: coarse) {
-  .game__touch { display: block; }
-  .game__hint, .game__skip { display: none; }
+  .game .k { display: none; }
+  .game .t, .game__pause { display: inline; }
+  .game__hint { white-space: normal; width: min(90vw, 520px); text-align: center; }
+  .game__caption { white-space: normal; text-align: center; width: max-content; max-width: 88vw; }
 }
 
 /* Eyelids: closing at the end of the game, blinking open again on the website */

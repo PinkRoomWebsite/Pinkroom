@@ -72,7 +72,7 @@ A small game in our studio, drawn like the site: ink lines on paper, the plane i
 Nothing of it loads until someone clicks "Do you dare?".
 
 It opens inside the fridge, on the shelf next to a tiny paper plane: the five of us find the El Tony cans empty and walk off, leaving the door open. Then you fly out and collect all 5 cans.
-Every can makes you a little faster. Hold `W` and the plane rises, let go and it sinks; touch anything (walls, furniture, floor) and you crash. All 5: slow motion, the picture warps back to the site and you wake up.
+The 5 cans float at random spots every flight. Every can makes you a little faster. On phones and tablets the finger is a joystick: drag up to rise, down to sink, sideways to turn. Hold `W` and the plane rises, let go and it sinks; touch anything (walls, furniture, floor) and you crash. All 5: slow motion, the picture warps back to the site and you wake up.
 
 Controls: hold `W` (or `Space`) to rise, let go to sink, `A` / `D` turn, `Enter` skips the intro, `Esc` menu, then `Enter` to quit. Desktop only for now.
 

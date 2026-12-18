@@ -22,14 +22,31 @@ export const PLAN = {
   beamsX: [1.92, 5.52, 8.78],                                 // beams running north–south, 0.3 m wide
   fridge: { min: [3.35, 0, 0], max: [3.9, 0.85, 0.58] },      // small glass-door fridge, back to the north wall
   shelfY: [0.3, 0.62],
-  // The five El Tony cans [x, y, z], in open air along an easy round: straight out of the fridge, the middle of the office,
-  // through the big opening, up into the void, back through the west opening.
-  cans: [
-    [3.6, 0.9, 2.6], [6.5, 1.3, 6.6], [7.15, 1.4, 9.59], [11.8, 3.2, 11.9], [3.25, 1.4, 9.59]
+  // Places in open air where El Tony cans can float [x, y, z]. Each flight picks canCount of them at random;
+  // the first can always waits right in front of the fridge, so you see what to look for.
+  canCount: 5,
+  canSpots: [
+    [3.6, 0.9, 2.6], [6.5, 1.3, 6.6], [7.15, 1.4, 9.59], [11.8, 3.2, 11.9], [3.25, 1.4, 9.59], [11.7, 1.5, 9.59],
+    [9.8, 1.4, 3.2], [5.0, 1.8, 2.0], [2.4, 1.9, 7.2], [9.5, 2.2, 6.8], [4.5, 1.5, 12.3], [7.5, 2.3, 12.6],
+    [11.5, 1.6, 6.0], [6.0, 2.4, 8.0], [2.6, 1.6, 12.0], [10.0, 2.6, 2.0]
   ]
 };
 
 const FLOOR_LINES = PAPER.clone().lerp(INK, 0.14);
+
+// A random set of can spots, spread at least 2.5 m apart where possible, the fridge one first.
+export function pickCans(n = PLAN.canCount) {
+  const [first, ...rest] = PLAN.canSpots;
+  for (let i = rest.length - 1; i > 0; i--) { // shuffle
+    const j = Math.floor(Math.random() * (i + 1));
+    [rest[i], rest[j]] = [rest[j], rest[i]];
+  }
+  const far = s => picked.every(p => Math.hypot(p[0] - s[0], p[1] - s[1], p[2] - s[2]) > 2.5);
+  const picked = [first];
+  for (const s of rest) if (picked.length < n && far(s)) picked.push(s);
+  for (const s of rest) if (picked.length < n && !picked.includes(s)) picked.push(s); // too crowded: fill up
+  return picked;
+}
 
 /* ---------- Where the plane may be ---------- */
 

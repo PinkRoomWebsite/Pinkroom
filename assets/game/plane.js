@@ -83,7 +83,7 @@ export class Plane {
     /* up and down: W eases into a gentle climb, letting go glides down */
     const lift = Math.min(1, (this.speed / C.cruise) ** 2) * Math.cos(this.roll * 0.6); // a steep bank carries a little less
     const headroom = clamp((ceilingAt(this.pos.x, this.pos.z) - C.headroom - this.pos.y) / 0.4, -0.5, 1); // eases off under the ceiling
-    if (input.fly) this.vy = damp(this.vy, C.climb * headroom, C.climbEase, dt);
+    if (input.fly) this.vy = damp(this.vy, C.climb * (input.climb ?? 1) * headroom, C.climbEase, dt);
     else this.vy -= C.gravity * (1 - C.glide * lift) * dt;
     this.vy = Math.max(this.vy, -C.maxFall);
 
@@ -150,7 +150,8 @@ export class Plane {
     }
     cam.lookAt(this.fwd.clone().multiplyScalar(0.2).add(this.pos));
     cam.rotateZ(this.roll * 0.3);
-    c.fov = damp(c.fov, CONFIG.fov + Math.min(1, this.speed / CONFIG.maxSpeed) * 8, 3 * timeScale + 1, dt);
+    const portrait = Math.min(1.45, Math.max(1, 1 / cam.aspect) ** 0.45); // a wider view on a phone held upright
+    c.fov = damp(c.fov, (CONFIG.fov + Math.min(1, this.speed / CONFIG.maxSpeed) * 8) * portrait, 3 * timeScale + 1, dt);
     if (Math.abs(cam.fov - c.fov) > 0.01) { cam.fov = c.fov; cam.updateProjectionMatrix(); }
   }
 }

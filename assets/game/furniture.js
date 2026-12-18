@@ -1,6 +1,6 @@
 /*
   Placeholder furniture so the studio feels like a real office: a lounge, a big table under pendant lamps,
-  desks by the windows, a kitchen counter, plants, art, and in the Lager shelves, cases, lights,
+  desks by the windows (one with a Twin Towers model), a kitchen counter, plants, art, and in the Lager shelves, cases, lights,
   a camera on a tripod and a pink paper backdrop under the high ceiling.
   Not the real layout yet: move, add or remove freely in LAYOUT.
 
@@ -23,6 +23,7 @@ const LAYOUT = [
   ["bigTable", 5.6, 4.4, 0], ["pendant", 6.35, 4.95, 0], ["pendant", 7.1, 4.95, 0], ["pendant", 7.85, 4.95, 0],
   // desks facing the north windows, and along the east wall
   ["desk", 8.3, 0.9, 2], ["desk", 9.95, 0.9, 2], ["desk", 11.6, 0.9, 2],
+  ["towers", 8.5, 0.3, 0], // a Twin Towers model on the middle desk
   ["desk", 12.3, 4.8, 3], ["desk", 12.3, 6.5, 3], ["desk", 12.3, 8.2, 3],
   ["plant", 12.6, 8.6, 0], ["plant", 0.2, 8.8, 0], ["art", 9.2, 9.41, 0],
   // Lager
@@ -51,6 +52,12 @@ const PIECES = {
     [[0, 0, 0], [2.0, 0.42, 0.85]], [[0, 0.42, 0.65], [2.0, 0.82, 0.85]],
     [[0, 0.42, 0], [0.15, 0.62, 0.65]], [[1.85, 0.42, 0], [2.0, 0.62, 0.65]],
     [[0.3, 0.42, 0.45], [0.75, 0.82, 0.62], PINK], [[1.25, 0.42, 0.45], [1.7, 0.82, 0.62], SOFT_PINK]
+  ],
+  // model of the Twin Towers on a small base, standing on a desk (desk top at 0.75 m); antenna on the north tower
+  towers: () => [
+    [[0, 0.75, 0], [0.26, 0.765, 0.2]],
+    [[0.03, 0.765, 0.03], [0.1, 1.2, 0.1]], [[0.15, 0.765, 0.1], [0.22, 1.19, 0.17]],
+    [[0.06, 1.2, 0.06], [0.07, 1.29, 0.07]]
   ],
   table: () => [[[0, 0.38, 0], [0.9, 0.42, 0.6]], ...legs(0.9, 0.6, 0.38)],
   rug: () => [[[0, 0, 0], [3.4, 0.008, 3.0], SOFT_PINK]],

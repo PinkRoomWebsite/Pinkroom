@@ -9,25 +9,33 @@ const SIZE = 1;      // a real 33 cl can: 6.6 cm wide, 11.5 cm tall
 const REACH = 0.14;  // how close the plane has to come to collect one
 
 export class Cans {
-  constructor(spots) {
+  constructor(count) {
     this.group = new THREE.Group();
     const body = canBody();
     const ring = ringLines();
-    this.items = spots.map(([x, y, z], i) => {
+    const pinMaterial = new THREE.LineBasicMaterial({ color: PINK });
+    this.items = Array.from({ length: count }, (_, i) => {
       const can = new THREE.Group();
       can.add(body.clone(), ring.clone());
-      can.position.set(x, y, z);
-      const pin = pinLine(y - 0.12); // a dashed pink line down to the floor, so you see cans from far away
-      pin.position.set(x, 0, z);
-      can.userData = { home: y, phase: i * 1.7, pin };
+      // a dashed pink line down to the floor, so you see cans from far away
+      const pin = new THREE.LineSegments(new THREE.BufferGeometry(), pinMaterial);
+      can.userData = { phase: i * 1.7, pin };
       this.group.add(can, pin);
       return can;
     });
-    this.reset();
   }
 
-  reset() {
-    this.items.forEach(c => { c.visible = c.userData.pin.visible = true; c.scale.setScalar(1); });
+  // Put the cans at new spots [[x, y, z], ...], all visible again.
+  reset(spots) {
+    this.items.forEach((c, i) => {
+      const [x, y, z] = spots[i], { pin } = c.userData;
+      c.position.set(x, y, z);
+      c.userData.home = y;
+      c.visible = pin.visible = true;
+      pin.geometry.dispose();
+      pin.geometry = pinGeometry(y - 0.12);
+      pin.position.set(x, 0, z);
+    });
     this.left = this.items.length;
   }
 
@@ -108,10 +116,10 @@ function ringLines() {
   return new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: PINK }));
 }
 
-function pinLine(height) {
+function pinGeometry(height) {
   const pts = [];
   for (let y = 0; y < height; y += 0.1) pts.push(0, y, 0, 0, Math.min(y + 0.05, height), 0);
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
-  return new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: PINK }));
+  return geo;
 }
