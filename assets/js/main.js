@@ -111,14 +111,14 @@
   }
 
   /* ---------- Top bar ----------
-     Home: no bar over the hero; it slides in as a glass bar once you scroll past it.
+     Home: no bar over the hero and showreel; it slides in as a glass bar once you scroll past the reel.
      Project pages: shown at the top, glass once scrolled. */
   const bar = $(".bar");
-  const heroEl = $("[data-hero]");
+  const reelEl = $("#reel");
   const onScroll = () => {
     if (!bar || document.body.classList.contains("menu-open")) return;
     const y = scrollY;
-    bar.classList.toggle("is-hidden", !!heroEl && y < heroEl.offsetHeight * .6);
+    bar.classList.toggle("is-hidden", !!reelEl && reelEl.getBoundingClientRect().bottom > 80);
     bar.classList.toggle("is-solid", y > 40);
   };
   addEventListener("scroll", onScroll, { passive: true });
