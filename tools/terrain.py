@@ -1,9 +1,10 @@
 """
-Makes assets/game/salzburg-height.bin, the terrain of the bike ride.
+Makes assets/game/salzburg-height.png, the terrain of the bike ride.
 
 Downloads the open Terrarium elevation tiles (Mapzen / AWS Open Data, free to use)
 for the area in assets/game/salzburg.js and samples them into a GRID x GRID map of
-heights in metres: Uint16, little-endian, north row first, west to east.
+heights in whole metres, stored in a PNG: height = red * 256 + green
+(north at the top, like a map).
 
     pip install numpy pillow
     python3 tools/terrain.py
@@ -18,7 +19,7 @@ WEST, EAST, SOUTH, NORTH = 12.93, 13.19, 47.672, 47.847  # keep in sync with ARE
 GRID = 385
 ZOOM = 13
 TILES = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
-OUT = Path(__file__).resolve().parent.parent / "assets/game/salzburg-height.bin"
+OUT = Path(__file__).resolve().parent.parent / "assets/game/salzburg-height.png"
 
 
 def tile_xy(lon, lat):
@@ -46,7 +47,9 @@ def main():
     h = (mosaic[iy, ix] * (1 - fx) * (1 - fy) + mosaic[iy, ix + 1] * fx * (1 - fy)
          + mosaic[iy + 1, ix] * (1 - fx) * fy + mosaic[iy + 1, ix + 1] * fx * fy)
 
-    np.clip(np.round(h), 0, 65535).astype("<u2").tofile(OUT)
+    h16 = np.clip(np.round(h), 0, 65535).astype(np.uint16)
+    rgb = np.stack([h16 >> 8, h16 & 255, np.zeros_like(h16)], axis=-1).astype(np.uint8)
+    Image.fromarray(rgb, "RGB").save(OUT)
     print(f"{OUT.name}: {GRID}x{GRID}, {h.min():.0f}–{h.max():.0f} m")
 
 

@@ -186,10 +186,15 @@ class Colliders {
 
 /* ---------- The world ---------- */
 
+// The height map is a PNG: height in metres = red * 256 + green.
 export async function loadWorld(heightUrl) {
   const res = await fetch(heightUrl);
   if (!res.ok) throw new Error(`Could not load ${heightUrl}`);
-  return new World(new Uint16Array(await res.arrayBuffer()));
+  const img = await createImageBitmap(await res.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
+  const ctx = new OffscreenCanvas(img.width, img.height).getContext("2d");
+  ctx.drawImage(img, 0, 0);
+  const px = ctx.getImageData(0, 0, img.width, img.height).data;
+  return new World(Uint16Array.from({ length: img.width * img.height }, (_, i) => px[i * 4] * 256 + px[i * 4 + 1]));
 }
 
 class World {

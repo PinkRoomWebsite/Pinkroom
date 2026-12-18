@@ -80,7 +80,7 @@ assets/game/
 ├── world.js              Builds the world: terrain, Salzach, houses, landmarks, forest, collisions
 ├── salzburg.js           ← MAP: area, start point, river, towns, landmarks (latitude / longitude)
 ├── ride.css              Styles of the ride (loaded on start)
-├── salzburg-height.bin   Terrain heights, made by tools/terrain.py
+├── salzburg-height.png   Terrain heights (red × 256 + green = metres), made by tools/terrain.py
 └── vendor/three.min.js   three.js r187, only the parts we use
 ```
 

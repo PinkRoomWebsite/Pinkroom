@@ -22,7 +22,7 @@ export async function ride(trigger) {
   running = true;
   const ui = buildUi();
   const [world] = await Promise.all([
-    loadWorld(new URL("./salzburg-height.bin", import.meta.url)),
+    loadWorld(new URL("./salzburg-height.png", import.meta.url)),
     loadCss(new URL("./ride.css", import.meta.url)).then(() => zoom(trigger, ui.root, true))
   ]).catch(err => { console.error(err); close(); return []; });
   if (!world) return;

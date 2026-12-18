@@ -2,14 +2,14 @@
   The map of the ride: Salzburg and the valley around it.
   Everything is real-world latitude / longitude; world.js turns it into metres.
 
-  Terrain: salzburg-height.bin is a 385 × 385 grid of heights in metres (Uint16),
-  north row first, made by tools/terrain.py from the open Terrarium elevation tiles
+  Terrain: salzburg-height.png is a 385 × 385 map of heights in metres
+  (red × 256 + green, north at the top), made by tools/terrain.py from the open Terrarium elevation tiles
   (Mapzen / AWS Open Data). It covers about 19.5 × 19.5 km.
 */
 
 export const AREA = {
   west: 12.93, east: 13.19, south: 47.672, north: 47.847,
-  grid: 385,          // points per side in salzburg-height.bin
+  grid: 385,          // points per side in salzburg-height.png
   widthKm: 19.46,     // real width of the area
   scale: 0.5,         // the world is Salzburg at half size, so a ride across takes ~12 minutes
   sea: 400            // real altitude that becomes y = 0
