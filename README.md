@@ -37,16 +37,17 @@ Everything you normally want to change is in **`assets/js/data.js`**:
 
 - **Projects**: one block per project. The order in the file is the order on the site.
   `featured: true` puts a project into the grid view; every project appears in the index.
-  `youtube: "VIDEO_ID"` adds a film player on the detail page.
+  `youtube: "VIDEO_ID"` opens the detail page with the film.
   Text marked `[TBC]` is a draft and still needs to be written by the team.
 - **Team**: names and roles.
-- **Clock cities**: city name, time zone ([list](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)) and coordinates.
+- **Clock cities**: city name and time zone ([list](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)).
 
 ### Adding a project
 
 1. Export the images as JPEG, about 1600 px on the long side, and put them into `assets/img/` with a lowercase name, e.g. `newclient-01.jpg`.
-2. Copy an existing block in `data.js`, give it a new `slug` (lowercase, dashes only), and update the texts and image paths.
-3. The detail page is then reachable at `project.html#your-slug`.
+2. Run `python3 tools/small-images.py`. It makes an 800 px WebP copy (`newclient-01-sm.webp`) that phones and small tiles load instead of the JPEG.
+3. Copy an existing block in `data.js`, give it a new `slug` (lowercase, dashes only), and update the texts and image paths.
+4. The detail page is then reachable at `project.html#your-slug`.
 
 ## Fonts and licences
 
