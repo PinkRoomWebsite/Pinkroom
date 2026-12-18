@@ -1,7 +1,7 @@
 /*
   The pink paper plane: flight physics and the camera that follows it.
 
-  A tiny dart (about 7 cm) gliding slowly through a big room. One button, like the old one-tap phone games:
+  A tiny dart (about 5 cm) gliding slowly through a big room. One button, like the old one-tap phone games:
   - Holding W is a gentle draft: it pushes the plane forward and lets it climb.
   - Let go and it glides down, slowly at first, faster the slower it gets.
   - Lift grows with speed: a fast plane sinks gently, a slow one drops. Falling turns height back into speed.
@@ -15,27 +15,27 @@ import { INK, PINK, PAPER, damp, clamp } from "./sketch.js";
 import { isFree, ceilingAt } from "./studio.js";
 
 const CONFIG = {
-  gravity: 2.5,      // m/s², the pull you feel when you let go (a light paper plane, not a stone)
-  cruise: 1.5,       // m/s at which the plane glides almost level
+  gravity: 3.2,      // m/s², the pull you feel when you let go (a light paper plane, not a stone)
+  cruise: 1.1,       // m/s at which the plane glides almost level
   thrust: 0.9,       // m/s² forward push while W is held
-  drag: 0.22,        // air drag: with W held the plane settles at about 2 m/s
-  climb: 0.45,       // m/s upwards while W is held
-  climbEase: 2,      // how quickly it reaches that climb (higher = snappier)
+  drag: 0.4,         // air drag: with W held the plane settles at about 1.5 m/s
+  climb: 0.75,       // m/s upwards while W is held
+  climbEase: 2.5,    // how quickly it reaches that climb (higher = snappier)
   headroom: 0.35,    // W stops lifting this far below the ceiling
-  glide: 0.8,        // share of the pull that lift cancels at cruise speed when you let go
-  maxFall: 0.9,      // m/s
+  glide: 0.7,        // share of the pull that lift cancels at cruise speed when you let go
+  maxFall: 1.2,      // m/s
   diveGain: 0.3,     // share of falling speed turned into forward speed
-  maxSpeed: 2.6,
-  boost: 0.25,       // m/s added by each can
-  boostPush: 0.5,    // m/s² extra push for boostTime seconds after a can
+  maxSpeed: 2.0,
+  boost: 0.2,        // m/s added by each can
+  boostPush: 0.4,    // m/s² extra push for boostTime seconds after a can
   boostTime: 1,
   maxRoll: 0.6,      // rad (about 35°) at full A / D
   rollRate: 2.5,     // how quickly it banks
-  turn: 1.3,         // rad/s at full bank
-  scale: 0.22,       // size of the plane model (1 = a real A4 dart, 0.22 = about 7 cm)
-  radius: 0.02,      // size of the plane for collisions
-  throwSpeed: 1.4,   // speed when it leaves the fridge
-  camBack: 0.3, camUp: 0.075, fov: 66
+  turn: 1.1,         // rad/s at full bank
+  scale: 0.15,       // size of the plane model (1 = a real A4 dart, 0.15 = about 5 cm)
+  radius: 0.015,     // size of the plane for collisions
+  throwSpeed: 1.1,   // speed when it leaves the fridge
+  camBack: 0.22, camUp: 0.055, fov: 66
 };
 
 export class Plane {
