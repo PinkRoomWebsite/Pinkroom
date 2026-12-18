@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project — PINK ROOM</title>
+  <meta name="theme-color" content="#f4f2ed">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="project" class="is-loaded">
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor" aria-hidden="true"><span></span></div>
+  <div class="curtain on" aria-hidden="true"><i></i></div>
+
+  <header class="bar">
+    <a class="bar__brand" href="index.html" data-cursor="link" aria-label="PINK ROOM home">
+      <span class="bar__mark"></span><span>Pink Room</span>
+    </a>
+    <nav class="bar__nav" aria-label="Main">
+      <a href="index.html#work" data-cursor="link" class="is-active">Work</a>
+      <a href="index.html#index" data-cursor="link">Index</a>
+      <a href="index.html#about" data-cursor="link">About</a>
+    </nav>
+    <div class="clock" data-clock></div>
+  </header>
+
+  <main data-project></main>
+
+  <a class="back" href="index.html#work" data-cursor="link">← All work</a>
+
+  <footer class="foot">
+    <div class="foot__big">
+      <p class="foot__dare script">We dare.</p>
+      <a class="foot__mark" href="index.html" data-cursor="label" data-label="Home" aria-label="Home"></a>
+    </div>
+    <div class="foot__cols">
+      <p>Pink Room<br><span class="mute">Creative Production House</span></p>
+      <p>Salzburg, Austria<br><span class="mute" data-coords>47.80° N, 13.04° E</span></p>
+      <p>Contact<br><span class="mute">Coming soon</span></p>
+      <p>© <span data-year>2026</span><br><a href="#" class="mute" data-cursor="link">Imprint</a> · <a href="#" class="mute" data-cursor="link">Privacy</a></p>
+    </div>
+  </footer>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script>requestAnimationFrame(() => setTimeout(() => document.querySelector(".curtain").classList.remove("on"), 80));</script>
+</body>
+</html>

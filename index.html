@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PINK ROOM — Creative Production House, Salzburg</title>
+  <meta name="description" content="PINK ROOM is a young creative production house from Salzburg. Concept, creative direction, film and photography — all in-house. We dare.">
+  <meta name="theme-color" content="#f4f2ed">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/courier-prime-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="home">
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor" aria-hidden="true"><span></span></div>
+
+  <div class="loader" aria-hidden="true">
+    <div class="loader__mark"></div>
+    <div class="loader__count">000</div>
+    <div class="loader__line">Salzburg — We dare</div>
+  </div>
+  <div class="curtain" aria-hidden="true"><i></i></div>
+
+  <header class="bar">
+    <a class="bar__brand" href="index.html" data-cursor="link" aria-label="PINK ROOM home">
+      <span class="bar__mark"></span><span>Pink Room</span>
+    </a>
+    <nav class="bar__nav" aria-label="Main">
+      <a href="#work" data-cursor="link">Work</a>
+      <a href="#index" data-cursor="link" data-view-link="index">Index</a>
+      <a href="#about" data-cursor="link">About</a>
+    </nav>
+    <div class="clock" data-clock></div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" aria-label="Intro">
+      <div class="hero__topo" aria-hidden="true"></div>
+
+      <div class="hero__meta fade">
+        <p>Creative<br>Production House</p>
+        <p>Concept, Creative Direction<br>Film &amp; Photography</p>
+        <p>Five friends,<br>one room</p>
+        <p>Salzburg, Austria<br><span class="mute" data-coords>47.80° N, 13.04° E</span></p>
+      </div>
+
+      <div class="hero__center">
+        <figure class="hero__reel fade" data-cursor="label" data-label="Play" data-play="Gbe9D8iknms">
+          <video src="assets/video/raiden-loop.mp4" poster="assets/img/raiden-poster.jpg" muted loop playsinline autoplay preload="metadata"></video>
+          <figcaption>Untouched Height — 2026</figcaption>
+        </figure>
+      </div>
+
+      <div>
+        <h1 class="wordmark">
+          <span class="sr">Pink Room</span>
+          <span class="wordmark__row" aria-hidden="true">
+            <span class="mask"><span class="wordmark__pink reveal-up" style="display:block"></span></span>
+            <span class="mask"><span class="wordmark__room reveal-up" style="display:block"></span></span>
+          </span>
+          <span class="wordmark__dare script" aria-hidden="true" data-dare>We dare.</span>
+        </h1>
+        <div class="hero__foot">
+          <span class="scrollcue"><i></i> Scroll</span>
+          <span>Est. as a collective — Agency since 2027</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATEMENT -->
+    <section class="statement" aria-label="Who we are">
+      <p class="label mute">(About)</p>
+      <p class="statement__text" data-words>
+        We are a young production house from Salzburg. Five friends who used to share a flat and now share everything else: ideas, kit and a slightly unhealthy love for the mountains. We take projects from first idea to final grade, all in-house. <span class="script">We dare.</span>
+      </p>
+    </section>
+
+    <!-- SHOWREEL -->
+    <section class="reel" aria-label="Featured film">
+      <div class="reel__sticky">
+        <div class="reel__frame">
+          <video src="assets/video/raiden-loop.mp4" poster="assets/img/raiden-poster.jpg" muted loop playsinline preload="none" data-lazy-video></video>
+          <div class="reel__ui">
+            <span class="label">Featured film</span>
+            <div class="reel__title"><b>Untouched Height</b><span>Raiden Vision — Campaign film — Watch</span></div>
+          </div>
+          <button class="reel__btn" data-play="Gbe9D8iknms" data-cursor="label" data-label="Play" aria-label="Play film: Untouched Height"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORK -->
+    <section id="work" aria-label="Work">
+      <div class="section-head">
+        <h2>Work<span class="script">selected</span></h2>
+        <div class="view-toggle" role="group" aria-label="View">
+          <button type="button" data-view="grid" aria-pressed="true" data-cursor="link">Grid</button>
+          <button type="button" data-view="index" aria-pressed="false" data-cursor="link">Index</button>
+        </div>
+      </div>
+      <div class="works" data-works></div>
+      <div class="index" id="index">
+        <div class="index__list" data-index>
+          <div class="index__row index__head"><span>No.</span><span>Project</span><span>Client</span><span>Discipline</span><span class="y">Year</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DISCIPLINES -->
+    <section class="disc" aria-label="What we do">
+      <p class="label mute">(What we do)</p>
+      <ol>
+        <li class="fade"><b>Concept</b><span>Every project starts with an idea worth defending. We write it, sketch it, pitch it.</span></li>
+        <li class="fade"><b>Creative Direction</b><span>One look, one voice, from the treatment to the last social cut-down.</span></li>
+        <li class="fade"><b>Film</b><span>Campaign films, documentaries, athlete stories. Directed, shot and edited by us.</span></li>
+        <li class="fade"><b>Photography</b><span>Campaign and product stills with an analog heart and a modern eye.</span></li>
+        <li class="fade"><b>Production</b><span>Our own camera, light and grip kit. No middlemen, small crews, fast decisions.</span></li>
+      </ol>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="about" id="about" aria-label="About us">
+      <div class="about__grid">
+        <h2 class="about__lead fade">Five friends.<br>One <span class="script">pink</span> room.</h2>
+        <div class="about__copy fade">
+          <p>We met while studying film, moved in together and spent every free day in the mountains. Somewhere between the van trips and the late-night edits, a collective became a company.</p>
+          <p>From 2027 we are PINK ROOM, a production house. Still the same five people, still between 22 and 29, still a bit too ambitious.</p>
+        </div>
+        <div class="about__photos">
+          <figure class="rv"><img src="assets/img/pascal-13.jpg" alt="Black and white photo of friends running through snow" loading="lazy"><figcaption>On the road, 25/26</figcaption></figure>
+          <figure class="rv"><img src="assets/img/pascal-5.jpg" alt="Portrait with hair blown across the face in the wind" loading="lazy"><figcaption>Wind, mostly</figcaption></figure>
+          <figure class="rv"><img src="assets/img/pascal-6.jpg" alt="Two friends in ski jackets at sunset" loading="lazy"><figcaption>After the shot</figcaption></figure>
+        </div>
+      </div>
+      <div class="team" data-team></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot__big">
+      <p class="foot__dare script">We dare.</p>
+      <a class="foot__mark" href="#top" data-cursor="label" data-label="Top" aria-label="Back to top" data-top></a>
+    </div>
+    <div class="foot__cols">
+      <p>Pink Room<br><span class="mute">Creative Production House</span></p>
+      <p>Salzburg, Austria<br><span class="mute" data-coords>47.80° N, 13.04° E</span></p>
+      <p>Contact<br><span class="mute">Coming soon</span></p>
+      <p>© <span data-year>2026</span><br><a href="#" class="mute" data-cursor="link">Imprint</a> · <a href="#" class="mute" data-cursor="link">Privacy</a></p>
+    </div>
+  </footer>
+
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Film player">
+    <button class="modal__close" data-cursor="link">Close ✕</button>
+    <div class="modal__inner"></div>
+  </div>
+  <div class="preview" aria-hidden="true"><img alt=""></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
