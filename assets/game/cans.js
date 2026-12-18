@@ -6,7 +6,7 @@ import * as THREE from "./vendor/three.min.js";
 import { INK, PINK, NAVY, GOLD, solid } from "./sketch.js";
 
 const SIZE = 1;      // a real 33 cl can: 6.6 cm wide, 11.5 cm tall
-const REACH = 0.11;  // how close the plane has to come to collect one
+const REACH = 0.14;  // how close the plane has to come to collect one
 
 export class Cans {
   constructor(spots) {
@@ -17,15 +17,17 @@ export class Cans {
       const can = new THREE.Group();
       can.add(body.clone(), ring.clone());
       can.position.set(x, y, z);
-      can.userData = { home: y, phase: i * 1.7 };
-      this.group.add(can);
+      const pin = pinLine(y - 0.12); // a dashed pink line down to the floor, so you see cans from far away
+      pin.position.set(x, 0, z);
+      can.userData = { home: y, phase: i * 1.7, pin };
+      this.group.add(can, pin);
       return can;
     });
     this.reset();
   }
 
   reset() {
-    this.items.forEach(c => { c.visible = true; c.scale.setScalar(1); });
+    this.items.forEach(c => { c.visible = c.userData.pin.visible = true; c.scale.setScalar(1); });
     this.left = this.items.length;
   }
 
@@ -38,7 +40,7 @@ export class Cans {
       c.position.y = c.userData.home + Math.sin(time * 1.6 + c.userData.phase) * 0.02;
       c.children[1].rotation.z = time * 0.8;
       if (planePos && c.position.distanceTo(planePos) < REACH) {
-        c.visible = false;
+        c.visible = c.userData.pin.visible = false;
         this.left--;
         got++;
       }
@@ -96,11 +98,19 @@ function labelTexture() {
 
 // A dashed pink circle standing upright around the can; it spins in its plane while the can turns.
 function ringLines() {
-  const pts = [], n = 24, r = 0.085;
+  const pts = [], n = 24, r = 0.12;
   for (let i = 0; i < n; i += 2) {
     const a = (i / n) * Math.PI * 2, b = ((i + 1) / n) * Math.PI * 2;
     pts.push(Math.cos(a) * r, Math.sin(a) * r, 0, Math.cos(b) * r, Math.sin(b) * r, 0);
   }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+  return new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: PINK }));
+}
+
+function pinLine(height) {
+  const pts = [];
+  for (let y = 0; y < height; y += 0.1) pts.push(0, y, 0, 0, Math.min(y + 0.05, height), 0);
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
   return new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: PINK }));

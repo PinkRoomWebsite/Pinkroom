@@ -3,7 +3,7 @@
   Opened by clicking "Do you dare?" in the footer (see main.js). Nothing here loads before that.
 
   fly(trigger)  zooms into the clicked text, plays the fridge intro and starts the game.
-  Collect all 10 cans: slow motion, the picture warps back to the website and you wake up.
+  Collect all 5 cans: slow motion, the picture warps back to the website and you wake up.
   Hold W to rise, let go to sink; touch anything and you crash. Esc opens the menu, Enter quits.
 */
 import * as THREE from "./vendor/three.min.js";

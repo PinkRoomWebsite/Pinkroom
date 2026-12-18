@@ -22,10 +22,10 @@ export const PLAN = {
   beamsX: [1.92, 5.52, 8.78],                                 // beams running north–south, 0.3 m wide
   fridge: { min: [3.35, 0, 0], max: [3.9, 0.85, 0.58] },      // small glass-door fridge, back to the north wall
   shelfY: [0.3, 0.62],
-  // The ten El Tony cans [x, y, z]: round the office, through the Lager, up into the void and back.
+  // The five El Tony cans [x, y, z], in open air along an easy round: straight out of the fridge, the middle of the office,
+  // through the big opening, up into the void, back through the west opening.
   cans: [
-    [3.6, 1.1, 3.4], [6.9, 1.9, 2.1], [11.0, 1.6, 2.9], [11.2, 2.4, 6.5], [8.0, 1.3, 7.6],
-    [7.1, 2.0, 9.59], [11.8, 4.6, 11.6], [9.0, 1.4, 13.4], [3.2, 1.8, 9.59], [1.6, 1.7, 6.6]
+    [3.6, 0.9, 2.6], [6.5, 1.3, 6.6], [7.15, 1.4, 9.59], [11.8, 3.2, 11.9], [3.25, 1.4, 9.59]
   ]
 };
 
