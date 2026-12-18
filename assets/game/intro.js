@@ -1,13 +1,13 @@
 /*
-  The opening: seen from deep inside the fridge. The five of us walk in from the sides, open the door,
-  look in: the El Tony cans are empty. Some reactions, we walk off, the task appears
-  and the camera flies out to the paper plane.
+  The opening: seen from the lower shelf of the fridge, next to the paper plane. The five of us walk in from the sides,
+  open the door, look in: the El Tony cans are empty. Some reactions, we walk off, the door stays open,
+  the task appears and the camera settles behind the plane, ready to fly out.
 
   Everything is a pure function of time t, so skipping is just jumping to the end.
   Timings in seconds are in SCRIPT.
 */
 import * as THREE from "./vendor/three.min.js";
-import { solid, clamp } from "./sketch.js";
+import { solid, clamp, PAPER, INK, PINK } from "./sketch.js";
 
 export const SCRIPT = {
   walkIn: [0.5, 3.6], turn: [3.4, 4.1], open: [4.1, 5.0], lean: [4.8, 5.7],
@@ -16,15 +16,16 @@ export const SCRIPT = {
 };
 
 /*
-  The crew: height, headwear, where we come from, stand and leave to (x, z on the floor),
-  how far we crouch to look in, and how we react to the empty fridge.
+  The crew, after the photos on our old website: hair, beard, headwear. All in white PINK ROOM shirts.
+  Height, where we come from, stand and leave to (x, z on the floor), how far we crouch to look in, how we react.
 */
+const HAIR = { blond: 0xd8b878, dark: 0x3b2f2a }, BEARD = 0x5a4636;
 const CREW = [
-  { name: "Pascal", h: 1.82, hat: "cap", from: [7.5, 1.9], spot: [2.27, 1.8], to: [8.0, 2.4], delay: 0, crouch: 0.15, react: "armsUp" },
-  { name: "Lukas", h: 1.86, hat: "beanie", from: [0.25, 0.9], spot: [1.5, 1.95], to: [0.25, 0.8], delay: 0.35, crouch: 0.55, react: "shrug" },
-  { name: "Matthias", h: 1.78, hat: "", from: [8.0, 2.8], spot: [3.1, 2.0], to: [8.5, 3.1], delay: 0.15, crouch: 0.3, react: "scratch" },
-  { name: "Max", h: 1.8, hat: "hood", from: [0.2, 1.5], spot: [1.25, 2.6], to: [0.2, 1.3], delay: 0.7, crouch: 0.8, react: "openArms" },
-  { name: "Philipp", h: 1.84, hat: "cap", from: [8.5, 3.6], spot: [3.55, 2.6], to: [9.0, 4.0], delay: 0.5, crouch: 0.2, react: "hips" }
+  { h: 1.82, hair: "long", hairColor: HAIR.blond, face: "mustache", from: [8.85, 1.9], spot: [3.62, 1.8], to: [9.35, 2.4], delay: 0, crouch: 0.45, react: "armsUp" },
+  { h: 1.86, hat: "beanie", face: "beard", from: [1.4, 1.1], spot: [2.85, 1.95], to: [1.4, 1.0], delay: 0.35, crouch: 0.6, react: "shrug" },
+  { h: 1.78, hair: "medium", hairColor: HAIR.dark, face: "beard", from: [9.35, 2.8], spot: [4.45, 2.0], to: [9.85, 3.1], delay: 0.15, crouch: 0.5, react: "scratch" },
+  { h: 1.8, hat: "cap", from: [1.3, 1.6], spot: [2.6, 2.6], to: [1.3, 1.4], delay: 0.7, crouch: 0.8, react: "openArms" },
+  { h: 1.84, hair: "short", hairColor: HAIR.dark, face: "mustache", from: [9.85, 3.6], spot: [4.9, 2.6], to: [10.35, 4.0], delay: 0.5, crouch: 0.4, react: "hips" }
 ];
 
 // Arm poses for the reactions: [upper arm forward, upper arm out, elbow] for left and right.
@@ -72,9 +73,9 @@ export class Intro {
 
     // camera: deep in the fridge looking out, then out of the door and round behind the plane
     const k = phase(t, SCRIPT.fly);
-    this.from.set(this.eye.x, this.eye.y + 0.12, this.eye.z + 1);
+    this.from.set(this.eye.x, this.eye.y + 0.5, this.eye.z + 1); // looking up at us
     camera.position.copy(this.eye).lerp(plane.chasePoint(), k);
-    camera.position.y += Math.sin(k * Math.PI) * 0.5; // a small arc up
+    camera.position.y += Math.sin(k * Math.PI) * 0.02; // a tiny lift, it stays inside the fridge
     this.look.copy(this.from).lerp(plane.pos, k);
     camera.lookAt(this.look);
     const fov = 62 + 4 * k;
@@ -134,41 +135,51 @@ export class Intro {
   }
 }
 
-/* A person drawn like the room: paper blocks with ink edges, no faces. Knees and elbows bend. */
-function person({ h, hat }) {
+/* A person drawn like the room: paper blocks with ink edges, no faces, a white shirt with a small pink logo. */
+const SHIRT = 0xffffff, TROUSERS = PAPER.clone().lerp(INK, 0.6), CAP = PAPER.clone().lerp(INK, 0.85);
+
+function person({ h, hat, hair, hairColor, face }) {
   const root = new THREE.Group(), hips = new THREE.Group(), torso = new THREE.Group(), head = new THREE.Group();
   const leg = h * 0.47, body = h * 0.29, r = h * 0.064, w = h * 0.165;
-  const part = (geo, x, y, z, parent) => { const m = solid(geo); m.position.set(x, y, z); parent.add(m); return m; };
+  const part = (geo, x, y, z, parent, color) => { const m = solid(geo, color); m.position.set(x, y, z); parent.add(m); return m; };
   const pivot = (x, y, parent) => { const g = new THREE.Group(); g.position.set(x, y, 0); parent.add(g); return g; };
-  const bone = (len, thick, parent) => part(new THREE.BoxGeometry(thick, len, thick).translate(0, -len / 2, 0), 0, 0, 0, parent);
-  const limb = (len, thick, x, y, parent) => {
+  const bone = (len, thick, parent, color) => part(new THREE.BoxGeometry(thick, len, thick).translate(0, -len / 2, 0), 0, 0, 0, parent, color);
+  const limb = (len, thick, x, y, parent, colors) => {
     const upper = pivot(x, y, parent);
-    bone(len / 2, thick, upper);
+    bone(len / 2, thick, upper, colors[0]);
     const lower = pivot(0, -len / 2, upper);
-    bone(len / 2, thick * 0.85, lower);
+    bone(len / 2, thick * 0.85, lower, colors[1]);
     return [upper, lower];
   };
+  const cap = (scaleY, size = 1.06) => new THREE.SphereGeometry(r * size, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, scaleY, 1);
 
   root.add(hips);
-  const legs = [limb(leg, w * 0.3, -w * 0.24, 0, hips), limb(leg, w * 0.3, w * 0.24, 0, hips)];
+  const legs = [-1, 1].map(side => limb(leg, w * 0.3, side * w * 0.24, 0, hips, [TROUSERS, TROUSERS]));
   legs.forEach(([, shin]) => part(new THREE.BoxGeometry(w * 0.3, w * 0.12, w * 0.55), 0, -leg / 2 - w * 0.06, -w * 0.12, shin)); // shoes
   hips.add(torso);
-  part(new THREE.BoxGeometry(w, body, w * 0.5).translate(0, body / 2, 0), 0, 0, 0, torso);
+  part(new THREE.BoxGeometry(w, body, w * 0.5).translate(0, body / 2, 0), 0, 0, 0, torso, SHIRT);
+  part(new THREE.BoxGeometry(w * 0.16, w * 0.12, 0.004), -w * 0.22, body * 0.74, -w * 0.25 - 0.002, torso, PINK); // logo on the chest
   const arms = [-1, 1].map(s => {
-    const [upper, fore] = limb(body * 1.1, w * 0.19, s * w * 0.62, body * 0.95, torso);
+    const [upper, fore] = limb(body * 1.1, w * 0.19, s * w * 0.62, body * 0.95, torso, [SHIRT, PAPER]); // short sleeves
     return { upper, fore };
   });
   torso.add(head);
   head.position.y = body + r * 1.25;
-  part(new THREE.SphereGeometry(r, 8, 6), 0, 0, 0, head);
+  part(new THREE.SphereGeometry(r, 10, 8), 0, 0, 0, head);
+
+  // hair: front of the face is -z
+  if (hair) part(cap(hair === "short" ? 0.55 : 0.8), 0, r * 0.12, 0, head, hairColor);
+  if (hair === "long") part(new THREE.BoxGeometry(r * 2.05, r * 1.7, r * 0.9), 0, -r * 0.55, r * 0.6, head, hairColor); // down to the neck
+  if (hair === "medium") part(new THREE.BoxGeometry(r * 1.95, r * 0.9, r * 0.7), 0, -r * 0.1, r * 0.65, head, hairColor);
+  if (face === "beard") part(new THREE.SphereGeometry(r * 1.03, 10, 3, Math.PI * 1.2, Math.PI * 0.6, Math.PI * 0.64, Math.PI * 0.28), 0, 0, 0, head, BEARD);
+  if (face === "mustache") part(new THREE.BoxGeometry(r * 0.75, r * 0.14, r * 0.2), 0, -r * 0.32, -r * 0.93, head, hairColor === HAIR.blond ? 0xb08f55 : BEARD);
 
   if (hat === "cap") {
-    part(new THREE.SphereGeometry(r * 1.05, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), 0, r * 0.15, 0, head);
-    part(new THREE.BoxGeometry(r * 1.5, r * 0.08, r * 1.1), 0, r * 0.2, -r * 1.2, head);
+    part(cap(0.75), 0, r * 0.15, 0, head, CAP);
+    part(new THREE.BoxGeometry(r * 1.5, r * 0.08, r * 1.1), 0, r * 0.2, -r * 1.2, head, CAP);
   } else if (hat === "beanie") {
-    part(new THREE.SphereGeometry(r * 1.08, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 1.35, 1), 0, r * 0.1, 0, head);
-  } else if (hat === "hood") {
-    part(new THREE.SphereGeometry(r * 1.25, 8, 6, Math.PI * 1.7, Math.PI * 1.6), 0, r * 0.1, r * 0.1, head);
+    part(cap(1.35, 1.08), 0, r * 0.1, 0, head, CAP);
+    part(new THREE.CylinderGeometry(r * 1.1, r * 1.1, r * 0.35, 10), 0, r * 0.2, 0, head, CAP); // folded brim
   }
   return { root, hips, torso, head, arms, thighs: legs.map(l => l[0]), shins: legs.map(l => l[1]) };
 }

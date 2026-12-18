@@ -7,6 +7,8 @@ import * as THREE from "./vendor/three.min.js";
 export const PAPER = new THREE.Color(0xf6f3ec);
 export const INK = new THREE.Color(0x151515);
 export const PINK = new THREE.Color(0xe8549a);
+export const NAVY = new THREE.Color(0x1f2a5c); // El Tony blue
+export const GOLD = new THREE.Color(0xf0b93a); // El Tony yellow
 
 const LIGHT = new THREE.Vector3(-0.4, 0.8, -0.3).normalize();
 

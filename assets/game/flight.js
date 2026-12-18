@@ -4,7 +4,7 @@
 
   fly(trigger)  zooms into the clicked text, plays the fridge intro and starts the game.
   Collect all 10 cans: slow motion, the picture warps back to the website and you wake up.
-  Hold W to rise, let go to sink; touch the floor and you crash. Esc opens the menu, Enter quits.
+  Hold W to rise, let go to sink; touch anything and you crash. Esc opens the menu, Enter quits.
 */
 import * as THREE from "./vendor/three.min.js";
 import { PAPER } from "./sketch.js";
@@ -16,8 +16,6 @@ import { Intro, SCRIPT } from "./intro.js";
 const KEYS = {
   fly: ["KeyW", "ArrowUp", "Space"], left: ["KeyA", "ArrowLeft"], right: ["KeyD", "ArrowRight"]
 };
-const { min, max } = PLAN.fridge;
-const START = { pos: new THREE.Vector3((min[0] + max[0]) / 2, max[1] + 0.08, (min[2] + max[2]) / 2), yaw: -Math.PI / 2 }; // just above the fridge, nose east
 const SLOWMO = 0.12;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let running = false; // one game at a time: a second click does nothing
@@ -33,14 +31,15 @@ export async function fly(trigger) {
   const renderer = new THREE.WebGLRenderer({ canvas: ui.canvas, antialias: true });
   renderer.setClearColor(PAPER);
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(PAPER, 6, 26);
-  const camera = new THREE.PerspectiveCamera(74, 1, 0.02, 60);
+  scene.fog = new THREE.Fog(PAPER, 5, 22);
+  const camera = new THREE.PerspectiveCamera(74, 1, 0.005, 40);
   const studio = buildStudio();
   const plane = new Plane(camera);
   const cans = new Cans(PLAN.cans);
   const intro = new Intro(studio.door, studio.fridgeEye);
   scene.add(studio.group, plane.group, cans.group, intro.group);
-  plane.place(START.pos, START.yaw);
+  const { start } = studio;
+  plane.place(start.pos, start.yaw);
 
   const resize = () => {
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -57,7 +56,7 @@ export async function fly(trigger) {
   setState("intro");
 
   function retry() {
-    plane.place(START.pos, START.yaw);
+    plane.place(start.pos, start.yaw);
     cans.reset();
     ui.count.textContent = 0;
     setState("ready");
@@ -101,7 +100,8 @@ export async function fly(trigger) {
     if (on) ui.quit.focus({ preventScroll: true });
   }
 
-  /* ---------- Loop: fixed physics steps, one render per frame ---------- */
+  /* ---------- Loop: fixed physics steps, one render per frame ----------
+     Slow motion shrinks each step instead of skipping steps, so it stays as smooth as normal speed. */
   const STEP = 1 / 120;
   let last = performance.now(), acc = 0, shown = {};
   renderer.setAnimationLoop(now => {
@@ -122,11 +122,12 @@ export async function fly(trigger) {
         setState("ready");
       }
     } else {
-      acc += dt * timeScale;
+      acc += dt;
       while (acc >= STEP) {
-        clock += STEP;
-        plane.update(STEP, readInput());
-        const got = cans.update(STEP, clock, state === "flying" ? plane.pos : null);
+        const step = STEP * timeScale;
+        clock += step;
+        plane.update(step, readInput());
+        const got = cans.update(step, clock, state === "flying" ? plane.pos : null);
         if (got) collected();
         acc -= STEP;
       }
@@ -152,7 +153,8 @@ export async function fly(trigger) {
     await new Promise(resolve => { // ease into slow motion, stay there a moment
       const tick = () => {
         const t = performance.now() - t0;
-        timeScale = 1 + (SLOWMO - 1) * Math.min(1, t / 400);
+        const k = Math.min(1, t / 700);
+        timeScale = 1 + (SLOWMO - 1) * k * k * (3 - 2 * k); // smoothstep into slow motion
         if (t < 2600) requestAnimationFrame(tick); else resolve();
       };
       tick();
@@ -160,6 +162,7 @@ export async function fly(trigger) {
     await warp(ui);
     cleanUp();
     close();
+    trigger.animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduce ? 1 : 1800, delay: reduce ? 0 : 1200, easing: "ease-out", fill: "backwards" });
     await wakeUp();
   }
 
@@ -213,8 +216,8 @@ async function zoom(trigger, root, enter) {
     ghost.animate(grow, { duration: time, easing: ease, fill: "forwards" }).finished,
     root.animate(enter ? fade : fade.slice().reverse(), { duration: time * 0.5, delay: enter ? time * 0.45 : 0, fill: "both" }).finished
   ]);
+  if (!enter) trigger.style.visibility = ""; // show the real text first, then drop the copy: no flicker
   ghost.remove();
-  if (!enter) trigger.style.visibility = "";
 }
 
 /* The slowed-down picture stretches, blurs and pulls away, while the eyes close. */
@@ -270,8 +273,8 @@ function buildUi(total) {
     <p class="game__caption" data-caption aria-live="polite"></p>
     <div class="game__task" data-task><p class="label">Task</p><p class="game__big">Collect all ${total} El&nbsp;Tony cans</p></div>
     <p class="game__skip label">Enter to skip</p>
-    <p class="game__hint label">Press W to throw · Hold W to rise, let go to sink · A D turn · Esc menu</p>
-    <div class="game__crash"><p class="game__big">Crashed</p><p class="label">Tap W to stay up · Enter to fly again</p></div>
+    <p class="game__hint label">Press W to fly out · Hold W to rise, let go to sink · A D turn · Don't touch anything · Esc menu</p>
+    <div class="game__crash"><p class="game__big">Crashed</p><p class="label">Don't touch walls, floor or furniture · Enter to fly again</p></div>
     <p class="game__touch label">This one needs a keyboard. Try it on a computer.</p>
     <div class="game__menu" hidden>
       <button class="game__quit" data-quit>Quit</button>

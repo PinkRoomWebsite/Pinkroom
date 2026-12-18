@@ -1,6 +1,6 @@
 /* Paper plane easter egg. Loaded only when the game starts (see flight.js). */
 
-html.is-playing { overflow: hidden; }
+html.is-playing { overflow: hidden; scrollbar-gutter: stable; } /* no layout jump when the scrollbar goes and comes back */
 html.is-playing .cursor { opacity: 0; }
 
 /* The "Do you dare?" copy that grows to fill the screen */

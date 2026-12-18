@@ -71,8 +71,8 @@ Breakpoints live at the end of `style.css`: `1100px` (tablet), `820px` (phone), 
 A small game in our studio, drawn like the site: ink lines on paper, the plane in pink.
 Nothing of it loads until someone clicks "Do you dare?".
 
-It opens inside the fridge: the five of us find the El Tony cans empty. Then you are a paper plane and collect all 10 cans.
-Every can is a boost. Hold `W` and the plane rises, let go and it sinks; touch the floor and you crash. All 10: slow motion, the picture warps back to the site and you wake up.
+It opens inside the fridge, on the shelf next to a tiny paper plane: the five of us find the El Tony cans empty and walk off, leaving the door open. Then you fly out and collect all 10 cans.
+Every can makes you a little faster. Hold `W` and the plane rises, let go and it sinks; touch anything (walls, furniture, floor) and you crash. All 10: slow motion, the picture warps back to the site and you wake up.
 
 Controls: hold `W` (or `Space`) to rise, let go to sink, `A` / `D` turn, `Enter` skips the intro, `Esc` menu, then `Enter` to quit. Desktop only for now.
 
