@@ -14,7 +14,7 @@ python3 -m http.server 8000
 | Path | What |
 | --- | --- |
 | `index.html` | Landing page: header with clock, hero wordmark, statement, showreel, work (grid/index), disciplines, about & team, footer |
-| `project.html?p=<slug>` | Project detail page, rendered from the data file |
+| `project.html#<slug>` | Project detail page, rendered from the data file |
 | `assets/js/data.js` | **All projects, team and clock cities.** Edit texts here. `[TBC]` = draft text to check |
 | `assets/js/main.js` | Interactions (cursor, clock, scroll effects, video modal, easter egg) |
 | `assets/css/style.css` | Styles. Colours and fonts live in `:root` at the top |

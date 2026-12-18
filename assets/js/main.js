@@ -15,14 +15,15 @@
     document.documentElement.classList.add("is-loaded");
     document.body.classList.add("is-loaded");
   };
-  if (loader && !sessionStorage.getItem("pr-seen") && !reduce) {
+  let seen = false; try { seen = !!sessionStorage.getItem("pr-seen"); sessionStorage.setItem("pr-seen", "1"); } catch (e) {}
+  if (loader && !seen && !reduce) {
     const c = $(".loader__count", loader); const t0 = performance.now(); const dur = 1400;
     const tick = now => {
       const k = Math.min(1, (now - t0) / dur); const e = 1 - Math.pow(1 - k, 3);
       c.textContent = String(Math.round(e * 100)).padStart(3, "0");
       k < 1 ? requestAnimationFrame(tick) : setTimeout(finishLoad, 150);
     };
-    requestAnimationFrame(tick); sessionStorage.setItem("pr-seen", "1");
+    requestAnimationFrame(tick);
   } else { loader && (loader.style.transition = "none"); requestAnimationFrame(finishLoad); }
 
   /* ---------- Custom cursor ---------- */
@@ -45,7 +46,8 @@
 
   /* ---------- World clock ---------- */
   const cities = window.PR_CITIES || [];
-  let ci = Math.max(0, cities.findIndex(c => c.city === localStorage.getItem("pr-city")));
+  let saved = null; try { saved = localStorage.getItem("pr-city"); } catch (e) {}
+  let ci = Math.max(0, cities.findIndex(c => c.city === saved));
   const fmt = (tz, sec = true) => new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", second: sec ? "2-digit" : undefined, hour12: false }).format(new Date());
   const scramble = (el, txt) => {
     if (reduce) { el.textContent = txt; return; }
@@ -61,7 +63,7 @@
       <ul class="clock__list" role="listbox">${cities.map((c, i) => `<li><button type="button" data-i="${i}" data-cursor="link"><span>${c.city}</span><span class="t" data-tz="${c.tz}"></span></button></li>`).join("")}</ul>`;
     const btn = $(".clock__btn", root), city = $(".clock__city", root), time = $(".clock__time", root);
     const setCity = (i, anim) => {
-      ci = i; localStorage.setItem("pr-city", cities[i].city);
+      ci = i; try { localStorage.setItem("pr-city", cities[i].city); } catch (e) {}
       anim ? scramble(city, cities[i].city) : (city.textContent = cities[i].city);
       $$("li button", root).forEach(b => b.setAttribute("aria-current", +b.dataset.i === i));
       $$("[data-coords]").forEach(el => el.textContent = cities[i].coords);
@@ -95,7 +97,7 @@
     const a = e.target.closest("a[href]");
     if (!a || !curtain || reduce) return;
     const href = a.getAttribute("href");
-    if (href.startsWith("#") || a.target || e.metaKey || e.ctrlKey || /^https?:/.test(href)) return;
+    if (href.startsWith("#") || a.target || (href.split("#")[0] === location.pathname.split("/").pop() && page === "project") || e.metaKey || e.ctrlKey || /^https?:/.test(href)) return;
     e.preventDefault(); curtain.classList.add("on");
     setTimeout(() => location.href = href, 650);
   });
@@ -106,6 +108,7 @@
   const openFilm = id => {
     if (!modal) return;
     $(".modal__inner", modal).innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="Film"></iframe>`;
+    const yt = $(".modal__yt", modal); yt && (yt.href = `https://youtu.be/${id}`);
     modal.classList.add("on");
   };
   const closeFilm = () => { if (!modal) return; modal.classList.remove("on"); setTimeout(() => $(".modal__inner", modal).innerHTML = "", 400); };
@@ -182,7 +185,7 @@
     const featured = P.filter(p => p.featured);
     if (works) works.innerHTML = featured.map((p, i) => {
       const flips = (p.gallery || []).filter(g => g !== p.cover).slice(0, 3);
-      return `<a class="work" href="project.html?p=${p.slug}" data-cursor="label" data-label="View">
+      return `<a class="work" href="project.html#${p.slug}" data-cursor="label" data-label="View">
         <div class="work__media rv">
           <img src="${p.cover}" alt="${p.client} — ${p.title}" loading="${i < 2 ? "eager" : "lazy"}">
           ${flips.map(f => `<img class="flip" src="${f}" alt="" loading="lazy">`).join("")}
@@ -205,7 +208,7 @@
 
     /* index list + floating preview */
     const idx = $("[data-index]"), prev = $(".preview"), pimg = prev && $("img", prev);
-    if (idx) idx.insertAdjacentHTML("beforeend", P.map((p, i) => `<a class="index__row" href="project.html?p=${p.slug}" data-img="${p.cover}" data-cursor="link">
+    if (idx) idx.insertAdjacentHTML("beforeend", P.map((p, i) => `<a class="index__row" href="project.html#${p.slug}" data-img="${p.cover}" data-cursor="link">
       <span class="n">${pad2(i + 1)}</span><span class="t">${p.title}</span><span>${p.client}</span><span>${p.type}</span><span class="y">${p.year}</span></a>`).join(""));
     if (idx && prev && fine) {
       let px = 0, py = 0, qx = 0, qy = 0, on = false;
@@ -248,7 +251,8 @@
      PROJECT DETAIL
      ========================================================= */
   if (page === "project") {
-    const slug = new URLSearchParams(location.search).get("p");
+    const slug = location.hash.slice(1) || new URLSearchParams(location.search).get("p");
+    addEventListener("hashchange", () => { scrollTo(0, 0); location.reload(); });
     let i = P.findIndex(p => p.slug === slug); if (i < 0) i = 0;
     const p = P[i], next = P[(i + 1) % P.length];
     document.title = `${p.title} — ${p.client} — PINK ROOM`;
@@ -275,7 +279,7 @@
       ${p.youtube ? `<section class="p-video"><button class="facade" data-yt="${p.youtube}" data-cursor="label" data-label="Play" aria-label="Play film">
           <img src="${p.gallery[0] || p.cover}" alt=""><span>Watch the film ▶</span></button></section>` : ""}
       <section class="p-gallery">${p.gallery.filter(g => g !== p.cover || p.gallery.length === 1).map(g => `<figure class="rv"><img src="${g}" alt="${p.client} — ${p.title}" loading="lazy"></figure>`).join("")}</section>
-      <a class="p-next" href="project.html?p=${next.slug}" data-cursor="label" data-label="Next">
+      <a class="p-next" href="project.html#${next.slug}" data-cursor="label" data-label="Next">
         <div class="p-next__row"><span class="mute">(Next project)</span><span>${next.client}</span></div>
         <div class="p-next__title"><b>${next.title}</b><span class="p-next__img"><img src="${next.cover}" alt="" loading="lazy"></span></div>
       </a>`;
