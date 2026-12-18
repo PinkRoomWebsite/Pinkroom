@@ -38,7 +38,6 @@ Everything you normally want to change is in **`assets/js/data.js`**:
 - **Projects**: one block per project. The order in the file is the order on the site.
   `featured: true` puts a project into the grid view; every project appears in the index.
   `youtube: "VIDEO_ID"` opens the detail page with the film.
-  `credits: [["Director", "Name"], ["DoP", "Name"]]` adds lines to the credit list under the film (optional).
   Text marked `[TBC]` is a draft and still needs to be written by the team.
 - **Team**: names and roles.
 - **Clock cities**: city name and time zone ([list](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)).

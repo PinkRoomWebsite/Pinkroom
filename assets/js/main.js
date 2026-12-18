@@ -370,9 +370,6 @@
     document.title = `${p.title} — ${p.client} — PINK ROOM`;
     const gallery = p.gallery.filter(g => g !== p.cover || p.gallery.length === 1);
     const name = `${p.client} — ${p.title}`;
-    // short credit list: the basics plus optional `credits` pairs from data.js
-    const credits = [["Client", p.client], ["Project", p.type], ["Year", p.year], ["Location", p.location],
-      ["Services", p.services.join(", ")], ...(p.credits || [])];
     // projects with a film open with the film, the others with their cover photo
     const top = p.youtube ? `
       <header class="p-head"><h1>${esc(p.title)}</h1><span class="label">${esc(p.client)} — ${esc(p.year)}</span></header>
@@ -389,7 +386,13 @@
       </section>`;
     $("[data-project]").innerHTML = `${top}
       <section class="p-info">
-        <dl class="p-credits fade">${credits.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+        <dl class="fade">
+          <dt>Client</dt><dd>${esc(p.client)}</dd>
+          <dt>Project</dt><dd>${esc(p.type)}</dd>
+          <dt>Year</dt><dd>${esc(p.year)}</dd>
+          <dt>Location</dt><dd>${esc(p.location)}</dd>
+          <dt>Services</dt><dd>${p.services.map(esc).join("<br>")}</dd>
+        </dl>
         <div class="p-text fade">
           <p class="lead">${esc(p.intro)}</p>
           ${p.text.map(t => `<p>${esc(t)}</p>`).join("")}
