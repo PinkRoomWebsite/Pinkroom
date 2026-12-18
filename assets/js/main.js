@@ -168,7 +168,7 @@
     if (samePage || a.target || e.metaKey || e.ctrlKey || /^https?:/.test(href)) return;
     e.preventDefault();
     curtain.classList.add("on");
-    setTimeout(() => location.href = href, 650);
+    setTimeout(() => location.href = href, 550);
   });
   addEventListener("pageshow", () => curtain && curtain.classList.remove("on"));
 
@@ -214,66 +214,6 @@
     document.fonts && document.fonts.ready.then(fitText);
     addEventListener("resize", fitText);
 
-    /* "We dare." — a heavy object. Idle: it falls and lands on the wordmark.
-       While the cursor moves: zero gravity, it drifts along with the cursor's motion. */
-    const hero = $("[data-hero]"), dare = $("[data-dare]");
-    if (hero && dare) {
-      const floors = $$(".wordmark .mask");   // the masks never move, the letters inside slide in on load
-      const G = 2600;           // gravity when idle (px/s²)
-      const PUSH = 3.2;         // how strongly cursor motion carries the word
-      const AIR = 1.6;          // drag while floating (1/s)
-      const IDLE_MS = 650;      // time without movement before gravity returns
-      const body = { x: 0, y: 0, vx: 0, vy: 0, tilt: 0 };
-      let lastMove = 0, push = { x: 0, y: 0 }, prev = null, last = performance.now();
-
-      const place = () => {   // rest on the right end of ROOM
-        const h = hero.getBoundingClientRect(), r = floors[1].getBoundingClientRect();
-        body.x = r.right - h.left - dare.offsetWidth;
-        body.y = r.top - h.top - dare.offsetHeight * .72;
-        body.vx = body.vy = 0;
-      };
-      hero.addEventListener("pointermove", e => {
-        if (prev) { push.x += e.clientX - prev.x; push.y += e.clientY - prev.y; }
-        prev = { x: e.clientX, y: e.clientY };
-        lastMove = performance.now();
-      });
-      hero.addEventListener("pointerleave", () => prev = null);
-      addEventListener("resize", place);
-
-      // the top edge of whatever lies under the word: a wordmark line, or the hero's bottom
-      const floorUnder = (h, x, y, w) => floors.reduce((top, el) => {
-        const r = el.getBoundingClientRect(), l = r.left - h.left, t = r.top - h.top;
-        const overlaps = x + w * .7 > l && x + w * .3 < l + r.width;
-        return overlaps && y + dare.offsetHeight * .72 <= t + 1 ? Math.min(top, t) : top;
-      }, h.height);
-
-      const step = now => {
-        const dt = Math.min(.033, (now - last) / 1000); last = now;
-        const h = hero.getBoundingClientRect(), w = dare.offsetWidth, sink = dare.offsetHeight * .72;
-        const floating = now - lastMove < IDLE_MS;
-
-        body.vx += push.x * PUSH; body.vy += push.y * PUSH; push.x = push.y = 0;
-        if (!floating) body.vy += G * dt;
-        const drag = Math.exp(-(floating ? AIR : .4) * dt);
-        body.vx *= drag; body.vy *= drag;
-        const y0 = body.y;
-        body.x += body.vx * dt; body.y += body.vy * dt;
-
-        // walls, ceiling and floor; landing is heavy (almost no bounce)
-        if (body.x < 0) { body.x = 0; body.vx *= -.2; }
-        if (body.x > h.width - w) { body.x = h.width - w; body.vx *= -.2; }
-        if (body.y < 60) { body.y = 60; body.vy *= -.2; }
-        const floor = floorUnder(h, body.x, y0, w);
-        if (body.y + sink > floor) { body.y = floor - sink; body.vy *= -.12; body.vx *= .82; }
-
-        body.tilt += (clamp(body.vx * .012, -7, 7) - 4 - body.tilt) * .08;
-        dare.style.transform = `translate3d(${body.x}px, ${body.y}px, 0) rotate(${body.tilt}deg)`;
-        if (!reduce) requestAnimationFrame(step);
-      };
-      const start = () => { place(); step(performance.now()); };
-      document.fonts ? document.fonts.ready.then(start) : start();
-    }
-
     /* statement: words light up while scrolling */
     const st = $("[data-words]");
     if (st) {
@@ -317,14 +257,19 @@
     addEventListener("scroll", () => requestAnimationFrame(onScroll), { passive: true });
     addEventListener("resize", onScroll);
     onScroll();
+    // first click: restart with sound; after that every click is play / pause
     play && video && play.addEventListener("click", () => {
-      reel.classList.add("is-playing");
-      video.loop = false; video.muted = false; video.controls = true; video.currentTime = 0;
+      if (!reel.classList.contains("has-sound")) {
+        reel.classList.add("has-sound");
+        video.muted = false; video.loop = false; video.currentTime = 0;
+      } else if (!video.paused) { video.pause(); return; }
       video.play().catch(() => {});
     });
+    video && video.addEventListener("play", () => reel.classList.add("is-playing"));
+    video && video.addEventListener("pause", () => reel.classList.remove("is-playing"));
     video && video.addEventListener("ended", () => {
-      reel.classList.remove("is-playing");
-      video.controls = false; video.muted = true; video.loop = true; video.play().catch(() => {});
+      reel.classList.remove("has-sound");
+      video.muted = true; video.loop = true; video.play().catch(() => {});
     });
 
     /* selected work (grid view) */
@@ -360,13 +305,18 @@
     });
 
     /* index (default view): hovered project shows softly blurred behind the list */
-    const idx = $("[data-index]"), ixs = $(".index"), ibg = $(".index__bg");
+    const idx = $("[data-index]"), ixs = $(".index"), layers = $$(".index__bg");
     if (idx) idx.insertAdjacentHTML("beforeend", P.map((p, i) => `<a class="index__row" href="project.html#${esc(p.slug)}" data-img="${esc(p.cover)}" data-cursor="link">
       <span class="n">${pad2(i + 1)}</span><span class="t">${esc(p.title)}</span><span>${esc(p.client)}</span><span>${esc(p.type)}</span><span class="y">${esc(p.year)}</span></a>`).join(""));
-    if (idx && ibg) {
+    if (idx && layers.length === 2) {
+      // two layers crossfade, so switching between projects never flashes
+      let front = 0, current = "";
       $$(".index__row[data-img]", idx).forEach(r => r.addEventListener("mouseenter", () => {
-        ibg.style.backgroundImage = `url("${r.dataset.img}")`;
         ixs.classList.add("is-on");
+        if (r.dataset.img === current) return;
+        current = r.dataset.img; front = 1 - front;
+        layers[front].style.backgroundImage = `url("${current}")`;
+        layers.forEach((l, i) => l.classList.toggle("is-front", i === front));
       }));
       idx.addEventListener("mouseleave", () => ixs.classList.remove("is-on"));
     }

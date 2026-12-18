@@ -189,12 +189,13 @@ body.menu-open .menu a { transform: none; }
 .scrollcue i { display: inline-block; width: 1px; height: 28px; background: var(--ink); transform-origin: top; animation: cue 2.2s var(--ease) infinite; }
 @keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
 
-/* "We dare.": position and tilt are set by the Dare physics in main.js */
+/* "We dare.": every letter is positioned by assets/js/dare.js */
 .dare {
-  position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none;
+  position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; white-space: nowrap;
   font-size: clamp(44px, 7.5vw, 140px); line-height: 1; color: var(--pink);
-  will-change: transform; opacity: 0; transition: opacity .8s var(--ease);
+  opacity: 0; transition: opacity .8s var(--ease);
 }
+.dare.is-split .dare__l { position: absolute; left: 0; top: 0; will-change: transform; }
 .is-loaded .dare { opacity: 1; }
 
 /* split-letter reveal for the wordmark */
@@ -224,8 +225,8 @@ body.menu-open .menu a { transform: none; }
 .reel__title { align-self: end; display: flex; justify-content: space-between; align-items: end; gap: 20px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
 .reel__title b { font: 500 clamp(28px, 5vw, 84px)/1 var(--sans); font-stretch: 115%; letter-spacing: -.02em; text-transform: none; }
 .reel__btn { position: absolute; inset: 0; z-index: 2; }
-.reel.is-playing .reel__ui, .reel.is-playing .reel__btn { opacity: 0; pointer-events: none; }
-.reel.is-playing .reel__btn { display: none; }
+.reel.is-playing .reel__ui { opacity: 0; }
+.reel.has-sound:not(.is-playing) .reel__title span::after { content: " — paused"; }
 
 /* ---------- Work ---------- */
 .section-head { display: flex; justify-content: space-between; align-items: end; padding: clamp(80px, 12vh, 160px) var(--pad) 28px; border-bottom: 1px solid var(--line); margin: 0 var(--pad); padding-left: 0; padding-right: 0; }
@@ -268,10 +269,10 @@ body.menu-open .menu a { transform: none; }
 .index__bg {
   position: absolute; inset: 0 var(--pad); z-index: 0; pointer-events: none;
   background: var(--paper-2) center/cover no-repeat;
-  filter: blur(8px); opacity: 0; transition: opacity .5s var(--ease);
+  filter: blur(8px); opacity: 0; transition: opacity .45s ease-out;
   -webkit-mask-image: radial-gradient(ellipse at center, #000 45%, transparent 75%); mask-image: radial-gradient(ellipse at center, #000 45%, transparent 75%);
 }
-.index.is-on .index__bg { opacity: .42; }
+.index.is-on .index__bg.is-front { opacity: .42; transition-duration: .25s; }
 body[data-view="index"] .works, body[data-view="grid"] .index { display: none; }
 .index__list { position: relative; z-index: 1; }
 .index__row {
@@ -346,7 +347,7 @@ html::-webkit-scrollbar { display: none; }
 /* ---------- Footer ---------- */
 .foot { margin-top: clamp(120px, 20vh, 240px); padding: 0 var(--pad) var(--pad); border-top: 1px solid var(--line); }
 .foot__big { display: flex; justify-content: space-between; align-items: end; padding: clamp(40px, 8vh, 90px) 0; }
-.foot__dare { font-size: clamp(80px, 17vw, 300px); line-height: .8; color: var(--pink); margin: 0; }
+.foot__dare { font-size: clamp(64px, 11vw, 200px); line-height: .8; color: var(--pink); margin: 0; }
 .foot__cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; padding-top: 18px; border-top: 1px solid var(--line); }
 .foot__cols p { margin: 0; }
 .foot__cols a:hover { color: var(--pink); }
@@ -354,12 +355,14 @@ html::-webkit-scrollbar { display: none; }
 .foot__mark:hover { transform: rotate(180deg); }
 
 /* ---------- Page transition curtain ---------- */
-.curtain { position: fixed; inset: 0; z-index: 9400; background: var(--paper); pointer-events: none; clip-path: inset(100% 0 0 0); transition: clip-path .8s var(--ease-io); display: grid; place-items: center; }
-.curtain.on { clip-path: inset(0 0 0 0); }
-.curtain i { width: 56px; height: 56px; background: var(--ink); -webkit-mask: url("../logo/mark.svg") center/contain no-repeat; mask: url("../logo/mark.svg") center/contain no-repeat; }
+.curtain { position: fixed; inset: 0; z-index: 9400; display: grid; place-items: center; pointer-events: none; background: var(--paper); opacity: 0; transition: opacity .5s ease; }
+.curtain.on { opacity: 1; }
+.curtain i { transform: scale(.7) rotate(-45deg); opacity: 0; transition: transform 1s var(--ease), opacity .5s ease; }
+.curtain.on i { transform: none; opacity: 1; }
+.curtain i { width: 64px; height: 64px; background: var(--pink); -webkit-mask: url("../logo/mark.svg") center/contain no-repeat; mask: url("../logo/mark.svg") center/contain no-repeat; }
 
 /* ---------- Project detail page ---------- */
-.p-hero { position: relative; height: 100svh; overflow: hidden; }
+.p-hero { position: relative; height: 82svh; overflow: hidden; }
 .p-hero img, .p-hero video { width: 100%; height: 100%; object-fit: cover; transform: scale(var(--ps, 1.1)); }
 .p-hero__shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.35), transparent 45%); }
 .p-hero__title { position: absolute; left: var(--pad); right: var(--pad); bottom: var(--pad); color: #fff; display: flex; justify-content: space-between; align-items: end; gap: 20px; }
@@ -380,14 +383,13 @@ html::-webkit-scrollbar { display: none; }
 .p-video__ext { display: inline-block; margin-top: 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); }
 .p-video__ext:hover { color: var(--pink); }
 .p-video iframe { width: 100%; aspect-ratio: 16/9; border: 0; display: block; }
-.p-gallery { padding: 0 var(--pad); display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); row-gap: clamp(30px, 8vh, 120px); }
+.p-gallery { max-width: 1240px; margin: 0 auto; padding: 0 var(--pad); display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); row-gap: clamp(30px, 7vh, 90px); }
 .p-gallery figure { margin: 0; overflow: hidden; }
 .p-gallery img { width: 100%; height: auto; }
-.p-gallery figure:nth-child(5n+1) { grid-column: 1 / 8; }
-.p-gallery figure:nth-child(5n+2) { grid-column: 9 / 13; align-self: end; }
-.p-gallery figure:nth-child(5n+3) { grid-column: 3 / 11; }
-.p-gallery figure:nth-child(5n+4) { grid-column: 1 / 6; }
-.p-gallery figure:nth-child(5n+5) { grid-column: 7 / 13; margin-top: 16vh; }
+.p-gallery figure { grid-column: span 6; }
+.p-gallery figure:nth-child(3n+1) { grid-column: 4 / 10; }
+.p-gallery figure:only-child { grid-column: 3 / 11; }
+.p-gallery img { max-height: 78vh; width: auto; max-width: 100%; margin: 0 auto; }
 .back { position: fixed; left: var(--pad); bottom: var(--pad); z-index: 90; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; mix-blend-mode: difference; color: #fff; }
 
 /* ---------- Easter egg: "dare" ---------- */
@@ -446,7 +448,7 @@ body.dare .grain { opacity: .14; }
   .reel { height: 120vh; }
   .alti { height: 60vh; }
   .menu a { font-size: 9vh; }
-  .p-hero { height: 100svh; }
+  .p-hero { height: 90svh; }
 }
 
 @media (prefers-reduced-motion: reduce) {
