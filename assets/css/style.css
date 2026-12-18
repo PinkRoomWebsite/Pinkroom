@@ -12,6 +12,9 @@
 @font-face { font-family: "PR Script"; src: local("Zapfino Extra LT Pro"), local("ZapfinoExtraLTPro"), url("../fonts/pinyon-script.woff2") format("woff2"); font-display: swap; }
 
 :root {
+  --glass-bg: rgba(246, 243, 236, .55);
+  --glass-blur: blur(20px) saturate(170%);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, .07);
   --paper: #f6f3ec;
   --paper-2: #ebe7de;
   --ink: #151515;
@@ -115,9 +118,8 @@ main, header, footer { position: relative; z-index: 1; }
 /* iOS-style glass: no border, just blur + a soft tint */
 .bar::before {
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 16px;
-  background: rgba(246, 243, 236, .42);
-  -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, .06);
+  background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
   opacity: 0; transition: opacity .45s var(--ease);
 }
 /* scrolled: the bar shrinks to the middle two thirds */
@@ -152,14 +154,16 @@ body.menu-open .menu a { transform: none; }
 .clock__city { display: inline-block; min-width: 9ch; text-align: right; }
 .clock__list {
   position: absolute; right: 0; top: calc(100% + 12px); min-width: 280px;
-  list-style: none; margin: 0; padding: 8px 0; background: var(--paper);
-  border: 1px solid var(--line);
+  list-style: none; margin: 0; padding: 6px; border-radius: 16px;
+  background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
   opacity: 0; transform: translateY(-6px); pointer-events: none;
   transition: opacity .3s var(--ease), transform .4s var(--ease);
 }
 .clock.is-open .clock__list { opacity: 1; transform: none; pointer-events: auto; }
-.clock__list li button { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 18px; padding: 9px 14px; text-align: left; text-transform: uppercase; font-size: 12px; letter-spacing: .06em; }
-.clock__list li button:hover, .clock__list li button[aria-current="true"] { background: var(--ink); color: var(--paper); }
+.clock__list li button { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 18px; padding: 10px 12px; border-radius: 10px; text-align: left; text-transform: uppercase; font-size: 12px; letter-spacing: .06em; transition: background-color .25s; }
+.clock__list li button:hover { background: rgba(20, 20, 20, .06); }
+.clock__list li button[aria-current="true"] { color: var(--pink); }
 .clock__list .t { font-variant-numeric: tabular-nums; }
 
 /* ---------- Hero ---------- */
