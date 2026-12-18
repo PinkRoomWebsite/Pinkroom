@@ -207,6 +207,9 @@
     }
   });
 
+  /* ---------- Easter egg #3: click "Do you dare?" for a bike ride (assets/game, loaded on click) ---------- */
+  $$("[data-ride]").forEach(el => el.addEventListener("click", () => import("../game/ride.js").then(m => m.ride(el))));
+
   console.log("%cPINK ROOM%c  — we dare.", "color:#e8549a;font:700 16px monospace", "font:12px monospace");
   $$("[data-year]").forEach(el => el.textContent = new Date().getFullYear());
 
