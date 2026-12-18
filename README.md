@@ -68,28 +68,31 @@ Breakpoints live at the end of `style.css`: `1100px` (tablet), `820px` (phone), 
 
 ## Paper plane
 
-A small game in our studio, drawn like the site: ink lines on paper, the plane in pink.
-Nothing of it loads until someone clicks "Do you dare?".
+A small game drawn like the site: ink lines on paper, the plane in pink. Nothing of it loads until someone clicks "Do you dare?".
 
-It opens inside the fridge, on the shelf next to a tiny paper plane: the five of us find the El Tony cans empty and walk off, leaving the door open. Then you fly out and collect all 5 cans.
-The 5 cans float at random spots every flight. Every can makes you a little faster. On phones and tablets the finger is a joystick: drag up to rise, down to sink, sideways to turn. Hold `W` and the plane rises, let go and it sinks; touch anything (walls, furniture, floor) and you crash. All 5: slow motion, the picture warps back to the site and you wake up.
+Two rooms, picked by `ROOM` at the top of `flight.js`:
+- `"bathroom"` (current): the bathroom from Pascal's video, the plane fingernail sized (about 1.5 cm). It starts on the shelf above the toilet.
+- `"studio"` (first version): our studio after the floor plan, with the fridge intro and the five of us, plane about 5 cm.
 
-Controls: hold `W` (or `Space`) to rise, let go to sink, `A` / `D` turn, `Enter` skips the intro, `Esc` menu, then `Enter` to quit. Desktop only for now.
+Collect the 5 El Tony cans; they float at random spots every flight and each one makes you a little faster. Touch anything and you crash. All 5: slow motion, the picture warps back to the site and you wake up.
+
+Controls: hold `W` (or `Space`) to rise, let go to sink, `A` / `D` turn, `Enter` skips the intro, `Esc` menu, then `Enter` to quit. On phones and tablets the finger is a joystick: drag up to rise, down to sink, sideways to turn.
 
 ```
 assets/game/
 ├── flight.js            Start, zoom in/out, keyboard, menu, game loop, win sequence (slow motion, warp, waking up)
 ├── plane.js             Flight physics and the chase camera. Feel values in CONFIG at the top
-├── studio.js            ← ROOM: floor plan (Büro + Lager), pillars, beams, windows, fridge, can positions
+├── bathroom.js          ← ROOM (current): the bathroom, its furniture, can spots and intro
+├── studio.js            ← ROOM (first version): floor plan (Büro + Lager), pillars, beams, windows, fridge, can spots
 ├── furniture.js         ← Placeholder desks, counter, sofa, shelves, cases, light stands (LAYOUT at the top)
-├── intro.js             The fridge opening scene; timings in SCRIPT
+├── intro.js             The studio's fridge opening scene; timings in SCRIPT
 ├── cans.js              The El Tony cans
 ├── sketch.js            The drawing style: paper solids with ink outlines
 ├── flight.css           Styles of the game (loaded on start)
 └── vendor/three.min.js  three.js r187, only the parts we use
 ```
 
-- The room follows the floor plan "Bronx Studios EG": 1. Büro (130.54 m²) and 2. Lager (68.67 m²), at real size. Heights, pillars, beams and windows are taken from the video tour, so they are close, not exact.
+- The studio follows the floor plan "Bronx Studios EG": 1. Büro (130.54 m²) and 2. Lager (68.67 m²), at real size. Heights, pillars, beams and windows are taken from the video tour, so they are close, not exact.
 - Rebuilding three.js (only needed to update it or use more of it): add the names to `tools/three-entry.js`, then
 
   ```bash

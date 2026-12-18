@@ -1,8 +1,9 @@
 /*
-  Easter egg 3: "Out of El Tony", a paper plane flight through our studio.
+  Easter egg 3: "Out of El Tony", a tiny paper plane flight through a room.
   Opened by clicking "Do you dare?" in the footer (see main.js). Nothing here loads before that.
 
-  fly(trigger)  zooms into the clicked text, plays the fridge intro and starts the game.
+  fly(trigger)  zooms into the clicked text, plays the room's intro and starts the game.
+  ROOM picks the room: "bathroom" (now, fingernail sized plane) or "studio" (the first version, fridge intro and crew).
   Collect all 5 cans (new random spots every flight): slow motion, the picture warps back to the website and you wake up.
   Keyboard: hold W to rise, let go to sink, A D to turn. Esc opens the menu, Enter quits.
   Touch: the finger is a joystick. Drag up to rise, down to sink, sideways to turn; lift the finger and you fall.
@@ -10,11 +11,10 @@
 */
 import * as THREE from "./vendor/three.min.js";
 import { PAPER, clamp } from "./sketch.js";
-import { buildStudio, pickCans, PLAN } from "./studio.js";
 import { Plane } from "./plane.js";
 import { Cans } from "./cans.js";
-import { Intro, SCRIPT } from "./intro.js";
 
+const ROOM = "bathroom";
 const KEYS = {
   fly: ["KeyW", "ArrowUp", "Space"], left: ["KeyA", "ArrowLeft"], right: ["KeyD", "ArrowRight"]
 };
@@ -27,23 +27,21 @@ let running = false; // one game at a time: a second click does nothing
 export async function fly(trigger) {
   if (running) return;
   running = true;
-  const ui = buildUi(PLAN.canCount);
-  await loadCss(new URL("./flight.css", import.meta.url));
+  const [room] = await Promise.all([import(`./${ROOM}.js`), loadCss(new URL("./flight.css", import.meta.url))]);
+  const ui = buildUi(room.NAME, room.CAN_COUNT);
   await zoom(trigger, ui.root, true);
 
   /* ---------- Renderer, scene, actors ---------- */
   const renderer = new THREE.WebGLRenderer({ canvas: ui.canvas, antialias: true });
   renderer.setClearColor(PAPER);
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(PAPER, 5, 22);
-  const camera = new THREE.PerspectiveCamera(74, 1, 0.005, 40);
-  const studio = buildStudio();
-  const plane = new Plane(camera);
-  const cans = new Cans(PLAN.canCount);
-  cans.reset(pickCans());
-  const intro = new Intro(studio.door, studio.fridgeEye);
-  scene.add(studio.group, plane.group, cans.group, intro.group);
-  const { start } = studio;
+  scene.fog = new THREE.Fog(PAPER, ...room.FOG);
+  const camera = new THREE.PerspectiveCamera(74, 1, 0.002, 40);
+  const { group, start, intro } = room.buildRoom();
+  const plane = new Plane(camera, { isFree: room.isFree, ceilingAt: room.ceilingAt, planeScale: room.PLANE_SCALE });
+  const cans = new Cans(room.CAN_COUNT);
+  cans.reset(room.pickCans());
+  scene.add(group, plane.group, cans.group, intro.group);
   plane.place(start.pos, start.yaw);
 
   const resize = () => {
@@ -62,7 +60,7 @@ export async function fly(trigger) {
 
   function retry() {
     plane.place(start.pos, start.yaw);
-    cans.reset(pickCans());
+    cans.reset(room.pickCans());
     ui.count.textContent = 0;
     setState("ready");
   }
@@ -76,7 +74,7 @@ export async function fly(trigger) {
     if (down && e.code === "Enter") {
       e.preventDefault();
       if (paused) quit();
-      else if (state === "intro") introTime = SCRIPT.end;
+      else if (state === "intro") introTime = intro.end;
       else if (state === "crashed") retry();
       return;
     }
@@ -95,7 +93,7 @@ export async function fly(trigger) {
       if (stick || paused) return;
       stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0 };
       ui.stick.style.translate = `${e.clientX}px ${e.clientY}px`;
-      if (state === "intro") introTime = SCRIPT.end;
+      if (state === "intro") introTime = intro.end;
       else if (state === "crashed") retry();
       else if (state === "ready") launch();
     }
@@ -148,7 +146,7 @@ export async function fly(trigger) {
       if (text.caption !== shown.caption) ui.caption.textContent = shown.caption = text.caption;
       if (text.task !== shown.task) ui.task.classList.toggle("is-on", shown.task = text.task);
       cans.update(0, introTime, null);
-      if (introTime >= SCRIPT.end) {
+      if (introTime >= intro.end) {
         ui.caption.textContent = "";
         ui.task.classList.remove("is-on");
         setState("ready");
@@ -172,7 +170,7 @@ export async function fly(trigger) {
 
   function collected() {
     plane.boost();
-    ui.count.textContent = PLAN.canCount - cans.left;
+    ui.count.textContent = room.CAN_COUNT - cans.left;
     ui.count.animate([{ transform: "scale(1.6)", color: "var(--pink)" }, { transform: "scale(1)" }], { duration: 500, easing: "ease-out" });
     if (cans.left === 0) win();
   }
@@ -293,14 +291,14 @@ function lidsElement() {
   return el;
 }
 
-function buildUi(total) {
+function buildUi(place, total) {
   const root = document.createElement("div");
   root.className = "game";
   root.setAttribute("role", "application");
-  root.setAttribute("aria-label", "Paper plane game in the Pink Room studio. Hold W to rise, let go to sink, A and D to turn, Escape for the menu. On touch screens drag your finger like a joystick.");
+  root.setAttribute("aria-label", `Paper plane game: ${place}. Hold W to rise, let go to sink, A and D to turn, Escape for the menu. On touch screens drag your finger like a joystick.`);
   root.innerHTML = `
     <canvas class="game__canvas"></canvas>
-    <p class="game__place label">Pink Room Studio</p>
+    <p class="game__place label">${place}</p>
     <p class="game__hud label"><span>El Tony</span> <b data-count>0</b> / ${total}</p>
     <p class="game__caption" data-caption aria-live="polite"></p>
     <div class="game__task" data-task><p class="label">Task</p><p class="game__big">Collect all ${total} El&nbsp;Tony cans</p></div>

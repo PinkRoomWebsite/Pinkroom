@@ -6,10 +6,17 @@
 
   Units: metres. x runs along the long side (east on the plan), z towards the Lager (south), y up.
   Change the room here; everything else follows. Furniture is in furniture.js.
+  This was the game's first room (with the fridge intro and the crew). To play it again, set ROOM = "studio" in flight.js.
 */
 import * as THREE from "./vendor/three.min.js";
 import { Sketch, PAPER, INK, NAVY, solid } from "./sketch.js";
 import { FURNITURE, drawFurniture } from "./furniture.js";
+import { pickSpots } from "./cans.js";
+import { Intro } from "./intro.js";
+
+export const NAME = "Pink Room Studio";
+export const PLANE_SCALE = 1;
+export const FOG = [5, 22];
 
 export const PLAN = {
   office: { min: [0, 0, 0], max: [13.1, 3.46, 9.44] },       // 1. Büro: 13.1 × 9.44 m
@@ -34,19 +41,8 @@ export const PLAN = {
 
 const FLOOR_LINES = PAPER.clone().lerp(INK, 0.14);
 
-// A random set of can spots, spread at least 2.5 m apart where possible, the fridge one first.
-export function pickCans(n = PLAN.canCount) {
-  const [first, ...rest] = PLAN.canSpots;
-  for (let i = rest.length - 1; i > 0; i--) { // shuffle
-    const j = Math.floor(Math.random() * (i + 1));
-    [rest[i], rest[j]] = [rest[j], rest[i]];
-  }
-  const far = s => picked.every(p => Math.hypot(p[0] - s[0], p[1] - s[1], p[2] - s[2]) > 2.5);
-  const picked = [first];
-  for (const s of rest) if (picked.length < n && far(s)) picked.push(s);
-  for (const s of rest) if (picked.length < n && !picked.includes(s)) picked.push(s); // too crowded: fill up
-  return picked;
-}
+export const CAN_COUNT = PLAN.canCount;
+export const pickCans = (n = CAN_COUNT) => pickSpots(PLAN.canSpots, n, 2.5);
 
 /* ---------- Where the plane may be ---------- */
 
@@ -97,6 +93,12 @@ function fridgePanels({ min, max }) {
 }
 
 /* ---------- Drawing ---------- */
+
+// The room as flight.js plays it: scene, start spot and the fridge intro.
+export function buildRoom() {
+  const studio = buildStudio();
+  return { group: studio.group, start: studio.start, intro: new Intro(studio.door, studio.fridgeEye) };
+}
 
 export function buildStudio() {
   const s = new Sketch(), t = wall, H = office.max[1], W = office.max[0];
