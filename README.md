@@ -72,15 +72,16 @@ A small game in our studio, drawn like the site: ink lines on paper, the plane i
 Nothing of it loads until someone clicks "Do you dare?".
 
 It opens inside the fridge: the five of us find the El Tony cans empty. Then you are a paper plane and collect all 10 cans.
-Every can is a boost. Let go of `W` and the plane loses speed and crashes. All 10: slow motion, the picture warps back to the site and you wake up.
+Every can is a boost. Hold `W` and the plane rises, let go and it sinks; touch the floor and you crash. All 10: slow motion, the picture warps back to the site and you wake up.
 
-Controls: hold `W` to fly, `A` / `D` turn, `Space` climb, `S` dive, `Enter` skips the intro, `Esc` menu, then `Enter` to quit. Desktop only for now.
+Controls: hold `W` (or `Space`) to rise, let go to sink, `A` / `D` turn, `Enter` skips the intro, `Esc` menu, then `Enter` to quit. Desktop only for now.
 
 ```
 assets/game/
 ├── flight.js            Start, zoom in/out, keyboard, menu, game loop, win sequence (slow motion, warp, waking up)
 ├── plane.js             Flight physics and the chase camera. Feel values in CONFIG at the top
 ├── studio.js            ← ROOM: floor plan (Büro + Lager), pillars, beams, windows, fridge, can positions
+├── furniture.js         ← Placeholder desks, counter, sofa, shelves, cases, light stands (LAYOUT at the top)
 ├── intro.js             The fridge opening scene; timings in SCRIPT
 ├── cans.js              The El Tony cans
 ├── sketch.js            The drawing style: paper solids with ink outlines

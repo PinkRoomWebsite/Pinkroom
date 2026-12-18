@@ -4,7 +4,7 @@
 
   fly(trigger)  zooms into the clicked text, plays the fridge intro and starts the game.
   Collect all 10 cans: slow motion, the picture warps back to the website and you wake up.
-  Let go of W for too long and you crash. Esc opens the menu, Enter quits.
+  Hold W to rise, let go to sink; touch the floor and you crash. Esc opens the menu, Enter quits.
 */
 import * as THREE from "./vendor/three.min.js";
 import { PAPER } from "./sketch.js";
@@ -14,11 +14,10 @@ import { Cans } from "./cans.js";
 import { Intro, SCRIPT } from "./intro.js";
 
 const KEYS = {
-  fly: ["KeyW", "ArrowUp"], left: ["KeyA", "ArrowLeft"], right: ["KeyD", "ArrowRight"],
-  up: ["Space"], down: ["KeyS", "ArrowDown"]
+  fly: ["KeyW", "ArrowUp", "Space"], left: ["KeyA", "ArrowLeft"], right: ["KeyD", "ArrowRight"]
 };
 const { min, max } = PLAN.fridge;
-const START = { pos: new THREE.Vector3((min[0] + max[0]) / 2, max[1] + 0.12, (min[2] + max[2]) / 2), yaw: -Math.PI / 2 }; // just above the fridge, nose east
+const START = { pos: new THREE.Vector3((min[0] + max[0]) / 2, max[1] + 0.08, (min[2] + max[2]) / 2), yaw: -Math.PI / 2 }; // just above the fridge, nose east
 const SLOWMO = 0.12;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let running = false; // one game at a time: a second click does nothing
@@ -92,8 +91,7 @@ export async function fly(trigger) {
   const isHeld = name => KEYS[name].some(k => held.has(k));
   const readInput = () => ({
     fly: isHeld("fly"),
-    steer: (isHeld("left") ? 1 : 0) - (isHeld("right") ? 1 : 0),
-    pitch: (isHeld("up") ? 1 : 0) - (isHeld("down") ? 1 : 0)
+    steer: (isHeld("left") ? 1 : 0) - (isHeld("right") ? 1 : 0)
   });
 
   function setPaused(on) {
@@ -264,7 +262,7 @@ function buildUi(total) {
   const root = document.createElement("div");
   root.className = "game";
   root.setAttribute("role", "application");
-  root.setAttribute("aria-label", "Paper plane game in the Pink Room studio. Hold W to fly, A and D to turn, Space to climb, S to dive, Escape for the menu.");
+  root.setAttribute("aria-label", "Paper plane game in the Pink Room studio. Hold W to rise, let go to sink, A and D to turn, Escape for the menu.");
   root.innerHTML = `
     <canvas class="game__canvas"></canvas>
     <p class="game__place label">Pink Room Studio</p>
@@ -272,8 +270,8 @@ function buildUi(total) {
     <p class="game__caption" data-caption aria-live="polite"></p>
     <div class="game__task" data-task><p class="label">Task</p><p class="game__big">Collect all ${total} El&nbsp;Tony cans</p></div>
     <p class="game__skip label">Enter to skip</p>
-    <p class="game__hint label">Hold W to throw and fly · A D turn · Space up · S down · Esc menu</p>
-    <div class="game__crash"><p class="game__big">Crashed</p><p class="label">Keep holding W next time · Enter to fly again</p></div>
+    <p class="game__hint label">Press W to throw · Hold W to rise, let go to sink · A D turn · Esc menu</p>
+    <div class="game__crash"><p class="game__big">Crashed</p><p class="label">Tap W to stay up · Enter to fly again</p></div>
     <p class="game__touch label">This one needs a keyboard. Try it on a computer.</p>
     <div class="game__menu" hidden>
       <button class="game__quit" data-quit>Quit</button>

@@ -7,6 +7,7 @@
 */
 import * as THREE from "./vendor/three.min.js";
 import { Sketch, PAPER, INK, solid } from "./sketch.js";
+import { FURNITURE, drawFurniture } from "./furniture.js";
 
 export const PLAN = {
   office: { min: [0, 0, 0], max: [13.2, 3.5, 9.9] },        // 1. Büro: 13.2 × 9.9 m
@@ -18,7 +19,7 @@ export const PLAN = {
   fridge: { min: [2.0, 0, 0], max: [2.55, 0.85, 0.58] },    // small glass-door fridge, back to the north wall, door facing the room
   // The ten El Tony cans [x, y, z], in a loop from the fridge round the office, through the Lager and back.
   cans: [
-    [4.3, 1.2, 0.9], [7.2, 1.9, 1.6], [11.6, 2.3, 2.2], [11.9, 1.6, 7.0], [8.0, 1.4, 8.4],
+    [4.3, 1.2, 0.9], [7.2, 1.9, 1.6], [11.6, 2.3, 2.2], [11.9, 1.6, 7.0], [8.0, 1.75, 8.9],
     [7.8, 1.6, 10.05], [10.8, 1.1, 14.6], [6.4, 3.4, 13.4], [3.6, 1.6, 10.05], [2.0, 2.4, 5.0]
   ]
 };
@@ -27,13 +28,14 @@ const FLOOR_LINES = PAPER.clone().lerp(INK, 0.14);
 
 /* ---------- Where the plane may be ---------- */
 
-// Open air: the two rooms and the two doorways. Solid: pillars, beams, fridge.
+// Open air: the two rooms and the two doorways. Solid: pillars, beams, fridge, furniture.
 const AIR = [boxOf(PLAN.office), boxOf(PLAN.store),
   ...PLAN.doors.map(d => ({ min: [d.x[0], 0, PLAN.office.max[2]], max: [d.x[1], d.top, PLAN.store.min[2]], door: true }))];
 const SOLID = [
   ...PLAN.pillars.map(([x, z]) => ({ min: [x - 0.2, 0, z - 0.2], max: [x + 0.2, PLAN.office.max[1], z + 0.2] })),
   ...beams().map(b => ({ min: b[0], max: b[1] })),
-  boxOf(PLAN.fridge)
+  boxOf(PLAN.fridge),
+  ...FURNITURE.filter(f => f.solid).map(f => f.bounds)
 ];
 
 function boxOf(b) { return { min: b.min, max: b.max }; }
@@ -45,6 +47,11 @@ export function isFree(p, r) {
     (door ? p.z > min[2] - r - 0.01 && p.z < max[2] + r + 0.01 : p.z > min[2] + r && p.z < max[2] - r));
   return inAir && !SOLID.some(({ min, max }) =>
     p.x > min[0] - r && p.x < max[0] + r && p.y > min[1] - r && p.y < max[1] + r && p.z > min[2] - r && p.z < max[2] + r);
+}
+
+// Ceiling height above a point on the floor (the Lager is higher than the office).
+export function ceilingAt(z) {
+  return z > PLAN.store.min[2] ? PLAN.store.max[1] : PLAN.office.max[1];
 }
 
 function beams() {
@@ -99,6 +106,7 @@ export function buildStudio() {
   windowZ(s, W - e, 4.2, 5.6, 0, 2.6, true); // glass door
   for (const [a, b] of [[2.5, 6.5], [7.5, 11.8]]) windowX(s, a, b, 3.0, 4.1, SD - e);
 
+  drawFurniture(s);
   const fridgeBox = new Sketch();
   fridgeShell(fridgeBox, fridge);
 
@@ -111,7 +119,7 @@ export function buildStudio() {
   group.add(s.build(), fridgeBox.build(), grid.build(FLOOR_LINES));
   const door = fridgeDoor(fridge);
   group.add(door);
-  return { group, door, fridgeEye: new THREE.Vector3((fridge.min[0] + fridge.max[0]) / 2, 0.45, fridge.max[2] - 0.3) };
+  return { group, door, fridgeEye: new THREE.Vector3((fridge.min[0] + fridge.max[0]) / 2, 0.46, fridge.min[2] + 0.1) };
 }
 
 // A window in a wall facing +z or -z (frame, mullion, glass marks).
@@ -133,19 +141,19 @@ function windowZ(s, x, z0, z1, y0, y1, isDoor) {
 // The fridge is built from thin panels, so it also looks right from inside (the intro starts in there).
 // Back at z0 against the wall, door at z1.
 function fridgeShell(s, { min, max }) {
-  const k = 0.035, [x0, y0, z0] = min, [x1, y1, z1] = max;
+  const k = 0.035, [x0, y0, z0] = min, [x1, y1, z1] = max, lerpZ = f => z0 + k + (z1 - z0 - k) * f;
   s.box([x0, y0, z0], [x1, y0 + 0.08, z1]);      // base
   s.box([x0, y1 - k, z0], [x1, y1, z1]);         // top
   s.box([x0, y0, z0], [x1, y1, z0 + k]);         // back
   s.box([x0, y0, z0], [x0 + k, y1, z1]);         // sides
   s.box([x1 - k, y0, z0], [x1, y1, z1]);
-  for (const y of [0.33, 0.6]) {                 // wire shelves
+  for (const y of [0.3, 0.62]) {                 // wire shelves: a frame and three rods
     s.line([x0 + k, y, z0 + k], [x0 + k, y, z1 - 0.03], [x1 - k, y, z1 - 0.03], [x1 - k, y, z0 + k]);
-    for (let z = z0 + 0.08; z < z1 - 0.03; z += 0.06) s.line([x0 + k, y, z], [x1 - k, y, z]);
+    for (const z of [0.25, 0.5, 0.75]) s.line([x0 + k, y, lerpZ(z)], [x1 - k, y, lerpZ(z)]);
   }
   // empty El Tony cans, knocked over on the shelves
   const can = new THREE.CylinderGeometry(0.033, 0.033, 0.115, 10).rotateZ(Math.PI / 2).translate(0, 0.033, 0);
-  [[x0 + 0.1, 0.33, z0 + 0.12, 1.2], [x1 - 0.1, 0.6, z0 + 0.2, 1.9], [x0 + 0.25, 0.08, z0 + 0.1, 0.1]]
+  [[x0 + 0.1, 0.3, z0 + 0.3, 1.2], [x1 - 0.12, 0.62, z0 + 0.35, 1.9], [x0 + 0.3, 0.08, z0 + 0.4, 0.1]]
     .forEach(([x, y, z, r]) => s.add(can, x, y, z, { rotY: r }));
 }
 

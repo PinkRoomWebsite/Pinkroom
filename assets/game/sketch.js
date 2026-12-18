@@ -33,8 +33,8 @@ export class Sketch {
     return p;
   }
 
-  // Add a geometry stretched by (sx, sy, sz), turned by rotY and placed at (x, y, z).
-  add(geo, x, y, z, { rotY = 0, sx = 1, sy = 1, sz = 1, tone = 1, outline = true } = {}) {
+  // Add a geometry stretched by (sx, sy, sz), turned by rotY and placed at (x, y, z). color: paper unless given.
+  add(geo, x, y, z, { rotY = 0, sx = 1, sy = 1, sz = 1, tone = 1, color = PAPER, outline = true } = {}) {
     const p = this.prepare(geo), { m, nm, v } = this;
     m.makeRotationY(rotY).scale(v.set(sx, sy, sz)).setPosition(x, y, z);
     nm.getNormalMatrix(m);
@@ -42,7 +42,7 @@ export class Sketch {
       v.fromArray(p.pos, i).applyMatrix4(m);
       this.fill.push(v.x, v.y, v.z);
       const k = tone * (0.9 + 0.1 * v.fromArray(p.nor, i).applyMatrix3(nm).normalize().dot(LIGHT));
-      this.shade.push(PAPER.r * k, PAPER.g * k, PAPER.b * k);
+      this.shade.push(color.r * k, color.g * k, color.b * k);
     }
     if (outline) for (let i = 0; i < p.edges.length; i += 3) {
       v.fromArray(p.edges, i).applyMatrix4(m);

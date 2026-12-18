@@ -1,35 +1,39 @@
 /*
   The pink paper plane: flight physics and the camera that follows it.
 
-  The model is the one most arcade flight games use, because it feels real and stays fun:
-  - Holding W pushes the plane (a gentle draft). Let go and drag eats the speed.
-  - Lift grows with speed squared. Too slow and the nose drops, the plane sinks and crashes.
-  - Diving trades height for speed, climbing trades speed for height (a dive gives a bit more than it should, like in most games).
+  One button, like the old one-tap phone games, but smooth:
+  - Holding W is a gentle draft: it pushes the plane forward and lifts it, so it climbs.
+  - Let go and it glides down, slowly at first, faster the slower it gets. Touch the floor and you crash.
+  - Lift grows with speed: a fast plane sinks gently, a slow one drops. Falling turns height back into speed.
   - Turning comes from banking: the steeper the bank and the slower you fly, the tighter the turn.
-  - Every can gives a boost: extra speed now and a push for a moment.
+  - Every can gives a boost: extra speed and a little hop.
   All feel values are in CONFIG.
 */
 import * as THREE from "./vendor/three.min.js";
 import { INK, PINK, PAPER, damp, clamp } from "./sketch.js";
-import { isFree } from "./studio.js";
+import { isFree, ceilingAt } from "./studio.js";
 
 const CONFIG = {
   gravity: 9.81,
-  cruise: 4.6,       // m/s at which lift carries the plane level
-  thrust: 4.2,       // m/s² while W is held
-  drag: 0.13,        // air drag: with W held the plane settles at about 5.7 m/s
-  diveGain: 1.4,     // a dive speeds you up 1.4 × more than real gravity would
+  cruise: 4.0,       // m/s at which the plane glides almost level
+  thrust: 2.6,       // m/s² forward push while W is held
+  drag: 0.08,        // air drag: with W held the plane settles at about 5.7 m/s
+  climb: 1.3,        // m/s upwards while W is held
+  climbEase: 2.5,    // how quickly it reaches that climb (higher = snappier)
+  headroom: 0.7,     // W stops lifting this far below the ceiling (keeps you under the beams)
+  glide: 0.85,       // share of gravity that lift cancels at cruise speed when you let go
+  maxFall: 4,        // m/s
+  diveGain: 0.35,    // share of falling speed turned into forward speed
   maxSpeed: 11,
   boost: 2.6,        // m/s added by each can
+  boostHop: 1.6,     // m/s upwards from each can
   boostPush: 6,      // m/s² extra push for boostTime seconds after a can
   boostTime: 1.3,
-  pitchRate: 1.6,    // rad/s with Space / S
-  maxPitch: 0.9,
-  glidePitch: -0.45, // where the nose goes when you let go of W
   maxRoll: 0.95,     // rad (about 55°) at full A / D
   rollRate: 5,
   maxTurn: 2.8,      // rad/s
-  radius: 0.1,       // size of the plane for collisions
+  scale: 0.55,       // size of the plane model (1 = a real A4 dart)
+  radius: 0.06,      // size of the plane for collisions
   throwSpeed: 4.6,   // speed when it leaves your hand
   camBack: 0.95, camUp: 0.28, fov: 66
 };
@@ -38,34 +42,36 @@ export class Plane {
   constructor(camera) {
     this.camera = camera;
     this.model = paperPlane();
+    this.model.scale.setScalar(CONFIG.scale);
     this.shadow = planeShadow();
     this.trail = new Trail();
     this.group = new THREE.Group();
     this.group.add(this.model, this.shadow, this.trail.lines);
     this.pos = new THREE.Vector3();
     this.fwd = new THREE.Vector3();
-    this.cam = { pos: new THREE.Vector3(), fov: CONFIG.fov, shake: 0 };
+    this.cam = { pos: new THREE.Vector3(), safe: new THREE.Vector3(), fov: CONFIG.fov, shake: 0 };
   }
 
   // Put the plane down (on the fridge) facing yaw, waiting to be thrown.
   place(pos, yaw) {
     this.pos.copy(pos);
-    Object.assign(this, { yaw, pitch: 0, roll: 0, speed: 0, fall: 0, boostLeft: 0, flying: false, crashed: false });
+    Object.assign(this, { yaw, pitch: 0, roll: 0, speed: 0, vy: 0, boostLeft: 0, flying: false, crashed: false });
     this.trail.clear();
     this.pose();
     this.cam.pos.copy(this.chasePoint());
+    this.cam.safe.copy(this.cam.pos);
   }
 
   throw() {
     this.flying = true;
     this.speed = CONFIG.throwSpeed;
-    this.pitch = 0.12;
+    this.vy = 0.6;
   }
 
   boost() {
     this.speed = Math.min(CONFIG.maxSpeed, this.speed + CONFIG.boost);
     this.boostLeft = CONFIG.boostTime;
-    this.fall = 0;
+    this.vy = Math.max(this.vy, 0) + CONFIG.boostHop;
     this.cam.fov += 9;
   }
 
@@ -75,25 +81,19 @@ export class Plane {
     if (!this.flying || this.crashed) return this.pose();
     const C = CONFIG;
 
-    /* lift: 1 means it carries the plane, below 1 it sinks */
-    const lift = Math.min(1.2, (this.speed / C.cruise) ** 2);
-    const carry = Math.min(1, lift) * Math.cos(this.roll * 0.6); // a steep bank carries a little less
+    /* up and down: W lifts towards a gentle climb, letting go glides down */
+    const lift = Math.min(1, (this.speed / C.cruise) ** 2) * Math.cos(this.roll * 0.6); // a steep bank carries a little less
+    const headroom = clamp((ceilingAt(this.pos.z) - C.headroom - this.pos.y) / 0.6, -0.5, 1); // eases off under the ceiling
+    if (input.fly) this.vy = damp(this.vy, C.climb * headroom, C.climbEase, dt);
+    else this.vy -= C.gravity * (1 - C.glide * lift) * dt;
+    this.vy = Math.max(this.vy, -C.maxFall);
 
-    /* pitch: your input, the plane levelling itself while pushed, the nose dropping when slow or let go */
-    if (input.pitch) this.pitch += input.pitch * C.pitchRate * dt;
-    else this.pitch = damp(this.pitch, input.fly ? 0 : C.glidePitch, input.fly ? 1 : 0.9, dt);
-    this.pitch -= (1 - Math.min(1, lift)) * 2 * dt;
-    this.pitch = clamp(this.pitch, -C.maxPitch, C.maxPitch);
-
-    /* speed along the nose */
+    /* speed: the draft, the boost, air drag, and falling turned into speed */
     this.boostLeft = Math.max(0, this.boostLeft - dt);
     const push = (input.fly ? C.thrust : 0) + (this.boostLeft > 0 ? C.boostPush : 0);
-    const slope = -C.gravity * Math.sin(this.pitch) * (this.pitch < 0 ? C.diveGain : 1);
-    this.speed = clamp(this.speed + (push + slope - C.drag * this.speed ** 2) * dt, 0, C.maxSpeed);
-
-    /* sinking whatever lift is missing, settling again once it is back */
-    this.fall += C.gravity * (1 - carry) * dt;
-    this.fall *= Math.exp(-3 * carry * dt);
+    this.speed += (push + Math.max(0, -this.vy) * C.diveGain - C.drag * this.speed ** 2) * dt;
+    this.speed = clamp(this.speed, 0, C.maxSpeed);
+    this.pitch = Math.atan2(this.vy, Math.max(this.speed, 0.5)); // the nose follows the flight path
 
     /* bank and turn */
     this.roll = damp(this.roll, input.steer * C.maxRoll, C.rollRate, dt);
@@ -106,8 +106,9 @@ export class Plane {
 
   /* Move one axis at a time, so the plane slides along walls instead of sticking to them. */
   move(dt) {
-    const f = forward(this.yaw, this.pitch, this.fwd);
-    const step = [f.x * this.speed * dt, f.y * this.speed * dt - this.fall * dt, f.z * this.speed * dt];
+    forward(this.yaw, this.pitch, this.fwd);
+    const hx = -Math.sin(this.yaw), hz = -Math.cos(this.yaw);
+    const step = [hx * this.speed * dt, this.vy * dt, hz * this.speed * dt];
     const r = CONFIG.radius, p = this.pos;
     ["x", "y", "z"].forEach((axis, i) => {
       const before = p[axis];
@@ -116,13 +117,13 @@ export class Plane {
       p[axis] = before;
       if (axis === "y") {
         if (step[1] < 0 && p.y < r + 0.05) this.crashed = true; // touched the floor
-        else if (step[1] < 0) { this.fall = 0; this.pitch = Math.max(this.pitch, 0.1); } // skims over a top
-        else { this.pitch = Math.min(this.pitch, -0.15); this.speed *= 0.85; }        // ceiling
+        else if (step[1] < 0) this.vy = 0.4;                      // skims over a desk or the fridge
+        else { this.vy = -0.3; this.speed *= 0.9; }               // bumps the ceiling
         return;
       }
       // wall: bounce off, losing more speed the more head-on it was
       const n = { x: axis === "x" ? -Math.sign(step[0]) : 0, z: axis === "z" ? -Math.sign(step[2]) : 0 };
-      const hx = -Math.sin(this.yaw), hz = -Math.cos(this.yaw), dot = hx * n.x + hz * n.z;
+      const dot = hx * n.x + hz * n.z;
       const rx = hx - 1.6 * dot * n.x, rz = hz - 1.6 * dot * n.z;
       this.yaw = Math.atan2(-rx, -rz);
       this.speed *= 1 - 0.55 * Math.abs(dot);
@@ -137,7 +138,7 @@ export class Plane {
     const h = this.pos.y;
     this.shadow.position.set(this.pos.x, 0.012, this.pos.z);
     this.shadow.rotation.y = this.yaw;
-    this.shadow.scale.setScalar(1 + h * 0.35);
+    this.shadow.scale.setScalar(CONFIG.scale * (1 + h * 0.35));
     this.shadow.material.opacity = 0.16 / (1 + h * 0.8);
   }
 
@@ -149,9 +150,15 @@ export class Plane {
   // Third person camera: trails the plane with a little lag, never through a wall.
   updateCamera(dt, timeScale = 1) {
     const cam = this.camera, c = this.cam;
-    c.pos.lerp(this.chasePoint(), 1 - Math.exp(-7 * dt));
+    c.pos.lerp(this.chasePoint(), 1 - Math.exp(-9 * dt));
+    // blocked? duck under the ceiling or a beam, else move closer, else keep the last good spot
     const safe = c.pos.clone();
-    for (let t = 1; t > 0 && !isFree(safe, 0.06); t -= 0.1) safe.lerpVectors(this.pos, c.pos, t);
+    for (let i = 0; i < 16 && !isFree(safe, 0.1); i++) safe.y -= 0.08;
+    if (!isFree(safe, 0.1)) {
+      const behind = safe.clone();
+      for (let t = 0.9; t > 0.2 && !isFree(safe, 0.08); t -= 0.1) safe.lerpVectors(this.pos, behind, t);
+    }
+    if (isFree(safe, 0.05)) c.safe.copy(safe); else safe.copy(c.safe);
     cam.position.copy(safe);
     if (c.shake > 0.01) {
       cam.position.x += (Math.random() - 0.5) * c.shake * 0.05;
