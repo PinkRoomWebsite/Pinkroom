@@ -131,7 +131,9 @@
     const track = $(".alti__track", alti), mark = $(".alti__mark", alti), val = $("[data-alti-val]", alti);
     const TOP = 3798, BASE = 424; // Grossglockner summit → Salzburg
     const max = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    let hideT;
     const draw = () => {
+      alti.classList.add("is-moving"); clearTimeout(hideT); hideT = setTimeout(() => alti.classList.remove("is-moving"), 900);
       const k = clamp(scrollY / max(), 0, 1);
       mark.style.setProperty("--k", (k * 100) + "%");
       const m = Math.round(TOP - k * (TOP - BASE));
@@ -201,59 +203,75 @@
      HOME
      ========================================================= */
   if (page === "home") {
-    /* film strip of recent work (list is doubled for a seamless loop) */
-    const strip = $("[data-strip]");
-    if (strip) {
-      const items = P.slice(0, 10).map(p => `<a href="project.html#${esc(p.slug)}" data-cursor="link" tabindex="-1">
-        <img src="${esc(p.cover)}" alt="" loading="lazy"><span>${esc(p.client)}</span></a>`).join("");
-      strip.innerHTML = `<div class="strip__track">${items}${items}</div>`;
-    }
+    /* "Creative Production House" spans the full width */
+    const fit = $("[data-fit]");
+    const fitText = () => {
+      if (!fit) return;
+      fit.style.fontSize = "100px";
+      fit.style.fontSize = (100 * fit.parentElement.clientWidth / fit.offsetWidth) + "px";
+    };
+    fitText();
+    document.fonts && document.fonts.ready.then(fitText);
+    addEventListener("resize", fitText);
 
-    /* "We dare." hangs from the pointer on a rope and swings with weight */
-    const hero = $("[data-hero]"), dare = $("[data-dare]"), thread = $(".dare__thread"), line = thread && $("line", thread);
+    /* "We dare." — a heavy object. Idle: it falls and lands on the wordmark.
+       While the cursor moves: zero gravity, it drifts along with the cursor's motion. */
+    const hero = $("[data-hero]"), dare = $("[data-dare]");
     if (hero && dare) {
-      const word = $(".wordmark__room");
-      const body = { x: 0, y: 0, vx: 0, vy: 0, a: 0 };
-      let anchor = { x: 0, y: 0 }, inHero = false, last = performance.now(), placed = false;
-      const ROPE = () => Math.max(60, innerHeight * .1);
-      const home = () => {
-        const h = hero.getBoundingClientRect(), r = word.getBoundingClientRect();
-        return { x: r.right - h.left - dare.offsetWidth * 1.03, y: r.top - h.top - dare.offsetHeight * .62 };
+      const floors = $$(".wordmark .mask");   // the masks never move, the letters inside slide in on load
+      const G = 2600;           // gravity when idle (px/s²)
+      const PUSH = 3.2;         // how strongly cursor motion carries the word
+      const AIR = 1.6;          // drag while floating (1/s)
+      const IDLE_MS = 650;      // time without movement before gravity returns
+      const body = { x: 0, y: 0, vx: 0, vy: 0, tilt: 0 };
+      let lastMove = 0, push = { x: 0, y: 0 }, prev = null, last = performance.now();
+
+      const place = () => {   // rest on the right end of ROOM
+        const h = hero.getBoundingClientRect(), r = floors[1].getBoundingClientRect();
+        body.x = r.right - h.left - dare.offsetWidth;
+        body.y = r.top - h.top - dare.offsetHeight * .72;
+        body.vx = body.vy = 0;
       };
-      hero.addEventListener("pointerenter", () => inHero = true);
-      hero.addEventListener("pointerleave", () => inHero = false);
-      addEventListener("resize", () => placed = false);
+      hero.addEventListener("pointermove", e => {
+        if (prev) { push.x += e.clientX - prev.x; push.y += e.clientY - prev.y; }
+        prev = { x: e.clientX, y: e.clientY };
+        lastMove = performance.now();
+      });
+      hero.addEventListener("pointerleave", () => prev = null);
+      addEventListener("resize", place);
+
+      // the top edge of whatever lies under the word: a wordmark line, or the hero's bottom
+      const floorUnder = (h, x, y, w) => floors.reduce((top, el) => {
+        const r = el.getBoundingClientRect(), l = r.left - h.left, t = r.top - h.top;
+        const overlaps = x + w * .7 > l && x + w * .3 < l + r.width;
+        return overlaps && y + dare.offsetHeight * .72 <= t + 1 ? Math.min(top, t) : top;
+      }, h.height);
+
       const step = now => {
         const dt = Math.min(.033, (now - last) / 1000); last = now;
-        const h = hero.getBoundingClientRect();
-        const rest = home();
-        if (!placed) { body.x = rest.x; body.y = rest.y; anchor = { x: rest.x, y: rest.y - ROPE() }; placed = true; }
-        const follow = inHero && pointer.active && fine && !reduce && h.bottom > 0;
-        const target = follow ? { x: pointer.x - h.left - dare.offsetWidth / 2, y: pointer.y - h.top + 18 } : { x: rest.x, y: rest.y - ROPE() };
-        anchor.x += (target.x - anchor.x) * (follow ? 1 : .08);
-        anchor.y += (target.y - anchor.y) * (follow ? 1 : .08);
-        // rope = stiff spring of fixed length, plus gravity and a little air drag
-        const dx = body.x - anchor.x, dy = body.y - anchor.y, len = Math.hypot(dx, dy) || 1;
-        const stretch = len - ROPE(), k = 220, g = 2400, drag = follow ? 1.6 : 4.5;
-        body.vx += (-k * stretch * dx / len - drag * body.vx) * dt;
-        body.vy += (-k * stretch * dy / len + g - drag * body.vy) * dt;
+        const h = hero.getBoundingClientRect(), w = dare.offsetWidth, sink = dare.offsetHeight * .72;
+        const floating = now - lastMove < IDLE_MS;
+
+        body.vx += push.x * PUSH; body.vy += push.y * PUSH; push.x = push.y = 0;
+        if (!floating) body.vy += G * dt;
+        const drag = Math.exp(-(floating ? AIR : .4) * dt);
+        body.vx *= drag; body.vy *= drag;
+        const y0 = body.y;
         body.x += body.vx * dt; body.y += body.vy * dt;
-        // keep it inside the hero
-        const bx = clamp(body.x, 0, h.width - dare.offsetWidth - 8), by = clamp(body.y, 40, h.height - dare.offsetHeight * .6);
-        if (bx !== body.x) { body.x = bx; body.vx *= -.3; }
-        if (by !== body.y) { body.y = by; body.vy *= -.3; }
-        // tilt follows the rope angle and the swing speed
-        const target_a = Math.atan2(-(body.x - anchor.x), body.y - anchor.y) * 57.3 * .6 + clamp(body.vx * .02, -12, 12);
-        body.a += (target_a - body.a) * .2;
-        dare.style.transform = `translate3d(${body.x}px, ${body.y}px, 0) rotate(${body.a - 6}deg)`;
-        if (line) {
-          thread.classList.toggle("on", follow);
-          line.setAttribute("x1", anchor.x + dare.offsetWidth / 2); line.setAttribute("y1", anchor.y - 18);
-          line.setAttribute("x2", body.x + dare.offsetWidth / 2); line.setAttribute("y2", body.y + dare.offsetHeight * .18);
-        }
-        requestAnimationFrame(step);
+
+        // walls, ceiling and floor; landing is heavy (almost no bounce)
+        if (body.x < 0) { body.x = 0; body.vx *= -.2; }
+        if (body.x > h.width - w) { body.x = h.width - w; body.vx *= -.2; }
+        if (body.y < 60) { body.y = 60; body.vy *= -.2; }
+        const floor = floorUnder(h, body.x, y0, w);
+        if (body.y + sink > floor) { body.y = floor - sink; body.vy *= -.12; body.vx *= .82; }
+
+        body.tilt += (clamp(body.vx * .012, -7, 7) - 4 - body.tilt) * .08;
+        dare.style.transform = `translate3d(${body.x}px, ${body.y}px, 0) rotate(${body.tilt}deg)`;
+        if (!reduce) requestAnimationFrame(step);
       };
-      requestAnimationFrame(step);
+      const start = () => { place(); step(performance.now()); };
+      document.fonts ? document.fonts.ready.then(start) : start();
     }
 
     /* statement: words light up while scrolling */

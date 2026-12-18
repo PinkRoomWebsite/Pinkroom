@@ -14,7 +14,7 @@
 </head>
 <body data-page="home" data-view="index">
   <div class="grain" aria-hidden="true"></div>
-  <div class="cursor" aria-hidden="true"><span></span></div>
+  <div class="cursor" aria-hidden="true"></div>
 
   <div class="loader" aria-hidden="true">
     <div class="loader__mark"></div>
@@ -47,12 +47,12 @@
     <!-- HERO -->
     <section class="hero" aria-label="Intro" data-hero>
       <div class="hero__top fade">
-        <p class="hero__cph">Creative Production House</p>
-        <p class="hero__meta">Concept, Creative Direction,<br>Film &amp; Photography. All in-house.</p>
-        <p class="hero__meta hero__loc">Salzburg, Austria<br><span class="mute" data-coords>47.80° N, 13.04° E</span></p>
+        <p class="hero__cph" data-fit>Creative Production House</p>
+        <div class="hero__meta">
+          <p>Concept, Creative Direction<br>Film &amp; Photography</p>
+          <p>Everything in-house<br>Since 2027 as an agency</p>
+        </div>
       </div>
-
-      <div class="strip fade" aria-label="Recent work" data-strip></div>
 
       <div class="hero__bottom">
         <h1 class="wordmark">
@@ -68,8 +68,7 @@
         </div>
       </div>
 
-      <!-- "We dare." hangs on the cursor and swings with weight -->
-      <svg class="dare__thread" aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0" /></svg>
+      <!-- "We dare." rests on the wordmark and floats when the cursor moves (see Dare in main.js) -->
       <span class="dare script" aria-hidden="true" data-dare>We dare.</span>
     </section>
 
@@ -145,7 +144,7 @@
 
   <footer class="foot">
     <div class="foot__big">
-      <p class="foot__dare script">We dare.</p>
+      <p class="foot__dare script">Do you dare?</p>
       <a class="foot__mark" href="#top" data-cursor="link" aria-label="Back to top" data-top></a>
     </div>
     <div class="foot__cols">
