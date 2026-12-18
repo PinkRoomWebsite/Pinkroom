@@ -399,6 +399,9 @@ html::-webkit-scrollbar { display: none; }
 body.dare { --ink: #e8549a; }
 body.dare .grain { opacity: .14; }
 
+.nowrap { white-space: nowrap; }
+br.phone { display: none; }
+
 /* ---------- Responsive ---------- */
 /* Large screens: keep text measure sane */
 @media (min-width: 1800px) {
@@ -422,7 +425,8 @@ body.dare .grain { opacity: .14; }
   .clock__city { min-width: 0; }
   .clock__list { right: -60px; }
   /* who we are next to the clock, what we do in one line below */
-  .hero__meta { grid-template-columns: 1fr auto; grid-template-areas: "brand now" "craft craft"; row-gap: 14px; }
+  .hero__meta { grid-template-columns: 1fr auto; grid-template-areas: "brand now" "craft craft"; row-gap: 10px; }
+  .hero__meta, .hero__meta p, .hero__now, .clock__btn { font-size: 9px; letter-spacing: .03em; }
   .hero__meta p:nth-child(1) { grid-area: brand; }
   .hero__meta p:nth-child(2) { grid-area: craft; text-align: left; padding-top: 12px; border-top: 1px solid var(--line); }
   .hero__meta p:nth-child(2) br { display: none; }
@@ -439,7 +443,13 @@ body.dare .grain { opacity: .14; }
   .index__row > :nth-child(3), .index__row > :nth-child(4) { display: none; }
   .about__photos { grid-template-columns: 1fr 1fr; } .about__photos figure:nth-child(1) { grid-column: 1 / -1; }
   .team__row { grid-template-columns: 4ch 1fr; } .team__row .role { grid-column: 2; }
-  .foot__cols { grid-template-columns: 1fr 1fr; row-gap: 14px; }
+  /* small type, three columns side by side, the copyright line below */
+  .foot__cols { grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 10px 12px; font-size: 9px; letter-spacing: .03em; }
+  .foot__cols p:last-child { grid-column: 1 / -1; }
+  br.phone { display: inline; }
+  .foot__cols p { white-space: nowrap; } .foot__cols p a { white-space: normal; }
+  .foot__dare { font-size: 15vw; }
+  .foot__mark { width: 15vw; }
   .p-hero__title { flex-direction: column; align-items: flex-start; }
   .p-info dl, .p-info .p-text { grid-column: 1 / -1; }
   .p-gallery figure:nth-child(n) { grid-column: 1 / -1; margin-top: 0; }
@@ -461,4 +471,9 @@ body.dare .grain { opacity: .14; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
   .grain { animation: none; }
+}
+
+/* Very small phones (iPhone SE and smaller): footer type a touch smaller still */
+@media (max-width: 360px) {
+  .foot__cols { font-size: 8px; letter-spacing: 0; gap: 10px 8px; }
 }
