@@ -61,6 +61,16 @@ html.is-playing .cursor { opacity: 0; }
 .game__quit:hover, .game__quit:focus-visible { color: var(--pink); outline: 0; }
 .game__menu button:not(.game__quit) { text-transform: inherit; letter-spacing: inherit; }
 
+/* Boost: Shift (or tap the button), then it recharges; the line fills up again */
+.game__dash {
+  position: absolute; right: var(--pad); top: calc(var(--pad) + 2em); display: none; align-items: center; gap: .6em;
+  color: var(--mute); transition: color .3s;
+}
+.game:is([data-state="ready"], [data-state="flying"]) .game__dash { display: inline-flex; }
+.game__dash.is-ready { color: var(--pink); }
+.game__dash i { position: relative; width: 48px; height: 1px; background: var(--line); }
+.game__dash i::after { content: ""; position: absolute; inset: 0; background: currentColor; transform-origin: left; transform: scaleX(var(--charge, 1)); }
+
 /* Touch screens: the finger is a joystick; texts and a menu button for touch */
 .game { touch-action: none; }
 .game .t, .game__pause { display: none; }

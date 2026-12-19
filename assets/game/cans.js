@@ -8,6 +8,19 @@ import { INK, PINK, NAVY, GOLD, solid } from "./sketch.js";
 const SIZE = 1;      // a real 33 cl can: 6.6 cm wide, 11.5 cm tall
 const REACH = 0.14;  // how close the plane has to come to collect one
 
+// A random set of n spots [x, y, z], spread at least minDist apart where possible, the first spot always first.
+export function pickSpots([first, ...rest], n, minDist) {
+  for (let i = rest.length - 1; i > 0; i--) { // shuffle
+    const j = Math.floor(Math.random() * (i + 1));
+    [rest[i], rest[j]] = [rest[j], rest[i]];
+  }
+  const picked = [first];
+  const far = s => picked.every(p => Math.hypot(p[0] - s[0], p[1] - s[1], p[2] - s[2]) > minDist);
+  for (const s of rest) if (picked.length < n && far(s)) picked.push(s);
+  for (const s of rest) if (picked.length < n && !picked.includes(s)) picked.push(s); // too crowded: fill up
+  return picked;
+}
+
 export class Cans {
   constructor(count) {
     this.group = new THREE.Group();

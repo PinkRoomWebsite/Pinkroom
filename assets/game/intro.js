@@ -57,6 +57,8 @@ export class Intro {
     this.from = new THREE.Vector3(); // where the camera looks while still in the fridge
   }
 
+  get end() { return SCRIPT.end; }
+
   // What text to show at time t.
   text(t) {
     return {

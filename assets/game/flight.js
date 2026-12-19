@@ -1,23 +1,24 @@
 /*
-  Easter egg 3: "Out of El Tony", a paper plane flight through our studio.
+  Easter egg 3: "Out of El Tony", a tiny paper plane flight through a room.
   Opened by clicking "Do you dare?" in the footer (see main.js). Nothing here loads before that.
 
-  fly(trigger)  zooms into the clicked text, plays the fridge intro and starts the game.
+  fly(trigger)  zooms into the clicked text, plays the room's intro and starts the game.
+  ROOM picks the room: "studio" (our studio, fridge intro and crew) or "bathroom" (the bathroom from Pascal's video).
   Collect all 5 cans (new random spots every flight): slow motion, the picture warps back to the website and you wake up.
-  Keyboard: hold W to rise, let go to sink, A D to turn. Esc opens the menu, Enter quits.
+  Keyboard: hold W to rise, let go to sink, A D to turn, Shift for a boost (then it has to recharge). Esc menu, Enter quits.
   Touch: the finger is a joystick. Drag up to rise, down to sink, sideways to turn; lift the finger and you fall.
   Touch anything in the room and you crash.
 */
 import * as THREE from "./vendor/three.min.js";
 import { PAPER, clamp } from "./sketch.js";
-import { buildStudio, pickCans, PLAN } from "./studio.js";
 import { Plane } from "./plane.js";
 import { Cans } from "./cans.js";
-import { Intro, SCRIPT } from "./intro.js";
 
+const ROOM = "studio";
 const KEYS = {
-  fly: ["KeyW", "ArrowUp", "Space"], left: ["KeyA", "ArrowLeft"], right: ["KeyD", "ArrowRight"]
+  fly: ["KeyW", "ArrowUp", "Space"], left: ["KeyA", "ArrowLeft"], right: ["KeyD", "ArrowRight"], boost: ["ShiftLeft", "ShiftRight"]
 };
+const BOOST_COOLDOWN = 6; // s until Shift can boost again
 const unit = v => clamp(v, -1, 1);
 const STICK = 60; // px of finger travel for a full joystick
 const SLOWMO = 0.12;
@@ -27,23 +28,21 @@ let running = false; // one game at a time: a second click does nothing
 export async function fly(trigger) {
   if (running) return;
   running = true;
-  const ui = buildUi(PLAN.canCount);
-  await loadCss(new URL("./flight.css", import.meta.url));
+  const [room] = await Promise.all([import(`./${ROOM}.js`), loadCss(new URL("./flight.css", import.meta.url))]);
+  const ui = buildUi(room.NAME, room.CAN_COUNT);
   await zoom(trigger, ui.root, true);
 
   /* ---------- Renderer, scene, actors ---------- */
   const renderer = new THREE.WebGLRenderer({ canvas: ui.canvas, antialias: true });
   renderer.setClearColor(PAPER);
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(PAPER, 5, 22);
-  const camera = new THREE.PerspectiveCamera(74, 1, 0.005, 40);
-  const studio = buildStudio();
-  const plane = new Plane(camera);
-  const cans = new Cans(PLAN.canCount);
-  cans.reset(pickCans());
-  const intro = new Intro(studio.door, studio.fridgeEye);
-  scene.add(studio.group, plane.group, cans.group, intro.group);
-  const { start } = studio;
+  scene.fog = new THREE.Fog(PAPER, ...room.FOG);
+  const camera = new THREE.PerspectiveCamera(74, 1, 0.002, 40);
+  const { group, start, intro } = room.buildRoom();
+  const plane = new Plane(camera, { isFree: room.isFree, ceilingAt: room.ceilingAt, planeScale: room.PLANE_SCALE });
+  const cans = new Cans(room.CAN_COUNT);
+  cans.reset(room.pickCans());
+  scene.add(group, plane.group, cans.group, intro.group);
   plane.place(start.pos, start.yaw);
 
   const resize = () => {
@@ -62,7 +61,8 @@ export async function fly(trigger) {
 
   function retry() {
     plane.place(start.pos, start.yaw);
-    cans.reset(pickCans());
+    cans.reset(room.pickCans());
+    charge = 1;
     ui.count.textContent = 0;
     setState("ready");
   }
@@ -76,7 +76,7 @@ export async function fly(trigger) {
     if (down && e.code === "Enter") {
       e.preventDefault();
       if (paused) quit();
-      else if (state === "intro") introTime = SCRIPT.end;
+      else if (state === "intro") introTime = intro.end;
       else if (state === "crashed") retry();
       return;
     }
@@ -84,7 +84,16 @@ export async function fly(trigger) {
     e.preventDefault();
     if (down) held.add(e.code); else held.delete(e.code);
     if (down && state === "ready" && KEYS.fly.includes(e.code)) launch();
+    if (down && !e.repeat && KEYS.boost.includes(e.code)) dash();
   };
+  // Shift (or the Boost button): a boost like a can's, then BOOST_COOLDOWN seconds to recharge.
+  let charge = 1;
+  const dash = () => {
+    if (state !== "flying" || charge < 1) return;
+    plane.boost();
+    charge = 0;
+  };
+  ui.dash.addEventListener("click", dash);
   const launch = () => { plane.throw(); setState("flying"); };
 
   // Touch: wherever the finger lands is the middle of the joystick. A tap also skips, throws and retries.
@@ -95,7 +104,7 @@ export async function fly(trigger) {
       if (stick || paused) return;
       stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0 };
       ui.stick.style.translate = `${e.clientX}px ${e.clientY}px`;
-      if (state === "intro") introTime = SCRIPT.end;
+      if (state === "intro") introTime = intro.end;
       else if (state === "crashed") retry();
       else if (state === "ready") launch();
     }
@@ -132,10 +141,10 @@ export async function fly(trigger) {
     if (on) ui.quit.focus({ preventScroll: true });
   }
 
-  /* ---------- Loop: fixed physics steps, one render per frame ----------
-     Slow motion shrinks each step instead of skipping steps, so it stays as smooth as normal speed. */
+  /* ---------- Loop: every frame is split into equal physics steps of at most STEP ----------
+     No leftover time is carried between frames, so the motion never stutters; slow motion just makes the steps shorter. */
   const STEP = 1 / 120;
-  let last = performance.now(), acc = 0, shown = {};
+  let last = performance.now(), shown = {};
   renderer.setAnimationLoop(now => {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
@@ -148,22 +157,23 @@ export async function fly(trigger) {
       if (text.caption !== shown.caption) ui.caption.textContent = shown.caption = text.caption;
       if (text.task !== shown.task) ui.task.classList.toggle("is-on", shown.task = text.task);
       cans.update(0, introTime, null);
-      if (introTime >= SCRIPT.end) {
+      if (introTime >= intro.end) {
         ui.caption.textContent = "";
         ui.task.classList.remove("is-on");
         setState("ready");
       }
     } else {
-      acc += dt;
-      while (acc >= STEP) {
-        const step = STEP * timeScale;
+      const n = Math.max(1, Math.ceil(dt / STEP)), step = (dt / n) * timeScale;
+      for (let i = 0; i < n; i++) {
         clock += step;
+        charge = Math.min(1, charge + step / BOOST_COOLDOWN);
         plane.update(step, readInput());
         const got = cans.update(step, clock, state === "flying" ? plane.pos : null);
         if (got) collected();
-        acc -= STEP;
       }
       if (state === "flying" && plane.crashed) setState("crashed");
+      ui.dash.style.setProperty("--charge", charge);
+      ui.dash.classList.toggle("is-ready", charge >= 1);
       plane.updateCamera(dt, timeScale);
     }
     renderer.render(scene, camera);
@@ -172,7 +182,7 @@ export async function fly(trigger) {
 
   function collected() {
     plane.boost();
-    ui.count.textContent = PLAN.canCount - cans.left;
+    ui.count.textContent = room.CAN_COUNT - cans.left;
     ui.count.animate([{ transform: "scale(1.6)", color: "var(--pink)" }, { transform: "scale(1)" }], { duration: 500, easing: "ease-out" });
     if (cans.left === 0) win();
   }
@@ -293,21 +303,22 @@ function lidsElement() {
   return el;
 }
 
-function buildUi(total) {
+function buildUi(place, total) {
   const root = document.createElement("div");
   root.className = "game";
   root.setAttribute("role", "application");
-  root.setAttribute("aria-label", "Paper plane game in the Pink Room studio. Hold W to rise, let go to sink, A and D to turn, Escape for the menu. On touch screens drag your finger like a joystick.");
+  root.setAttribute("aria-label", `Paper plane game: ${place}. Hold W to rise, let go to sink, A and D to turn, Escape for the menu. On touch screens drag your finger like a joystick.`);
   root.innerHTML = `
     <canvas class="game__canvas"></canvas>
-    <p class="game__place label">Pink Room Studio</p>
+    <p class="game__place label">${place}</p>
     <p class="game__hud label"><span>El Tony</span> <b data-count>0</b> / ${total}</p>
     <p class="game__caption" data-caption aria-live="polite"></p>
     <div class="game__task" data-task><p class="label">Task</p><p class="game__big">Collect all ${total} El&nbsp;Tony cans</p></div>
     <p class="game__skip label"><span class="k">Enter</span><span class="t">Tap</span> to skip</p>
-    <p class="game__hint label"><span class="k">Press W to fly out · Hold W to rise, let go to sink · A D turn · Don't touch anything · Esc menu</span><span class="t">Tap and hold to fly out · Drag up to rise, down to sink, sideways to turn · Let go and you fall</span></p>
+    <p class="game__hint label"><span class="k">Press W to fly out · Hold W to rise, let go to sink · A D turn · Shift boost · Don't touch anything · Esc menu</span><span class="t">Tap and hold to fly out · Drag up to rise, down to sink, sideways to turn · Let go and you fall</span></p>
     <div class="game__crash"><p class="game__big">Crashed</p><p class="label">Don't touch walls, floor or furniture · <span class="k">Enter</span><span class="t">Tap</span> to fly again</p></div>
     <button class="game__pause label" data-pause>Menu</button>
+    <button class="game__dash label" data-dash><span class="k">Shift</span> Boost <i></i></button>
     <div class="game__stick" aria-hidden="true"><i></i></div>
     <div class="game__menu" hidden>
       <button class="game__quit" data-quit>Quit</button>
@@ -316,7 +327,7 @@ function buildUi(total) {
   const $ = s => root.querySelector(s);
   return {
     root, canvas: $("canvas"), menu: $(".game__menu"), quit: $("[data-quit]"), resume: $("[data-resume]"),
-    count: $("[data-count]"), pause: $("[data-pause]"), stick: $(".game__stick"), knob: $(".game__stick i"), caption: $("[data-caption]"), task: $("[data-task]"), lids: lidsElement()
+    count: $("[data-count]"), pause: $("[data-pause]"), dash: $("[data-dash]"), stick: $(".game__stick"), knob: $(".game__stick i"), caption: $("[data-caption]"), task: $("[data-task]"), lids: lidsElement()
   };
 }
 

@@ -1,24 +1,32 @@
 /*
   Our studio, from the floor plan (Bronx Studios, EG, unit "2. Büro"): "1. Büro" (130.54 m²) and "2. Lager" (68.67 m²),
-  checked against the video tour: room height 3.46 m (RH on the plan), steel columns with fire cladding along the line
-  between office and Lager, wide openings between them, beams across the ceiling, and a double-height void
+  checked against the video tour: room height 3.46 m (RH on the plan), office and Lager open to each other along a row
+  of free-standing white columns (arched niches in their cladding, one under each ceiling beam, a cable tray along them),
+  the Lager's west end all windows with a glass door, fluorescent tubes along the room, and a double-height void
   ("Luftraum" on the plan) at the east end of the Lager.
 
   Units: metres. x runs along the long side (east on the plan), z towards the Lager (south), y up.
   Change the room here; everything else follows. Furniture is in furniture.js.
+  The game's room (with the fridge intro and the crew). bathroom.js is the other room; ROOM in flight.js picks one.
 */
 import * as THREE from "./vendor/three.min.js";
 import { Sketch, PAPER, INK, NAVY, solid } from "./sketch.js";
 import { FURNITURE, drawFurniture } from "./furniture.js";
+import { pickSpots } from "./cans.js";
+import { Intro } from "./intro.js";
+
+export const NAME = "Pink Room Studio";
+export const PLANE_SCALE = 0.3; // 0.3 × the 5 cm plane: about 1.5 cm, fingernail sized
+export const FOG = [5, 22];
 
 export const PLAN = {
   office: { min: [0, 0, 0], max: [13.1, 3.46, 9.44] },       // 1. Büro: 13.1 × 9.44 m
   store: { min: [0.95, 0, 9.74], max: [13.1, 3.46, 15.26] },  // 2. Lager: 12.15 × 5.52 m
   void: { min: [10.5, 0, 9.74], max: [13.1, 6.4, 14.0] },    // Luftraum: open up to the roof, with a skylight
   wall: 0.3,                                                  // between office and Lager (z 9.44 to 9.74)
-  openings: [[2.1, 4.4], [5.7, 8.6], [10.6, 12.8]],           // between the columns, up to the beam
+  openings: [[0.95, 13.1]],                                    // open from the Lager's west wall to the east, up to the beam
   beamBottom: 3.05,
-  columns: [1.75, 4.4, 5.35, 8.6, 10.25],                     // west edge of each 0.35 m column
+  columns: [1.77, 5.37, 8.63, 10.25],                         // west edge of each 0.35 m column, under the beams
   beamsX: [1.92, 5.52, 8.78],                                 // beams running north–south, 0.3 m wide
   fridge: { min: [3.35, 0, 0], max: [3.9, 0.85, 0.58] },      // small glass-door fridge, back to the north wall
   shelfY: [0.3, 0.62],
@@ -34,19 +42,8 @@ export const PLAN = {
 
 const FLOOR_LINES = PAPER.clone().lerp(INK, 0.14);
 
-// A random set of can spots, spread at least 2.5 m apart where possible, the fridge one first.
-export function pickCans(n = PLAN.canCount) {
-  const [first, ...rest] = PLAN.canSpots;
-  for (let i = rest.length - 1; i > 0; i--) { // shuffle
-    const j = Math.floor(Math.random() * (i + 1));
-    [rest[i], rest[j]] = [rest[j], rest[i]];
-  }
-  const far = s => picked.every(p => Math.hypot(p[0] - s[0], p[1] - s[1], p[2] - s[2]) > 2.5);
-  const picked = [first];
-  for (const s of rest) if (picked.length < n && far(s)) picked.push(s);
-  for (const s of rest) if (picked.length < n && !picked.includes(s)) picked.push(s); // too crowded: fill up
-  return picked;
-}
+export const CAN_COUNT = PLAN.canCount;
+export const pickCans = (n = CAN_COUNT) => pickSpots(PLAN.canSpots, n, 2.5);
 
 /* ---------- Where the plane may be ---------- */
 
@@ -61,6 +58,7 @@ const AIR = [office, store, VOID,
 const SOLID = [
   ...PLAN.columns.map(x => ({ min: [x, 0, z0 - 0.03], max: [x + 0.35, office.max[1], z1 + 0.03] })),
   ...beams(),
+  { min: [store.min[0], 2.8, 9.12], max: [office.max[0], 2.86, 9.4] }, // cable tray along the columns
   ...fridgePanels(fridge),
   ...FURNITURE.filter(f => f.solid)
 ];
@@ -98,6 +96,12 @@ function fridgePanels({ min, max }) {
 
 /* ---------- Drawing ---------- */
 
+// The room as flight.js plays it: scene, start spot and the fridge intro.
+export function buildRoom() {
+  const studio = buildStudio();
+  return { group: studio.group, start: studio.start, intro: new Intro(studio.door, studio.fridgeEye) };
+}
+
 export function buildStudio() {
   const s = new Sketch(), t = wall, H = office.max[1], W = office.max[0];
   const SX = store.min[0], SD = store.max[2], VX = VOID.min[0], HV = VOID.max[1], VZ = VOID.max[2];
@@ -121,7 +125,14 @@ export function buildStudio() {
     x = b;
   }
   s.box([x, 0, z0], [W + t, H, z1]);
-  for (const cx of PLAN.columns) s.box([cx, 0, z0 - 0.03], [cx + 0.35, H, z1 + 0.03]);
+  for (const cx of PLAN.columns) {
+    s.box([cx, 0, z0 - 0.03], [cx + 0.35, H, z1 + 0.03]);
+    for (const z of [z0 - 0.03 - 0.005, z1 + 0.03 + 0.005]) archNiche(s, cx + 0.07, cx + 0.28, z);
+  }
+  // cable tray: rails and rungs
+  s.box([SX, 2.8, 9.12], [W, 2.86, 9.4], { outline: false, tone: 0.9 });
+  for (const z of [9.12, 9.4]) s.line([SX, 2.86, z], [W, 2.86, z]);
+  for (let tx = SX + 0.3; tx < W; tx += 0.3) s.line([tx, 2.8, 9.12], [tx, 2.8, 9.4]);
   // Lager walls
   s.box([SX - t, 0, z1], [SX, H, SD]);
   s.box([W, 0, z1], [W + t, HV, VZ]);
@@ -145,6 +156,11 @@ export function buildStudio() {
   windowX(s, 1.95, 3.15, 0, 2.6, e, true);
   for (const [a, b] of [[4.2, 5.4], [6.4, 7.6], [9.0, 10.2], [11.4, 12.6]]) windowX(s, a, b, 1.12, 2.9, e);
   windowZ(s, W - e, 10.2, 13.6, 3.9, 5.9);
+  // the Lager's west end: two tall windows and a glass door between them
+  windowZ(s, SX + e, 9.95, 11.6, 0.45, 2.75);
+  windowZ(s, SX + e, 11.75, 13.25, 0, 2.75);
+  s.line([SX + e, 1.05, 13.1], [SX + e, 1.25, 13.1]);
+  windowZ(s, SX + e, 13.4, 15.05, 0.45, 2.75);
   s.line([VX + 0.4, HV - e, 10.4], [W - 0.4, HV - e, 10.4], [W - 0.4, HV - e, 13.4], [VX + 0.4, HV - e, 13.4], [VX + 0.4, HV - e, 10.4]);
 
   drawFurniture(s);
@@ -164,7 +180,7 @@ export function buildStudio() {
   return {
     group, door,
     fridgeEye: new THREE.Vector3(cx, PLAN.shelfY[0] + 0.12, fridge.min[2] + 0.07), // on the lower shelf, behind the plane
-    start: { pos: new THREE.Vector3(cx, PLAN.shelfY[0] + 0.035, fridge.max[2] - 0.14), yaw: Math.PI } // lower shelf, nose to the door
+    start: { pos: new THREE.Vector3(cx, PLAN.shelfY[0] + 0.012, fridge.max[2] - 0.14), yaw: Math.PI } // lower shelf, nose to the door
   };
 }
 
@@ -174,6 +190,15 @@ function windowX(s, x0, x1, y0, y1, z, isDoor) {
   if (isDoor) s.line([x1 - 0.12, 1.0, z], [x1 - 0.12, 1.2, z]);
   else if (x1 - x0 > 1) s.line([(x0 + x1) / 2, y0, z], [(x0 + x1) / 2, y1, z]);
   s.line([x0 + 0.2, y1 - 0.45, z], [x0 + 0.5, y1 - 0.15, z]);
+}
+
+// The pointed arch niche in a column's cladding, on the face at z.
+function archNiche(s, x0, x1, z) {
+  const xm = (x0 + x1) / 2, pts = [[x0, 0.35, z], [x0, 2.25, z]];
+  for (let i = 1; i <= 6; i++) { const a = (i / 6) * Math.PI / 2; pts.push([x0 + (xm - x0) * Math.sin(a), 2.25 + 0.32 * (1 - Math.cos(a)), z]); }
+  for (let i = 5; i >= 0; i--) { const a = (i / 6) * Math.PI / 2; pts.push([x1 - (x1 - xm) * Math.sin(a), 2.25 + 0.32 * (1 - Math.cos(a)), z]); }
+  pts.push([x1, 0.35, z], [x0, 0.35, z]);
+  s.line(...pts);
 }
 
 // A window in a wall facing +x or -x.
