@@ -113,7 +113,7 @@ window.PR_PROJECTS = [
   {
     slug: "season-notes",
     client: "Pink Room",
-    title: "Race Days",
+    title: "Ski Alpine",
     type: "Photography",
     year: "2025",
     location: "Saalbach, Austria",
@@ -123,6 +123,32 @@ window.PR_PROJECTS = [
     intro: "The FIS Alpine World Ski Championships Saalbach 2025, from our side of the lens. [TBC]",
     text: ["Two weeks of World Championships in Saalbach: race days, crowds and the quiet moments in between. [TBC]"],
     gallery: ["assets/img/pascal-15.jpg", "assets/img/pascal-16.jpg", "assets/img/pascal-17.jpg", "assets/img/pascal-2.jpg", "assets/img/pascal-19.jpg", "assets/img/pascal-18.jpg", "assets/img/pascal-14.jpg", "assets/img/pascal-10.jpg"]
+  },
+  {
+    slug: "stoneman",
+    client: "Flachau",
+    title: "Stoneman",
+    type: "Campaign — Photo & Film",
+    year: "2026",
+    location: "Flachau, Austria",
+    cover: null, // photos to come
+    services: ["Concept", "Photography", "Film"],
+    intro: "A photo and video campaign for Flachau. [TBC]",
+    text: ["[TBC — project text to be written by the team]"],
+    gallery: []
+  },
+  {
+    slug: "gran-turismo",
+    client: "Gran Turismo",
+    title: "Gran Turismo",
+    type: "Spec Ad — Film",
+    year: "2026 [TBC]",
+    location: "[TBC]",
+    cover: null, // stills to come
+    services: ["Concept", "Film"],
+    intro: "A spec ad for Gran Turismo. [TBC]",
+    text: ["[TBC — project text to be written by the team]"],
+    gallery: []
   },
   {
     slug: "dreamers-dream",

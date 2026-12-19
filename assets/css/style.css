@@ -400,7 +400,6 @@ body.dare { --ink: #e8549a; }
 body.dare .grain { opacity: .14; }
 
 .nowrap { white-space: nowrap; }
-br.phone { display: none; }
 
 /* ---------- Responsive ---------- */
 /* Large screens: keep text measure sane */
@@ -444,7 +443,6 @@ br.phone { display: none; }
   /* small type, three columns side by side, the copyright line below */
   .foot__cols { grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; font-size: 11px; letter-spacing: .02em; }
   .foot__cols p:last-child { grid-column: 1 / -1; }
-  br.phone { display: inline; }
   .foot__cols p { white-space: nowrap; } .foot__cols p a, .foot__cols p a .nowrap { white-space: normal; } /* the address may break after "pinkroom-" */
   .foot__dare { font-size: 15vw; }
   .foot__mark { width: 15vw; }

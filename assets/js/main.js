@@ -313,7 +313,7 @@
     /* index (default view): the active project shows softly blurred behind the list.
        Mouse: the hovered row. Touch: the row in the middle of the screen while scrolling. */
     const idx = $("[data-index]"), ixs = $(".index"), layers = $$(".index__bg");
-    if (idx) idx.insertAdjacentHTML("beforeend", P.map((p, i) => `<a class="index__row" href="project.html#${esc(p.slug)}" data-img="${esc(innerWidth < 900 ? small(p.cover) : p.cover)}" data-cursor="link">
+    if (idx) idx.insertAdjacentHTML("beforeend", P.map((p, i) => `<a class="index__row" href="project.html#${esc(p.slug)}" ${p.cover ? `data-img="${esc(innerWidth < 900 ? small(p.cover) : p.cover)}"` : ""} data-cursor="link">
       <span class="n">${pad2(i + 1)}</span><span class="t">${esc(p.title)}</span><span>${esc(p.client)}</span><span>${esc(p.type)}</span><span class="y">${esc(p.year)}</span></a>`).join(""));
     if (idx && layers.length === 2) {
       const rows = $$(".index__row[data-img]", idx);
@@ -368,17 +368,18 @@
     addEventListener("hashchange", () => { scrollTo(0, 0); location.reload(); });
     const p = P.find(x => x.slug === slug) || P[0];
     document.title = `${p.title} — ${p.client} — PINK ROOM`;
-    const gallery = p.gallery.filter(g => g !== p.cover || p.gallery.length === 1);
+    const gallery = (p.gallery || []).filter(g => g !== p.cover || p.gallery.length === 1);
     const name = `${p.client} — ${p.title}`;
-    // projects with a film open with the film, the others with their cover photo
+    // projects with a film open with the film, the others with their cover photo (or just the title, until photos exist)
+    const head = `<header class="p-head"><h1>${esc(p.title)}</h1><span class="label">${esc(p.client)} — ${esc(p.year)}</span></header>`;
     const top = p.youtube ? `
-      <header class="p-head"><h1>${esc(p.title)}</h1><span class="label">${esc(p.client)} — ${esc(p.year)}</span></header>
+      ${head}
       <section class="p-film">
         <button class="facade" type="button" data-yt="${esc(p.youtube)}" data-cursor="link" aria-label="Play the film">
           ${p.loop ? `<video src="${esc(p.loop)}" poster="${esc(p.cover)}" muted loop playsinline autoplay></video>` : `<img src="${esc(p.cover)}" alt="">`}
           <span>Play film ▶</span></button>
         <a class="p-film__ext" href="https://youtu.be/${esc(p.youtube)}" target="_blank" rel="noopener">Open on YouTube ↗</a>
-      </section>` : `
+      </section>` : !p.cover ? head : `
       <section class="p-hero">
         <img src="${esc(p.cover)}" alt="${esc(name)}">
         <div class="p-hero__shade"></div>

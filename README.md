@@ -1,6 +1,6 @@
 # PINK ROOM — website
 
-Website of PINK ROOM, a creative production house from Salzburg.
+Website of PINK ROOM, a production house from Salzburg.
 Static HTML, CSS and JavaScript. No framework, no build step: what is in this repo is exactly what goes online.
 
 ## Run it locally
