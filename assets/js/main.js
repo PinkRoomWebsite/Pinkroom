@@ -50,12 +50,12 @@
   /* ---------- Custom cursor ---------- */
   const cur = $(".cursor");
   if (cur && fine) {
-    let cx = pointer.x, cy = pointer.y;
+    const dot = window.PR_CURSOR = { x: pointer.x, y: pointer.y }; // where the dot is drawn; cursor.js trails it
     document.addEventListener("mouseleave", () => cur.classList.add("is-hidden"));
     document.addEventListener("mouseenter", () => cur.classList.remove("is-hidden"));
     const loop = () => {
-      cx += (pointer.x - cx) * .22; cy += (pointer.y - cy) * .22;
-      cur.style.transform = `translate3d(${cx}px,${cy}px,0)`;
+      dot.x += (pointer.x - dot.x) * .22; dot.y += (pointer.y - dot.y) * .22;
+      cur.style.transform = `translate3d(${dot.x}px,${dot.y}px,0)`;
       requestAnimationFrame(loop);
     };
     loop();
