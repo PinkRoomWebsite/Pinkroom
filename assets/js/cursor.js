@@ -4,8 +4,8 @@
   When the mouse moves, a dense stream of tiny particles flows out of the
   cursor along the path it took, like a murmuration of starlings: thick
   right at the cursor, thinning and fading towards the end. The stream is as
-  wide as the cursor. Over links, where the cursor is the bigger ring, the
-  stream grows with it and its particles turn into tiny colourless rings.
+  wide as the cursor. Over links, where the cursor turns into the ring, the
+  trail fades out: it belongs to the plain dot only.
   Each particle eases towards its own spot on the path, the first ones
   instantly, the last ones slowly, so the stream starts right at the cursor,
   follows every curve and feels liquid. When the mouse rests, the trail
@@ -29,13 +29,11 @@
     stretch: 12,      // trail length per px/frame of cursor speed, up to `length`
     grow: 0.25,       // how fast the trail lengthens or shortens (0–1 per frame)
     front: 2.2,       // > 1 packs more particles near the cursor, fewer far back
-    dot: 5,           // cursor radius (px), as in style.css…
-    ring: 17,         // …and over links
+    dot: 5,           // cursor radius (px), as in style.css
     taper: 0.35,      // how much the stream narrows towards its end
     ease: [1, 0.2],   // how fast a particle follows its spot: first one … last one (0–1 per frame)
     wobble: 0.25,     // slow sideways drift (share of the stream width)
     size: 1,          // particle size at the cursor (px); the last ones are half
-    ringSize: 2.4,    // particle ring diameter over links (px)
     split: 0.6,       // RGB split as a share of the particle's speed (px)…
     splitMax: 1.5,    // …but never more than this (px)
     fringe: ["#8ccfe0", "#eaa6c4"], // the split's two colours: soft cyan, soft pink
@@ -93,8 +91,8 @@
       if (s > CONFIG.length * 1.5) { path.length = i + 1; break; }
     }
     len += (Math.min(CONFIG.length, speed * CONFIG.stretch) - len) * CONFIG.grow;
-    ring += ((cur.classList.contains("is-link") ? 1 : 0) - ring) * .15;
-    const r = CONFIG.dot + (CONFIG.ring - CONFIG.dot) * ring;
+    ring += ((cur.classList.contains("is-link") ? 1 : 0) - ring) * .15; // over links the trail fades out
+    const r = CONFIG.dot;
 
     for (const p of dots) {
       const t = along(p.k * len);
@@ -106,40 +104,31 @@
     }
   };
 
-  // all particles of one fade band as one path: squares, or tiny rings over links
-  // (those are left out inside the cursor ring, so the stream starts at its outline)
-  const shape = (band, offset, rings) => {
-    const inside = (CONFIG.dot + (CONFIG.ring - CONFIG.dot) * ring) ** 2;
+  // all particles of one fade band as one path of tiny squares
+  const shape = (band, offset) => {
     ctx.beginPath();
     for (const p of dots) {
-      if (p.band !== band || rings && (p.x - dot.x) ** 2 + (p.y - dot.y) ** 2 < inside) continue;
+      if (p.band !== band) continue;
       const v = Math.hypot(p.vx, p.vy) || 1;
       const o = offset * Math.min(CONFIG.split, CONFIG.splitMax / v); // split along its own motion
       const x = p.x + p.vx * o, y = p.y + p.vy * o;
-      if (rings) { const r = CONFIG.ringSize * p.size / 2; ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); }
-      else ctx.rect(x - p.size / 2, y - p.size / 2, p.size, p.size);
+      ctx.rect(x - p.size / 2, y - p.size / 2, p.size, p.size);
     }
   };
 
   const draw = () => {
     ctx.clearRect(0, 0, innerWidth, innerHeight);
-    const show = Math.min(1, len / 8);                 // a barely moving cursor shows almost nothing
+    const show = Math.min(1, len / 8) * (1 - ring);    // a barely moving cursor shows almost nothing
     if (cur.classList.contains("is-hidden") || show < .01) return;
     const ink = getComputedStyle(document.body).getPropertyValue("--ink").trim() || "#151515";
     for (let band = 0; band < CONFIG.bands; band++) {  // the further back, the fainter
       const a = show * (1 - band / CONFIG.bands) ** 1.5;
-      if (ring < .99) {                                // the dot: ink particles with a faint RGB split
-        CONFIG.fringe.forEach((c, i) => {
-          ctx.globalAlpha = a * CONFIG.fringeAlpha * (1 - ring);
-          ctx.fillStyle = c; shape(band, i ? 1 : -1, false); ctx.fill();
-        });
-        ctx.globalAlpha = a * (1 - ring);
-        ctx.fillStyle = ink; shape(band, 0, false); ctx.fill();
-      }
-      if (ring > .01) {                                // the ring: tiny outlined particles, no colour
-        ctx.globalAlpha = a * ring;
-        ctx.strokeStyle = ink; ctx.lineWidth = .6; shape(band, 0, true); ctx.stroke();
-      }
+      CONFIG.fringe.forEach((c, i) => {                // faint RGB split behind…
+        ctx.globalAlpha = a * CONFIG.fringeAlpha;
+        ctx.fillStyle = c; shape(band, i ? 1 : -1); ctx.fill();
+      });
+      ctx.globalAlpha = a;                             // …the ink particles
+      ctx.fillStyle = ink; shape(band, 0); ctx.fill();
     }
     ctx.globalAlpha = 1;
   };
