@@ -1,40 +1,43 @@
 /*
   Particle trail behind the cursor.
 
-  When the mouse moves, a dense cloud of tiny particles flows after it along
-  the path it took, like a murmuration of starlings: thick right behind the
-  cursor, thinning out further back. Each particle eases towards its own spot
-  on that path, so the cloud follows every curve, never gets ahead of the
-  mouse and feels liquid. Every particle has a small RGB split along its
-  motion (cyan, magenta and yellow multiplied, black where they overlap).
-  When the mouse rests, the path shrinks back into the cursor and the cloud
-  fades.
+  When the mouse moves, a dense stream of tiny particles flows out of the
+  cursor along the path it took, like a murmuration of starlings: thick
+  right at the cursor, thinning and fading towards the end. The stream is as
+  wide as the cursor. Over links, where the cursor is a ring, the particles
+  stream off the ring's edge, so the trail stays hollow like the ring.
+  Each particle eases towards its own spot on the path, the first ones
+  instantly, the last ones slowly, so the stream starts right at the cursor,
+  follows every curve and feels liquid. When the mouse rests, the trail
+  shortens smoothly back into the cursor. Every particle has a small RGB
+  split along its motion (cyan, magenta and yellow multiplied, black where
+  they overlap).
 
-  The cursor dot and the ring over links stay the ones from main.js. This is
-  a transparent 2D canvas under them, drawn only while particles are out.
-  Touch screens and reduced motion get no trail. Every tuning value lives in
-  CONFIG.
+  main.js moves the dot (window.PR_CURSOR) and sets its classes; this is a
+  transparent 2D canvas just under it, drawn only while particles are out.
+  Touch screens and reduced motion get no trail. Tuning values in CONFIG.
 */
 (() => {
-  const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const cur = document.querySelector(".cursor");
+  const dot = window.PR_CURSOR;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!fine || reduce) return;
+  if (!cur || !dot || reduce) return;              // main.js only sets PR_CURSOR for mouse users
 
   const CONFIG = {
     count: 700,       // number of particles
-    follow: 0.22,     // the dot's easing in main.js: the trail starts at the dot, not ahead of it
-    length: 90,       // trail length (px along the mouse path)
-    memory: 20,       // the path forgets positions older than this (frames), so it shrinks at rest
+    length: 90,       // longest trail (px along the path)
+    stretch: 12,      // trail length per px/frame of cursor speed, up to `length`
+    grow: 0.25,       // how fast the trail lengthens or shortens (0–1 per frame)
     front: 2.2,       // > 1 packs more particles near the cursor, fewer far back
-    spread: 2,        // cloud width right at the cursor (px)…
-    widen: 0.12,      // …growing by this much per px further back
-    ease: [0.25, 0.5], // range of how fast particles follow their spot (0–1 per frame); mixed = liquid
-    wobble: 0.6,      // slow sideways drift of each particle (share of the cloud width)
-    size: 1,          // particle size near the cursor (px); the last ones are half
+    dot: 5,           // cursor radius (px), as in style.css…
+    ring: 17,         // …and over links
+    taper: 0.35,      // how much the stream narrows towards its end
+    ease: [1, 0.2],   // how fast a particle follows its spot: first one … last one (0–1 per frame)
+    wobble: 0.25,     // slow sideways drift (share of the stream width)
+    size: 1,          // particle size at the cursor (px); the last ones are half
     split: 0.6,       // RGB split as a share of the particle's speed (px)…
     splitMax: 1.5,    // …but never more than this (px)
-    awake: 3,         // mouse speed (px per frame) that shows the full trail
-    fade: 0.92,       // how fast the trail fades once the mouse rests
+    bands: 6,         // particles fade out towards the end in this many steps
   };
   const INKS = ["#00ffff", "#ff00ff", "#ffff00"]; // cyan, magenta, yellow: multiplied they make black
 
@@ -46,17 +49,20 @@
 
   const rnd = (a, b) => a + Math.random() * (b - a);
   const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5; // soft -1…1, most near 0
-  const mouse = { x: -1, y: -1 }, dot = { x: 0, y: 0 };
-  let path = [];                                       // recent mouse positions, newest first
+  const path = [];                                     // recent cursor positions, newest first, ~`length` px long
   const dots = Array.from({ length: CONFIG.count }, () => {
     const k = Math.random() ** CONFIG.front;            // 0 = at the cursor, 1 = end of the trail
+    const side = gauss();
     return {
-      x: 0, y: 0, vx: 0, vy: 0, k,
-      side: gauss(), phase: rnd(0, 6.3), freq: rnd(.02, .06),
-      ease: rnd(...CONFIG.ease), size: CONFIG.size * (1 - k / 2),
+      x: dot.x, y: dot.y, vx: 0, vy: 0, k, side,
+      edge: Math.sign(side) || 1,                       // which edge of the ring it streams from
+      phase: rnd(0, 6.3), freq: rnd(.02, .05),
+      ease: CONFIG.ease[0] + (CONFIG.ease[1] - CONFIG.ease[0]) * Math.sqrt(k),
+      size: CONFIG.size * (1 - k / 2),
+      band: Math.min(CONFIG.bands - 1, Math.floor(k * CONFIG.bands)),
     };
   });
-  let show = 0, running = false, last = null, time = 0;
+  let len = 0, ring = 0, running = false, time = 0, last = { ...dot };
 
   const resize = () => {
     const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -64,31 +70,37 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
 
-  // point (and direction) at distance s back along the path
+  // point and direction at distance s back along the path
   const along = s => {
     for (let i = 1; i < path.length; i++) {
       const a = path[i - 1], b = path[i], d = Math.hypot(b.x - a.x, b.y - a.y);
       if (s <= d && d > 0) { const t = s / d; return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, dx: (a.x - b.x) / d, dy: (a.y - b.y) / d }; }
       s -= d;
     }
-    const e = path[path.length - 1];
+    const e = path[path.length - 1] || dot;
     return { x: e.x, y: e.y, dx: 0, dy: 0 };
   };
 
   const step = () => {
     time++;
-    dot.x += (mouse.x - dot.x) * CONFIG.follow; dot.y += (mouse.y - dot.y) * CONFIG.follow;
-    path.unshift({ x: dot.x, y: dot.y });
-    if (path.length > CONFIG.memory) path.length = CONFIG.memory;
-    const speed = last ? Math.hypot(dot.x - last.x, dot.y - last.y) : 0;
-    last = { ...dot };
-    show = Math.max(show * CONFIG.fade, Math.min(1, speed / CONFIG.awake));
+    const speed = Math.hypot(dot.x - last.x, dot.y - last.y);
+    last = { x: dot.x, y: dot.y };
+    if (speed > .05 || !path.length) path.unshift({ ...last });
+    // drop points beyond the longest trail
+    for (let i = 1, s = 0; i < path.length; i++) {
+      s += Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y);
+      if (s > CONFIG.length * 1.5) { path.length = i + 1; break; }
+    }
+    len += (Math.min(CONFIG.length, speed * CONFIG.stretch) - len) * CONFIG.grow;
+    ring += ((cur.classList.contains("is-link") ? 1 : 0) - ring) * .15;
+    const r = CONFIG.dot + (CONFIG.ring - CONFIG.dot) * ring;
 
     for (const p of dots) {
-      const s = p.k * CONFIG.length;
-      const t = along(s);
-      const w = (CONFIG.spread + s * CONFIG.widen) * (p.side + Math.sin(time * p.freq + p.phase) * CONFIG.wobble);
-      const tx = t.x - t.dy * w, ty = t.y + t.dx * w;  // sideways from the path
+      const t = along(p.k * len);
+      // across the stream: spread over the dot, pushed out to the edge for the ring
+      const across = p.side + (p.edge - p.side) * ring + Math.sin(time * p.freq + p.phase) * CONFIG.wobble;
+      const w = r * (1 - CONFIG.taper * p.k) * across;
+      const tx = t.x - t.dy * w, ty = t.y + t.dx * w;
       p.vx = (tx - p.x) * p.ease; p.vy = (ty - p.y) * p.ease;
       p.x += p.vx; p.y += p.vy;
     }
@@ -96,32 +108,35 @@
 
   const draw = () => {
     ctx.clearRect(0, 0, innerWidth, innerHeight);
+    const show = Math.min(1, len / 8);                 // a barely moving cursor shows almost nothing
+    if (cur.classList.contains("is-hidden") || show < .01) return;
     ctx.globalCompositeOperation = "multiply";
-    ctx.globalAlpha = show;
-    INKS.forEach((ink, i) => {
-      ctx.fillStyle = ink;
-      ctx.beginPath();
-      for (const p of dots) {
-        const v = Math.hypot(p.vx, p.vy) || 1;
-        const o = (i - 1) * Math.min(CONFIG.split, CONFIG.splitMax / v); // split along its own motion
-        ctx.rect(p.x + p.vx * o - p.size / 2, p.y + p.vy * o - p.size / 2, p.size, p.size);
-      }
-      ctx.fill();
-    });
+    for (let band = 0; band < CONFIG.bands; band++) {  // the further back, the fainter
+      ctx.globalAlpha = show * (1 - band / CONFIG.bands) ** 1.5;
+      INKS.forEach((ink, i) => {
+        ctx.fillStyle = ink;
+        ctx.beginPath();
+        for (const p of dots) {
+          if (p.band !== band) continue;
+          const v = Math.hypot(p.vx, p.vy) || 1;
+          const o = (i - 1) * Math.min(CONFIG.split, CONFIG.splitMax / v); // split along its own motion
+          ctx.rect(p.x + p.vx * o - p.size / 2, p.y + p.vy * o - p.size / 2, p.size, p.size);
+        }
+        ctx.fill();
+      });
+    }
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
   };
 
   const frame = () => {
     step(); draw();
-    running = show > .01;
+    running = len > .05 || Math.hypot(dot.x - last.x, dot.y - last.y) > .05;
     if (running) requestAnimationFrame(frame);
     else ctx.clearRect(0, 0, innerWidth, innerHeight);
   };
 
-  addEventListener("pointermove", e => {
-    if (mouse.x < 0) [dot, ...dots].forEach(p => { p.x = e.clientX; p.y = e.clientY; }); // first move: start at the mouse
-    mouse.x = e.clientX; mouse.y = e.clientY;
+  addEventListener("pointermove", () => {
     if (!running) { running = true; requestAnimationFrame(frame); }
   }, { passive: true });
   addEventListener("resize", resize);
