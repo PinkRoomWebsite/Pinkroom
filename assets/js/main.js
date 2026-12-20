@@ -313,7 +313,7 @@
     /* index (default view): the active project shows softly blurred behind the list.
        Mouse: the hovered row. Touch: the row in the middle of the screen while scrolling. */
     const idx = $("[data-index]"), ixs = $(".index"), layers = $$(".index__bg");
-    if (idx) idx.insertAdjacentHTML("beforeend", P.map((p, i) => `<a class="index__row" href="project.html#${esc(p.slug)}" ${p.cover ? `data-img="${esc(innerWidth < 900 ? small(p.cover) : p.cover)}"` : ""} data-cursor="link">
+    if (idx) idx.insertAdjacentHTML("beforeend", P.map((p, i) => `<a class="index__row" href="project.html#${esc(p.slug)}" ${p.cover ? `data-img="${esc(innerWidth < 900 ? small(p.cover) : p.cover)}" data-thumb="${esc(small(p.cover))}"` : ""} data-cursor="link">
       <span class="n">${pad2(i + 1)}</span><span class="t">${esc(p.title)}</span><span>${esc(p.client)}</span><span>${esc(p.type)}</span><span class="y">${esc(p.year)}</span></a>`).join(""));
     if (idx && layers.length === 2) {
       const rows = $$(".index__row[data-img]", idx);

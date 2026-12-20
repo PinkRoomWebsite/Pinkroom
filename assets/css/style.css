@@ -274,6 +274,8 @@ body.menu-open .menu a { transform: none; }
 }
 .index.is-on .index__bg.is-front { opacity: .62; transition-duration: .25s; }
 body[data-view="index"] .works, body[data-view="grid"] .index { display: none; }
+/* liquid hover photo (assets/js/liquid.js): sits between the blurred background and the list */
+.liquid { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
 .index__list { position: relative; z-index: 1; }
 .index__row {
   display: grid; grid-template-columns: 5ch 1.3fr 1fr 1fr 7ch; gap: var(--gap); align-items: baseline;
