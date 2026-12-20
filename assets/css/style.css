@@ -396,6 +396,21 @@ html::-webkit-scrollbar { display: none; }
 .p-gallery figure:nth-child(3n+1) { grid-column: 4 / 10; }
 .p-gallery figure:only-child { grid-column: 3 / 11; }
 .p-gallery img { max-height: 78vh; width: auto; max-width: 100%; margin: 0 auto; }
+/* ---------- Imprint & privacy ---------- */
+.legal { padding-bottom: clamp(40px, 8vh, 100px); }
+.legal section { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); margin: 0 var(--pad); padding: 22px 0; border-top: 1px solid var(--line); }
+.legal h2 { grid-column: 1 / 5; margin: 0; padding-top: .25em; color: var(--mute); }
+.legal section > div { grid-column: 6 / 12; }
+.legal p { max-width: 60ch; margin: 0 0 1em; color: var(--ink-2); }
+.legal .lead { font: 500 clamp(24px, 2.8vw, 44px)/1.12 var(--sans); font-stretch: 112%; letter-spacing: -.02em; color: var(--ink); }
+.legal a { text-decoration: underline; text-underline-offset: .2em; }
+.legal a:hover { color: var(--pink-text); }
+.legal__list { display: grid; grid-template-columns: 10ch 1fr; gap: 6px var(--gap); max-width: 60ch; margin: 0 0 1em; }
+.legal__list dt { color: var(--ink); }
+.legal__list dd { margin: 0; color: var(--ink-2); }
+.tbc { background: none; color: var(--pink-text); }   /* details still missing */
+.foot__cols a[aria-current] { color: var(--ink); }
+
 .back { position: fixed; left: var(--pad); bottom: var(--pad); z-index: 90; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; mix-blend-mode: difference; color: #fff; }
 
 /* ---------- Easter egg: "dare" ---------- */
@@ -452,6 +467,7 @@ body.dare .grain { opacity: .14; }
   .p-hero__title { flex-direction: column; align-items: flex-start; }
   .p-info dl, .p-info .p-text { grid-column: 1 / -1; }
   .p-head { flex-direction: column; align-items: flex-start; }
+  .legal h2, .legal section > div { grid-column: 1 / -1; }
   .p-gallery figure:nth-child(n) { grid-column: 1 / -1; margin-top: 0; }
   .alti { display: none; }
   html { scrollbar-width: auto; } html::-webkit-scrollbar { display: initial; }
