@@ -4,14 +4,14 @@
   When the mouse moves, a dense stream of tiny particles flows out of the
   cursor along the path it took, like a murmuration of starlings: thick
   right at the cursor, thinning and fading towards the end. The stream is as
-  wide as the cursor. Over links, where the cursor is a ring, the particles
-  stream off the ring's edge, so the trail stays hollow like the ring.
+  wide as the cursor. Over links, where the cursor is the bigger ring, the
+  stream grows with it and its particles turn into tiny colourless rings.
   Each particle eases towards its own spot on the path, the first ones
   instantly, the last ones slowly, so the stream starts right at the cursor,
   follows every curve and feels liquid. When the mouse rests, the trail
-  shortens smoothly back into the cursor. Every particle has a small RGB
-  split along its motion (cyan, magenta and yellow multiplied, black where
-  they overlap).
+  shortens smoothly back into the cursor. The dot's particles have a faint
+  RGB split along their motion: a soft cyan and a soft pink copy, slightly
+  apart, behind each ink-coloured particle.
 
   main.js moves the dot (window.PR_CURSOR) and sets its classes; this is a
   transparent 2D canvas just under it, drawn only while particles are out.
@@ -35,11 +35,13 @@
     ease: [1, 0.2],   // how fast a particle follows its spot: first one … last one (0–1 per frame)
     wobble: 0.25,     // slow sideways drift (share of the stream width)
     size: 1,          // particle size at the cursor (px); the last ones are half
+    ringSize: 2.4,    // particle ring diameter over links (px)
     split: 0.6,       // RGB split as a share of the particle's speed (px)…
     splitMax: 1.5,    // …but never more than this (px)
+    fringe: ["#8ccfe0", "#eaa6c4"], // the split's two colours: soft cyan, soft pink
+    fringeAlpha: 0.35,              // how visible they are
     bands: 6,         // particles fade out towards the end in this many steps
   };
-  const INKS = ["#00ffff", "#ff00ff", "#ffff00"]; // cyan, magenta, yellow: multiplied they make black
 
   const canvas = document.createElement("canvas");
   canvas.className = "cursor-fx";
@@ -55,7 +57,6 @@
     const side = gauss();
     return {
       x: dot.x, y: dot.y, vx: 0, vy: 0, k, side,
-      edge: Math.sign(side) || 1,                       // which edge of the ring it streams from
       phase: rnd(0, 6.3), freq: rnd(.02, .05),
       ease: CONFIG.ease[0] + (CONFIG.ease[1] - CONFIG.ease[0]) * Math.sqrt(k),
       size: CONFIG.size * (1 - k / 2),
@@ -97,8 +98,7 @@
 
     for (const p of dots) {
       const t = along(p.k * len);
-      // across the stream: spread over the dot, pushed out to the edge for the ring
-      const across = p.side + (p.edge - p.side) * ring + Math.sin(time * p.freq + p.phase) * CONFIG.wobble;
+      const across = p.side + Math.sin(time * p.freq + p.phase) * CONFIG.wobble; // place across the stream
       const w = r * (1 - CONFIG.taper * p.k) * across;
       const tx = t.x - t.dy * w, ty = t.y + t.dx * w;
       p.vx = (tx - p.x) * p.ease; p.vy = (ty - p.y) * p.ease;
@@ -106,27 +106,42 @@
     }
   };
 
+  // all particles of one fade band as one path: squares, or tiny rings over links
+  // (those are left out inside the cursor ring, so the stream starts at its outline)
+  const shape = (band, offset, rings) => {
+    const inside = (CONFIG.dot + (CONFIG.ring - CONFIG.dot) * ring) ** 2;
+    ctx.beginPath();
+    for (const p of dots) {
+      if (p.band !== band || rings && (p.x - dot.x) ** 2 + (p.y - dot.y) ** 2 < inside) continue;
+      const v = Math.hypot(p.vx, p.vy) || 1;
+      const o = offset * Math.min(CONFIG.split, CONFIG.splitMax / v); // split along its own motion
+      const x = p.x + p.vx * o, y = p.y + p.vy * o;
+      if (rings) { const r = CONFIG.ringSize * p.size / 2; ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); }
+      else ctx.rect(x - p.size / 2, y - p.size / 2, p.size, p.size);
+    }
+  };
+
   const draw = () => {
     ctx.clearRect(0, 0, innerWidth, innerHeight);
     const show = Math.min(1, len / 8);                 // a barely moving cursor shows almost nothing
     if (cur.classList.contains("is-hidden") || show < .01) return;
-    ctx.globalCompositeOperation = "multiply";
+    const ink = getComputedStyle(document.body).getPropertyValue("--ink").trim() || "#151515";
     for (let band = 0; band < CONFIG.bands; band++) {  // the further back, the fainter
-      ctx.globalAlpha = show * (1 - band / CONFIG.bands) ** 1.5;
-      INKS.forEach((ink, i) => {
-        ctx.fillStyle = ink;
-        ctx.beginPath();
-        for (const p of dots) {
-          if (p.band !== band) continue;
-          const v = Math.hypot(p.vx, p.vy) || 1;
-          const o = (i - 1) * Math.min(CONFIG.split, CONFIG.splitMax / v); // split along its own motion
-          ctx.rect(p.x + p.vx * o - p.size / 2, p.y + p.vy * o - p.size / 2, p.size, p.size);
-        }
-        ctx.fill();
-      });
+      const a = show * (1 - band / CONFIG.bands) ** 1.5;
+      if (ring < .99) {                                // the dot: ink particles with a faint RGB split
+        CONFIG.fringe.forEach((c, i) => {
+          ctx.globalAlpha = a * CONFIG.fringeAlpha * (1 - ring);
+          ctx.fillStyle = c; shape(band, i ? 1 : -1, false); ctx.fill();
+        });
+        ctx.globalAlpha = a * (1 - ring);
+        ctx.fillStyle = ink; shape(band, 0, false); ctx.fill();
+      }
+      if (ring > .01) {                                // the ring: tiny outlined particles, no colour
+        ctx.globalAlpha = a * ring;
+        ctx.strokeStyle = ink; ctx.lineWidth = .6; shape(band, 0, true); ctx.stroke();
+      }
     }
     ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = "source-over";
   };
 
   const frame = () => {
