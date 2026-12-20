@@ -18,6 +18,8 @@ Any static file server works (`npx serve`, VS Code Live Server, …). Opening `i
 .
 ├── index.html            Landing page: header, showreel, about text, work (index + grid), what we do, team, footer
 ├── project.html          Project detail page. Which project is shown comes from the link: project.html#contour
+├── imprint.html          Imprint (§ 5 ECG, § 25 MedienG). Pink [TBC: …] marks details still missing
+├── privacy.html          Privacy policy (GDPR). Update it when hosting, analytics or embeds change
 ├── favicon.svg
 └── assets/
     ├── css/style.css     All styles. Colours, fonts and spacing are variables at the top (:root)
