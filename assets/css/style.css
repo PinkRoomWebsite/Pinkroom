@@ -92,6 +92,10 @@ main, header, footer { position: relative; z-index: 1; }
   }
   .cursor.is-link { width: 34px; height: 34px; margin: -17px 0 0 -17px; background: transparent; border: 1px solid var(--ink); }
   .cursor.is-hidden { opacity: 0; }
+  /* liquid cursor (assets/js/cursor.js): a white canvas multiplied onto the page replaces the dot */
+  .cursor-fx { position: fixed; inset: 0; z-index: 9999; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: multiply; }
+  .has-cursor-fx .cursor { visibility: hidden; }
+  html.is-playing .cursor-fx { opacity: 0; }
 }
 @media not ((hover: hover) and (pointer: fine)) { .cursor { display: none; } }
 
@@ -274,8 +278,6 @@ body.menu-open .menu a { transform: none; }
 }
 .index.is-on .index__bg.is-front { opacity: .62; transition-duration: .25s; }
 body[data-view="index"] .works, body[data-view="grid"] .index { display: none; }
-/* liquid hover photo (assets/js/liquid.js): sits between the blurred background and the list */
-.liquid { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
 .index__list { position: relative; z-index: 1; }
 .index__row {
   display: grid; grid-template-columns: 5ch 1.3fr 1fr 1fr 7ch; gap: var(--gap); align-items: baseline;

@@ -24,7 +24,7 @@ Any static file server works (`npx serve`, VS Code Live Server, …). Opening `i
     ├── js/data.js        ← CONTENT: projects, team, clock cities. Edit texts here
     ├── js/main.js        Interactions (cursor, clock, altimeter, showreel, index, easter eggs)
     ├── js/dare.js        The floating "We dare." (weight, spin, starling flock). Tuning values in CONFIG
-    ├── js/liquid.js      Index hover photo that stretches like liquid when moved (WebGL). Tuning values in CONFIG
+    ├── js/cursor.js      Liquid cursor: stretches with a slight RGB split when moved (WebGL). Tuning values in CONFIG
     ├── fonts/            Self-hosted webfonts (woff2)
     ├── img/              Web-optimised photos (max 1600–2200 px, JPEG q78)
     ├── video/            Web-optimised videos (H.264 MP4, faststart)
