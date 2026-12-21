@@ -30,7 +30,7 @@
   let seen = false;
   try { seen = !!sessionStorage.getItem("pr-seen"); sessionStorage.setItem("pr-seen", "1"); } catch (e) {}
   if (loader && !seen && !reduce) {
-    const c = $(".loader__count", loader), t0 = performance.now(), dur = 1400;
+    const c = $(".loader__count", loader), t0 = performance.now(), dur = 700;
     const tick = now => {
       const k = Math.min(1, (now - t0) / dur);
       c.textContent = String(Math.round((1 - (1 - k) ** 3) * 100)).padStart(3, "0");
@@ -84,6 +84,7 @@
   const closeClocks = () => clocks.forEach(root => {
     root.classList.remove("is-open"); $(".clock__btn", root).setAttribute("aria-expanded", "false");
   });
+  addEventListener("keydown", e => { if (e.key === "Escape") closeClocks(); });
   const updateClocks = () => {
     $$(".clock__time").forEach(t => t.textContent = fmt(cities[ci].tz));
     $$(".clock__list .t").forEach(t => t.textContent = fmt(t.dataset.tz, false));
@@ -130,13 +131,25 @@
   onScroll();
 
   /* ---------- Mobile menu ---------- */
-  const menuBtn = $("[data-menu]");
+  // opened from the top bar or, over the hero where the bar is hidden, from the small "Menu" in the hero
+  const menuBtns = $$("[data-menu]"), menu = $("#menu");
   const setMenu = open => {
     document.body.classList.toggle("menu-open", open);
-    menuBtn && (menuBtn.textContent = open ? "Close" : "Menu", menuBtn.setAttribute("aria-expanded", String(open)));
+    menu && (menu.inert = !open);
+    menuBtns.forEach(b => b.setAttribute("aria-expanded", String(open)));
+    const barBtn = $(".bar [data-menu]");
+    barBtn && (barBtn.textContent = open ? "Close" : "Menu");
+    if (open && menu) $("a", menu).focus({ preventScroll: true });
   };
-  menuBtn && menuBtn.addEventListener("click", () => setMenu(!document.body.classList.contains("menu-open")));
+  menu && (menu.inert = true);
+  menuBtns.forEach(b => b.addEventListener("click", () => setMenu(!document.body.classList.contains("menu-open"))));
   $$("[data-menu-link]").forEach(a => a.addEventListener("click", () => setMenu(false)));
+  addEventListener("keydown", e => {
+    if (e.key !== "Escape" || !document.body.classList.contains("menu-open")) return;
+    setMenu(false); $(".bar [data-menu]").focus();
+  });
+  // keyboard users: the hidden bar slides in as soon as something in it gets focus
+  bar && bar.addEventListener("focusin", () => bar.classList.remove("is-hidden"));
 
   /* ---------- Altimeter: a scrollbar that measures altitude ---------- */
   const alti = $("[data-alti]");
@@ -177,13 +190,17 @@
     const a = e.target.closest("a[href]");
     if (!a || !curtain || reduce) return;
     const href = a.getAttribute("href");
-    const samePage = href.split("#")[0] === "" || (page === "project" && href.split("#")[0] === "project.html");
-    if (samePage || a.target || e.metaKey || e.ctrlKey || /^https?:/.test(href)) return;
+    const file = href.split("#")[0];
+    const samePage = file === "" || (page === "project" && file === "project.html");
+    // only our own pages fade; mailto:, tel: and other sites open as usual
+    if (samePage || a.target || e.metaKey || e.ctrlKey || /^[a-z][a-z0-9+.-]*:/i.test(href)) return;
     e.preventDefault();
     curtain.classList.add("on");
     setTimeout(() => location.href = href, 550);
   });
   addEventListener("pageshow", () => curtain && curtain.classList.remove("on"));
+  // subpages start covered and fade in
+  if (curtain && curtain.classList.contains("on")) requestAnimationFrame(() => setTimeout(() => curtain.classList.remove("on"), 80));
 
   /* ---------- Easter egg #1: type "dare" anywhere ---------- */
   let buf = "";
@@ -256,12 +273,22 @@
         frame.style.setProperty("--cx", `${(1 - e) * 8}%`);
         frame.style.setProperty("--cr", `${(1 - e) * 10}px`);
         frame.style.setProperty("--sc", 1.06 - e * .06);
-        if (!reelStarted && r.top < vh && video) { reelStarted = true; video.play().catch(() => {}); }
+        // starts (and only then loads) once the reel is well into view; never by itself with reduced motion
+        if (!reelStarted && !reduce && r.top < vh * .6 && video) { reelStarted = true; video.play().catch(() => {}); }
       }
     };
     addEventListener("scroll", () => requestAnimationFrame(onScroll), { passive: true });
     addEventListener("resize", onScroll);
     onScroll();
+    // the small label in the corner says what a click does: sound on, pause or play
+    const state = $("[data-reel-state]");
+    const showState = () => {
+      if (!state || !video) return;
+      const txt = !reel.classList.contains("has-sound") ? "Sound on" : video.paused ? "Play" : "Pause";
+      state.textContent = txt;
+      state.dataset.icon = txt === "Pause" ? "pause" : txt === "Play" ? "play" : "sound";
+      play.setAttribute("aria-label", `Showreel: ${txt.toLowerCase()}`);
+    };
     // first click: restart with sound; after that every click is play / pause
     play && video && play.addEventListener("click", () => {
       if (!reel.classList.contains("has-sound")) {
@@ -270,12 +297,13 @@
       } else if (!video.paused) { video.pause(); return; }
       video.play().catch(() => {});
     });
-    video && video.addEventListener("play", () => reel.classList.add("is-playing"));
-    video && video.addEventListener("pause", () => reel.classList.remove("is-playing"));
+    video && video.addEventListener("play", () => { reel.classList.add("is-playing"); showState(); });
+    video && video.addEventListener("pause", () => { reel.classList.remove("is-playing"); showState(); });
     video && video.addEventListener("ended", () => {
       reel.classList.remove("has-sound");
       video.muted = true; video.loop = true; video.play().catch(() => {});
     });
+    showState();
 
     /* selected work (grid view) */
     const works = $("[data-works]");
@@ -378,7 +406,7 @@
         <button class="facade" type="button" data-yt="${esc(p.youtube)}" data-cursor="link" aria-label="Play the film">
           ${p.loop ? `<video src="${esc(p.loop)}" poster="${esc(p.cover)}" muted loop playsinline autoplay></video>` : `<img src="${esc(p.cover)}" alt="">`}
           <span>Play film ▶</span></button>
-        <a class="p-film__ext" href="https://youtu.be/${esc(p.youtube)}" target="_blank" rel="noopener">Open on YouTube ↗</a>
+        <p class="p-film__note">Pressing play loads the film from YouTube (Google). <a href="privacy.html#youtube">Privacy</a> · <a href="https://youtu.be/${esc(p.youtube)}" target="_blank" rel="noopener">Open on YouTube ↗</a></p>
       </section>` : !p.cover ? head : `
       <section class="p-hero">
         <img src="${esc(p.cover)}" alt="${esc(name)}">

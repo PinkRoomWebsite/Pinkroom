@@ -1,5 +1,5 @@
 /*
-  Our studio, from the floor plan (Bronx Studios, EG, unit "2. Büro"): "1. Büro" (130.54 m²) and "2. Lager" (68.67 m²),
+  Our studio, after the floor plan: "1. Büro" and "2. Lager",
   checked against the video tour: room height 3.46 m (RH on the plan), office and Lager open to each other along a row
   of free-standing white columns (arched niches in their cladding, one under each ceiling beam, a cable tray along them),
   the Lager's west end all windows with a glass door, fluorescent tubes along the room, and a double-height void

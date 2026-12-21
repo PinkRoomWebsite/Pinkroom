@@ -20,7 +20,11 @@ Any static file server works (`npx serve`, VS Code Live Server, …). Opening `i
 ├── project.html          Project detail page. Which project is shown comes from the link: project.html#contour
 ├── imprint.html          Imprint (§ 5 ECG, § 25 MedienG). Pink [TBC: …] marks details still missing
 ├── privacy.html          Privacy policy (GDPR). Update it when hosting, analytics or embeds change
-├── favicon.svg
+├── 404.html              Page for unknown addresses (the host serves it automatically)
+├── _headers              Security headers incl. Content-Security-Policy (Netlify / Cloudflare Pages format)
+├── robots.txt
+├── favicon.svg, apple-touch-icon.png
+├── tools/check.js        Automatic check of all pages at 21 screen sizes (see "Checking the site")
 └── assets/
     ├── css/style.css     All styles. Colours, fonts and spacing are variables at the top (:root)
     ├── js/data.js        ← CONTENT: projects, team, clock cities. Edit texts here
@@ -98,7 +102,7 @@ assets/game/
 └── vendor/three.min.js  three.js r187, only the parts we use
 ```
 
-- The studio follows the floor plan "Bronx Studios EG": 1. Büro (130.54 m²) and 2. Lager (68.67 m²), at real size. Heights, pillars, beams and windows are taken from the video tour, so they are close, not exact.
+- The studio follows our floor plan (1. Büro and 2. Lager) at real size. Heights, pillars, beams and windows are taken from the video tour, so they are close, not exact.
 - Rebuilding three.js (only needed to update it or use more of it): add the names to `tools/three-entry.js`, then
 
   ```bash
@@ -112,6 +116,21 @@ assets/game/
 - Every change happens on its own **branch** (e.g. `feature/new-project-head`), and is merged into `main` through a **pull request**. The pull request is where changes are reviewed and discussed.
 - Once a hosting service (Netlify, Vercel, Cloudflare Pages or GitHub Pages) is connected, every merge into `main` goes online automatically, and every pull request gets its own preview link.
 
+## Checking the site
+
+`tools/check.js` opens every page at 21 phone, tablet and desktop sizes (portrait and landscape) and reports horizontal scrolling, content outside the screen, tap targets under 24 px, console errors, missing files, requests to other servers and Content-Security-Policy violations. It also clicks through the flows that broke before (menu from the hero, clock list, email link, keyboard, no JavaScript).
+
+```bash
+npm i --no-save playwright && npx playwright install chromium   # once
+python3 -m http.server 8000 &
+node tools/check.js
+```
+
 ## Deployment
 
 The site is fully static, so any static host works. Recommended: connect this repository to **Netlify** or **Vercel** (free tier), with no build command and the repository root as the publish directory. Then point the domain to it.
+
+Before going live:
+- `_headers` sets the security headers (Netlify and Cloudflare Pages read it; on Vercel the same values go into `vercel.json`). If a new outside service is added (e.g. Vimeo, analytics), add its host to the Content-Security-Policy and to `privacy.html`.
+- Once the domain is known: add `og:url`, `og:image` and a canonical link to each page, a `sitemap.xml`, and its address to `robots.txt`.
+- No inline `<script>` or `style="…"` in the HTML: the Content-Security-Policy blocks them. Put code into `assets/js`.

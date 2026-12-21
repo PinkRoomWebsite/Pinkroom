@@ -8,11 +8,20 @@
   <meta name="description" content="PINK ROOM is a young production house from Salzburg. From concept to photo and film campaigns, print and out of home — all in-house.">
   <meta name="theme-color" content="#f6f3ec">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <!-- Sharing previews. Add og:url, og:image (absolute URL) and a canonical link once the domain is known. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PINK ROOM">
+  <meta property="og:title" content="PINK ROOM — Production House, Salzburg">
+  <meta property="og:description" content="PINK ROOM is a young production house from Salzburg. From concept to photo and film campaigns, print and out of home — all in-house.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="assets/fonts/courier-prime-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css">
+  <noscript><link rel="stylesheet" href="assets/css/noscript.css"></noscript>
 </head>
 <body data-page="home" data-view="index">
+  <a class="skip" href="#main">Skip to content</a>
   <div class="grain" aria-hidden="true"></div>
   <div class="cursor" aria-hidden="true"></div>
 
@@ -43,14 +52,15 @@
     <a href="#about" data-menu-link>About</a>
   </nav>
 
-  <main>
+  <main id="main">
     <!-- HERO -->
     <section class="hero" aria-label="Intro" data-hero>
       <div class="hero__top fade">
         <div class="hero__meta">
           <p>Pink Room<br>Production House</p>
           <p>Concept / Creative Direction<br>Film / Photography</p>
-          <div class="hero__now"><div class="clock" data-clock></div><p>Everything in-house</p></div>
+          <div class="hero__now"><div class="clock" data-clock></div><p>Everything in-house</p>
+            <button class="hero__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu>Menu</button></div>
         </div>
       </div>
 
@@ -76,8 +86,8 @@
     <section class="reel" id="reel" aria-label="Showreel">
       <div class="reel__sticky">
         <div class="reel__frame">
-          <video src="assets/video/showreel.mp4" poster="assets/img/showreel-poster.jpg" muted loop playsinline preload="metadata" data-reel-video></video>
-          <button class="reel__btn" type="button" data-reel-play data-cursor="link" aria-label="Play or pause the showreel"></button>
+          <video src="assets/video/showreel.mp4" poster="assets/img/showreel-poster.jpg" muted loop playsinline preload="none" data-reel-video></video>
+          <button class="reel__btn" type="button" data-reel-play data-cursor="link" aria-label="Showreel: sound on"><span class="reel__state" data-reel-state data-icon="sound">Sound on</span></button>
         </div>
       </div>
     </section>
