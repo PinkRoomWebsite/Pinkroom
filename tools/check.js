@@ -1,0 +1,118 @@
+/*
+  Site check: every page at phone, tablet and desktop sizes, plus the flows that broke before.
+  Needs Node and Playwright (npm i --no-save playwright && npx playwright install chromium).
+  Run:  python3 -m http.server 8000   then   node tools/check.js   (or BASE=http://… node tools/check.js)
+  Prints one line per problem and exits with 1 if there was any.
+*/
+const { chromium } = require("playwright");
+const fs = require("fs");
+const path = require("path");
+
+const BASE = (process.env.BASE || "http://localhost:8000").replace(/\/$/, "");
+const PAGES = ["index.html", "project.html#untouched-height", "project.html#kohla-corse", "project.html#stoneman", "imprint.html", "privacy.html"];
+const SIZES = [ // width, height, touch
+  [320, 640, 1], [360, 780, 1], [375, 667, 1], [390, 844, 1], [414, 896, 1], [430, 932, 1], [600, 960, 1],
+  [768, 1024, 1], [820, 1180, 1], [1024, 1366, 1], [1280, 800], [1440, 900], [1600, 900], [1920, 1080], [2560, 1440],
+  [568, 320, 1], [844, 390, 1], [1180, 820, 1], [1366, 1024, 1], [1366, 600], [3440, 1440],
+];
+// the Content-Security-Policy from _headers, applied here so a violation shows up as an error
+const CSP = fs.readFileSync(path.join(__dirname, "..", "_headers"), "utf8").match(/Content-Security-Policy: (.*)/)[1]
+  .replace(/; upgrade-insecure-requests/, "");
+
+const problems = [];
+const fail = (where, what) => { problems.push(`${where}: ${what}`); console.log(`✗ ${where}: ${what}`); };
+
+async function open(ctx, url, where) {
+  const pg = await ctx.newPage();
+  pg.on("console", m => m.type() === "error" && fail(where, "console: " + m.text().slice(0, 160)));
+  pg.on("pageerror", e => fail(where, "script error: " + e.message));
+  pg.on("response", r => r.status() >= 400 && fail(where, `${r.status()} ${r.url()}`));
+  pg.on("request", r => /^https?:/.test(r.url()) && !r.url().startsWith(BASE) && fail(where, "external request " + r.url()));
+  await pg.route(BASE + "/**", async route => {
+    const res = await route.fetch();
+    route.fulfill({ response: res, headers: { ...res.headers(), "content-security-policy": CSP } });
+  });
+  await pg.goto(`${BASE}/${url}`, { waitUntil: "load" });
+  await pg.waitForTimeout(1200);
+  return pg;
+}
+
+(async () => {
+  const browser = await chromium.launch();
+
+  for (const [w, h, touch] of SIZES) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: !!touch, isMobile: !!touch });
+    for (const p of PAGES) {
+      const where = `${w}×${h} ${p}`;
+      const pg = await open(ctx, p, where);
+      await pg.evaluate(async () => {
+        for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight / 2) { scrollTo(0, y); await new Promise(r => setTimeout(r, 40)); }
+        scrollTo(0, 0);
+      });
+      const r = await pg.evaluate(() => {
+        const vw = document.documentElement.clientWidth, out = [];
+        if (document.documentElement.scrollWidth > vw) out.push(`horizontal scroll (${document.documentElement.scrollWidth} > ${vw})`);
+        document.querySelectorAll("main *, footer *, .bar *").forEach(el => {
+          const cs = getComputedStyle(el), b = el.getBoundingClientRect();
+          if (!b.width || cs.visibility === "hidden" || el.closest("[aria-hidden=true], .hero, .reel, .p-hero, .menu, .sr, .skip")) return;
+          if (b.right > vw + 1 || b.left < -1) out.push(`outside the screen: ${el.className || el.tagName}`);
+        });
+        // WCAG 2.5.8: 24 × 24 px, links inside running text are exempt
+        document.querySelectorAll("a, button").forEach(el => {
+          if (el.closest(".legal p, .p-text p")) return;
+          const b = el.getBoundingClientRect(), cs = getComputedStyle(el);
+          if (!b.width || cs.visibility === "hidden" || el.closest("[aria-hidden=true], .menu, .skip, .clock__list, .bar.is-hidden")) return;
+          if (b.height < 23.5) out.push(`small tap target ${Math.round(b.width)}×${Math.round(b.height)}: ${(el.textContent.trim() || el.getAttribute("aria-label") || "").slice(0, 24)}`);
+        });
+        return [...new Set(out)];
+      });
+      r.forEach(x => fail(where, x));
+      await pg.close();
+    }
+    await ctx.close();
+  }
+
+  // flows
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  let pg = await open(phone, "index.html", "phone flows");
+  await pg.locator(".hero [data-menu]").tap();
+  await pg.waitForTimeout(500);
+  if (!await pg.evaluate(() => document.body.classList.contains("menu-open"))) fail("phone", "menu does not open from the hero");
+  if (!await pg.locator(".bar [data-menu]").isVisible()) fail("phone", "no Close button while the menu is open");
+  await pg.locator(".bar [data-menu]").tap();
+  await pg.waitForTimeout(300);
+  if (await pg.evaluate(() => document.body.classList.contains("menu-open"))) fail("phone", "menu does not close");
+  await pg.locator(".hero .clock__btn").tap();
+  await pg.waitForTimeout(500);
+  const list = await pg.evaluate(() => { const r = document.querySelector(".hero .clock__list").getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; });
+  if (!list) fail("phone", "clock list cut off");
+  await pg.close();
+  await phone.close();
+
+  const desk = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  pg = await open(desk, "index.html", "desktop flows");
+  await pg.locator(".foot__cols a[href^=mailto]").click({ noWaitAfter: true });
+  await pg.waitForTimeout(900);
+  if (await pg.evaluate(() => document.querySelector(".curtain").classList.contains("on"))) fail("desktop", "page goes blank after the email link");
+  await pg.reload();
+  await pg.waitForTimeout(800);
+  await pg.keyboard.press("Tab");
+  if (await pg.evaluate(() => !document.activeElement.classList.contains("skip"))) fail("desktop", "first Tab is not the skip link");
+  for (let i = 0; i < 12; i++) await pg.keyboard.press("Tab");
+  if (await pg.evaluate(() => !!document.activeElement.closest(".clock__list"))) fail("desktop", "closed clock list is focusable");
+  await pg.goto(`${BASE}/project.html#contour`);
+  await pg.waitForTimeout(800);
+  if (!await pg.locator(".p-film__note").isVisible()) fail("desktop", "no YouTube note under the film");
+  await pg.close();
+  await desk.close();
+
+  const nojs = await browser.newContext({ viewport: { width: 1280, height: 800 }, javaScriptEnabled: false });
+  pg = await nojs.newPage();
+  await pg.goto(`${BASE}/index.html`);
+  if (await pg.locator(".loader").isVisible()) fail("no JavaScript", "loader covers the page");
+  await nojs.close();
+
+  await browser.close();
+  console.log(problems.length ? `\n${problems.length} problem(s)` : "All checks passed.");
+  process.exit(problems.length ? 1 : 0);
+})();

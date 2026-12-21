@@ -4,12 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Project — PINK ROOM</title>
+  <meta name="description" content="PINK ROOM is a young production house from Salzburg. From concept to photo and film campaigns, print and out of home, all in-house.">
   <meta name="theme-color" content="#f6f3ec">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <!-- Sharing previews. Add og:url, og:image (absolute URL) and a canonical link once the domain is known. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PINK ROOM">
+  <meta property="og:title" content="Project — PINK ROOM">
+  <meta property="og:description" content="PINK ROOM is a young production house from Salzburg. From concept to photo and film campaigns, print and out of home, all in-house.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css">
+  <noscript><link rel="stylesheet" href="assets/css/noscript.css"></noscript>
 </head>
 <body data-page="project" class="is-loaded">
+  <a class="skip" href="#main">Skip to content</a>
   <div class="grain" aria-hidden="true"></div>
   <div class="cursor" aria-hidden="true"></div>
   <div class="curtain on" aria-hidden="true"><i></i></div>
@@ -34,13 +44,13 @@
     <a href="index.html#about" data-menu-link>About</a>
   </nav>
 
-  <main data-project></main>
+  <main id="main" data-project></main>
 
   <a class="back" href="index.html#work" data-cursor="link">← All work</a>
 
   <footer class="foot">
     <div class="foot__big">
-      <p class="foot__dare script">Do you dare?</p>
+      <a class="foot__dare script" href="index.html" data-cursor="link">Do you dare?</a>
       <a class="foot__mark" href="index.html" data-cursor="link" aria-label="Home"></a>
     </div>
     <div class="foot__cols">
@@ -61,6 +71,5 @@
   <script src="assets/js/data.js"></script>
   <script src="assets/js/main.js"></script>
   <script src="assets/js/cursor.js"></script>
-  <script>requestAnimationFrame(() => setTimeout(() => document.querySelector(".curtain").classList.remove("on"), 80));</script>
 </body>
 </html>

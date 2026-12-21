@@ -7,10 +7,19 @@
   <meta name="description" content="Imprint and legal disclosure of PINK ROOM, production house in Lengfelden, Salzburg.">
   <meta name="theme-color" content="#f6f3ec">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <!-- Sharing previews. Add og:url, og:image (absolute URL) and a canonical link once the domain is known. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PINK ROOM">
+  <meta property="og:title" content="Imprint — PINK ROOM">
+  <meta property="og:description" content="Imprint and legal disclosure of PINK ROOM, production house in Lengfelden, Salzburg.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css">
+  <noscript><link rel="stylesheet" href="assets/css/noscript.css"></noscript>
 </head>
 <body data-page="legal" class="is-loaded">
+  <a class="skip" href="#main">Skip to content</a>
   <div class="grain" aria-hidden="true"></div>
   <div class="cursor" aria-hidden="true"></div>
   <div class="curtain on" aria-hidden="true"><i></i></div>
@@ -36,15 +45,16 @@
   </nav>
 
   <!-- Placeholders in <mark class="tbc"> still need the real details before going live. -->
-  <main class="legal">
+  <main id="main" class="legal">
     <header class="p-head"><h1>Imprint</h1><span class="label">Information according to § 5 ECG, § 14 UGB, § 25 MedienG</span></header>
 
     <section>
       <h2 class="label">Company</h2>
       <div>
-        <p>PINK ROOM <mark class="tbc">[TBC: full legal name and legal form, e.g. Pink Room GmbH / OG / e.U.]</mark><br>
+        <p>PINK ROOM GmbH &amp; Co KG<br>
+          Limited partnership (Kommanditgesellschaft)<br>
           Production house: concept, creative direction, photo and film production, print, out of home</p>
-        <p>Bräumühlweg 5a<br>5101 Lengfelden<br>Austria</p>
+        <p>Registered office<br>Bräumühlweg 5a<br>5101 Lengfelden<br>Austria</p>
       </div>
     </section>
 
@@ -52,14 +62,7 @@
       <h2 class="label">Contact</h2>
       <div>
         <p>Email <a href="mailto:contact@pinkroom-collective.com" data-cursor="link">contact@pinkroom-collective.com</a><br>
-          Phone <mark class="tbc">[TBC]</mark></p>
-      </div>
-    </section>
-
-    <section>
-      <h2 class="label">Represented by</h2>
-      <div>
-        <p><mark class="tbc">[TBC: managing director(s) or owner(s)]</mark></p>
+          Phone <a href="tel:+4917643454825" data-cursor="link">+49 176 4345 4825</a></p>
       </div>
     </section>
 
@@ -67,8 +70,18 @@
       <h2 class="label">Register &amp; tax</h2>
       <div>
         <p>Company register number (Firmenbuchnummer) <mark class="tbc">[TBC: FN …]</mark><br>
-          Register court (Firmenbuchgericht) <mark class="tbc">[TBC: e.g. Landesgericht Salzburg]</mark><br>
+          Register court (Firmenbuchgericht) Landesgericht Salzburg<br>
           VAT ID (UID) <mark class="tbc">[TBC: ATU …]</mark></p>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="label">General partner &amp; management</h2>
+      <div>
+        <p>General partner (Komplementärin) <mark class="tbc">[TBC: name of the GmbH, e.g. PINK ROOM GmbH]</mark>, Bräumühlweg 5a, 5101 Lengfelden, Austria<br>
+          Company register number <mark class="tbc">[TBC: FN …]</mark>, Landesgericht Salzburg</p>
+        <p>Represented by its managing directors<br>
+          Pascal Hurlbrink, Matthias Resch, Lukas Brüggler, Maximilian Reinhart, Philipp Traunmüller</p>
       </div>
     </section>
 
@@ -85,7 +98,8 @@
     <section>
       <h2 class="label">Disclosure (§ 25 MedienG)</h2>
       <div>
-        <p>Media owner: <mark class="tbc">[TBC: same as company above, or name]</mark>, Bräumühlweg 5a, 5101 Lengfelden, Austria</p>
+        <p>Media owner: PINK ROOM GmbH &amp; Co KG, Bräumühlweg 5a, 5101 Lengfelden, Austria</p>
+        <p>Responsible for the content: Pascal Hurlbrink, address as above</p>
         <p>Purpose of this website: presentation of the work, services and team of PINK ROOM.</p>
       </div>
     </section>
@@ -108,7 +122,7 @@
 
   <footer class="foot">
     <div class="foot__big">
-      <p class="foot__dare script">Do you dare?</p>
+      <a class="foot__dare script" href="index.html" data-cursor="link">Do you dare?</a>
       <a class="foot__mark" href="index.html" data-cursor="link" aria-label="Home"></a>
     </div>
     <div class="foot__cols">
@@ -129,6 +143,5 @@
   <script src="assets/js/data.js"></script>
   <script src="assets/js/main.js"></script>
   <script src="assets/js/cursor.js"></script>
-  <script>requestAnimationFrame(() => setTimeout(() => document.querySelector(".curtain").classList.remove("on"), 80));</script>
 </body>
 </html>
