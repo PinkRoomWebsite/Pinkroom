@@ -16,6 +16,9 @@
   const small = src => src.replace(/\.(jpg|webp)$/, "-sm.webp"); // the 800 px copy of every photo
   // <img> that lets phones and small tiles load the 800 px copy
   const pic = (src, alt, sizes, cls = "") => `<img${cls ? ` class="${cls}"` : ""} src="${esc(src)}" srcset="${esc(small(src))} 800w, ${esc(src)} 1600w" sizes="${sizes}" alt="${esc(alt)}" loading="lazy">`;
+  const photosOf = p => p.story ? p.story.flatMap(s => s.photos) : p.gallery || [];
+  // font size at which a title of this length fills the page width on one line
+  const fit = (el, title) => el.style.setProperty("--fit", `${Math.min(17.5, 148 / title.length).toFixed(2)}vw`);
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -316,7 +319,7 @@
     const works = $("[data-works]");
     const featured = P.filter(p => p.featured);
     if (works) works.innerHTML = featured.map((p, i) => {
-      const flips = (p.gallery || []).flat().filter(g => g !== p.cover).slice(0, 3);
+      const flips = photosOf(p).filter(g => g !== p.cover).slice(0, 3);
       const sizes = i % 3 === 0 ? "100vw" : "(max-width: 820px) 100vw, 50vw"; // every third tile is full width
       return `<a class="work" href="project.html#${esc(p.slug)}" data-cursor="link">
         <div class="work__media rv">
@@ -399,66 +402,132 @@
      PROJECT DETAIL
      ========================================================= */
   if (page === "project") {
-    const slug = location.hash.slice(1) || new URLSearchParams(location.search).get("p");
-    addEventListener("hashchange", () => { scrollTo(0, 0); location.reload(); });
-    const p = P.find(x => x.slug === slug) || P[0];
-    document.title = `${p.title} · ${p.client} · PINK ROOM`;
-    const gallery = (p.gallery || []).filter(g => g !== p.cover || p.gallery.length === 1);
-    const name = `${p.client}, ${p.title}`;
-    // a gallery entry is one photo, or a list of photos that share a row
-    const figure = (src, sizes) => `<figure class="rv">${pic(src, name, sizes)}</figure>`;
-    const block = g => Array.isArray(g)
-      ? `<div class="p-row">${g.map(src => figure(src, `(max-width: 820px) ${g.length > 1 ? 50 : 100}vw, ${Math.round(100 / g.length)}vw`)).join("")}</div>`
-      : figure(g, "(max-width: 820px) 100vw, 50vw");
-    const stills = !p.stills ? "" : `
-        <div class="p-stills">${p.stills.map(src => `<img src="${esc(src)}" alt="Still from the film" width="640" height="360">`).join("")}</div>`;
-    // projects with a film open with the film, the others with their cover photo (or just the title, until photos exist)
-    const head = `<header class="p-head"><h1>${esc(p.title)}</h1><span class="label">${esc(p.client)}, ${esc(p.year)}</span></header>`;
-    const top = p.film ? `
-      ${head}
-      <section class="p-film">
-        <div class="p-film__player">
-          <video src="${esc(innerWidth < 900 ? p.film.replace(".mp4", "-sm.mp4") : p.film)}" poster="${esc(p.poster)}" muted loop playsinline ${reduce ? 'preload="none"' : "autoplay"}></video>
-          <button class="reel__btn" type="button" data-reel-play data-cursor="link"><span class="reel__state" data-reel-state></span></button>
-        </div>${stills}
-      </section>` : p.youtube ? `
-      ${head}
-      <section class="p-film">
-        <button class="facade" type="button" data-yt="${esc(p.youtube)}" data-cursor="link" aria-label="Play the film">
-          <img src="${esc(p.cover)}" alt="">
-          <span>Play film ▶</span></button>
-        <p class="p-film__note">Pressing play loads the film from YouTube (Google). <a href="privacy.html#youtube">Privacy</a> · <a href="https://youtu.be/${esc(p.youtube)}" target="_blank" rel="noopener">Open on YouTube ↗</a></p>
-      </section>` : !p.cover ? head : `
-      <section class="p-hero">
-        <img src="${esc(p.cover)}" alt="${esc(name)}">
-        <div class="p-hero__shade"></div>
-        <div class="p-hero__title"><h1>${esc(p.title)}</h1><span class="label">${esc(p.client)}, ${esc(p.year)}</span></div>
+    const figure = (src, name, sizes, over = "") => `<figure class="rv">${pic(src, name, sizes)}${over && `<p class="spread__over">${esc(over)}</p>`}</figure>`;
+
+    // one magazine spread; where photos and text sit is up to its layout in style.css
+    const spread = (s, name) => `
+      <section class="spread spread--${esc(s.layout)}">
+        ${s.photos.map((src, i) => figure(src, name, `(max-width: 820px) 100vw, ${i ? 33 : 66}vw`, i ? "" : s.over)).join("")}
+        ${s.quote ? `<p class="spread__quote fade">${esc(s.quote)}</p>` : ""}
+        ${s.text ? `<div class="spread__text fade">${s.title ? `<h2>${esc(s.title)}</h2>` : ""}<p>${esc(s.text)}</p></div>` : ""}
       </section>`;
-    $("[data-project]").innerHTML = `${top}
-      <section class="p-info">
-        <dl class="fade">
-          <dt>Client</dt><dd>${esc(p.client)}</dd>
-          <dt>Project</dt><dd>${esc(p.type)}</dd>
-          <dt>Year</dt><dd>${esc(p.year)}</dd>
-          <dt>Location</dt><dd>${esc(p.location)}</dd>
-          <dt>Services</dt><dd>${p.services.map(esc).join("<br>")}</dd>
-        </dl>
-        <div class="p-text fade">
-          <p class="lead">${esc(p.intro)}</p>
-          ${p.text.map(t => `<p>${esc(t)}</p>`).join("")}
-        </div>
-      </section>
-      <section class="p-gallery">${gallery.map(block).join("")}</section>`;
-    const fac = $(".facade");
-    fac && fac.addEventListener("click", () => {
-      fac.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(fac.dataset.yt)}?autoplay=1&rel=0&modestbranding=1" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(p.title)}"></iframe>`;
+
+    // projects with a film open with the film, the others with their cover photo (or just the title, until photos exist)
+    const opening = (p, name) => {
+      const label = p.story
+        ? `<span class="label"><span>${esc(p.client)}</span><span>${esc(p.type)}</span><span>${esc(p.year)}</span></span>`
+        : `<span class="label">${esc(p.client)}, ${esc(p.year)}</span>`;
+      const title = `<h1>${esc(p.title)}</h1>`;
+      const head = `<header class="p-head">${p.story ? label + title : title + label}</header>`;
+      if (p.film) return `
+        ${head}
+        <section class="p-film">
+          <div class="p-film__player">
+            <video src="${esc(innerWidth < 900 ? p.film.replace(".mp4", "-sm.mp4") : p.film)}" poster="${esc(p.poster)}" muted loop playsinline ${reduce ? 'preload="none"' : "autoplay"}></video>
+            <button class="reel__btn" type="button" data-reel-play data-cursor="link"><span class="reel__state" data-reel-state></span></button>
+          </div>
+          ${p.stills ? `<div class="p-stills">${p.stills.map(src => `<img src="${esc(src)}" alt="Still from the film" width="640" height="360">`).join("")}</div>` : ""}
+        </section>`;
+      if (p.youtube) return `
+        ${head}
+        <section class="p-film">
+          <button class="facade" type="button" data-yt="${esc(p.youtube)}" data-cursor="link" aria-label="Play the film">
+            <img src="${esc(p.cover)}" alt="">
+            <span>Play film ▶</span></button>
+          <p class="p-film__note">Pressing play loads the film from YouTube (Google). <a href="privacy.html#youtube">Privacy</a> · <a href="https://youtu.be/${esc(p.youtube)}" target="_blank" rel="noopener">Open on YouTube ↗</a></p>
+        </section>`;
+      if (!p.cover) return head;
+      return `
+        <section class="p-hero">
+          <img src="${esc(p.cover)}" alt="${esc(name)}">
+          <div class="p-hero__shade"></div>
+          <div class="p-hero__title">${title}${label}</div>
+        </section>`;
+    };
+
+    // builds the complete <main> of a project
+    const build = p => {
+      const name = `${p.client}, ${p.title}`;
+      const gallery = (p.gallery || []).filter(g => g !== p.cover || p.gallery.length === 1);
+      const main = document.createElement("main");
+      main.id = "main";
+      main.classList.toggle("p-mag", !!p.story);
+      fit(main, p.title);
+      main.innerHTML = `${opening(p, name)}
+        <section class="p-info">
+          <dl class="fade">
+            <dt>Client</dt><dd>${esc(p.client)}</dd>
+            <dt>Project</dt><dd>${esc(p.type)}</dd>
+            <dt>Year</dt><dd>${esc(p.year)}</dd>
+            <dt>Location</dt><dd>${esc(p.location)}</dd>
+            <dt>Services</dt><dd>${p.services.map(esc).join("<br>")}</dd>
+          </dl>
+          <div class="p-text fade">
+            <p class="lead">${esc(p.intro)}</p>
+            <div class="p-text__cols">${p.text.map(t => `<p>${esc(t)}</p>`).join("")}</div>
+          </div>
+        </section>
+        ${p.story ? p.story.map(s => spread(s, name)).join("")
+          : `<section class="p-gallery">${gallery.map(g => figure(g, name, "(max-width: 820px) 100vw, 50vw")).join("")}</section>`}`;
+
+      const player = $(".p-film__player", main), facade = $(".facade", main);
+      player && filmPlayer(player, "Film");
+      facade && facade.addEventListener("click", () => {
+        facade.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(p.youtube)}?autoplay=1&rel=0&modestbranding=1" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(p.title)}"></iframe>`;
+      });
+      return main;
+    };
+
+    const fromUrl = () => P.find(p => p.slug === (location.hash.slice(1) || new URLSearchParams(location.search).get("p"))) || P[0];
+    const next = document.createElement("a");
+    next.className = "next";
+    next.dataset.cursor = "link";
+    $(".foot").after(next);
+    let current, following;
+
+    // `main` is now the page: remove the old one, start at the top, point the last link at the next project
+    const settle = (p, main) => {
+      $$("main").forEach(el => el !== main && el.remove());
+      current = p;
+      following = P.find(x => x.slug === p.next) || P[(P.indexOf(p) + 1) % P.length];
+      document.title = `${p.title} · ${p.client} · PINK ROOM`;
+      next.href = `project.html#${following.slug}`;
+      next.innerHTML = `<span class="label mute">Next project</span><span class="next__name">${esc(following.title)}</span>`;
+      fit(next, following.title);
+      scrollTo(0, 0);
+      observe();
+    };
+    const show = p => {
+      const main = build(p);
+      $("main").after(main);
+      settle(p, main);
+    };
+
+    // the next project slides up from the pink line until it fills the screen
+    next.addEventListener("click", e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || reduce) return;
+      e.preventDefault();
+      if ($(".is-rising")) return;
+      const p = following, main = build(p);
+      main.classList.add("is-rising");
+      $("main").after(main);
+      observe();
+      main.animate([{ transform: `translateY(${next.getBoundingClientRect().top}px)` }, { transform: "none" }], { duration: 1100, easing: "cubic-bezier(.76, 0, .24, 1)" })
+        .finished.then(() => {
+          main.classList.remove("is-rising");
+          settle(p, main);
+          history.pushState(null, "", `#${p.slug}`);
+        });
     });
-    const player = $(".p-film__player");
-    if (player) filmPlayer(player, "Film");
-    const heroMedia = $(".p-hero img");
+    // back, forward and links to another project; not our own #main skip link
+    const follow = () => { if (location.hash !== "#main" && fromUrl() !== current) show(fromUrl()); };
+    addEventListener("popstate", follow);
+    addEventListener("hashchange", follow);
+    show(fromUrl());
+
     addEventListener("scroll", () => {
-      if (heroMedia && !reduce) heroMedia.style.setProperty("--ps", 1.1 - Math.min(scrollY / innerHeight, 1) * .1);
+      const hero = $(".p-hero img");
+      if (hero && !reduce) hero.style.setProperty("--ps", 1.1 - Math.min(scrollY / innerHeight, 1) * .1);
     }, { passive: true });
-    observe();
   }
 })();

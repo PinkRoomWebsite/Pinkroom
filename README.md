@@ -47,7 +47,9 @@ Everything you normally want to change is in **`assets/js/data.js`**:
   `youtube: "VIDEO_ID"` opens the detail page with the film from YouTube.
   `film: "assets/video/name.mp4"` + `poster` plays our own file instead, muted until clicked. Phones load `name-sm.mp4` (720p).
   `stills: ["a.webp", …]` shows small frames under the film. Export them as 640 px WebP.
-  In `gallery`, put photos into an inner list to show them in one row: `[["a.webp", "b.webp"], ["c.webp"]]`.
+  `story` (instead of `gallery`) lays the page out like a magazine, one entry per spread:
+  `{ layout, photos, title, text, quote, over }`. The layouts (`lead`, `wide`, `wide-left`, `steps`, `quote`, `cover`, `end`) are explained in `style.css`; see Raiden for an example.
+  `next: "slug"` picks the project that opens from the bottom of the page. Without it, the next one in the list follows.
   Text marked `[TBC]` is a draft and still needs to be written by the team.
 - **Team**: names and roles.
 - **Clock cities**: city name and time zone ([list](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)).

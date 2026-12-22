@@ -26,16 +26,19 @@ window.PR_PROJECTS = [
     intro: "Campaign launch for Raiden Vision.",
     text: [
       "A launch film for a new pair of goggles, built around one idea: lines nobody has drawn yet. We wrote the concept, scouted the faces and shot everything with our own crew and kit.",
-      "High alpine light, long lenses, a lot of waiting for the right ten seconds. [TBC]"
+      "High alpine light, long lenses, a lot of waiting for the right ten seconds."
     ],
-    gallery: [ // each inner list is one row
-      ["assets/img/raiden-01.webp", "assets/img/raiden-02.webp"],
-      ["assets/img/raiden-03.webp"],
-      ["assets/img/raiden-06.webp", "assets/img/raiden-07.webp"],
-      ["assets/img/raiden-08.webp", "assets/img/raiden-09.webp"],
-      ["assets/img/raiden-17.webp"],
-      ["assets/img/raiden-11.webp", "assets/img/raiden-13.webp", "assets/img/raiden-12.webp"],
-      ["assets/img/raiden-16.webp"]
+    next: "unbound", // without this, the next project in the list follows
+    // The page as a magazine. Each entry is one spread; layouts: lead, wide, wide-left, steps, quote, cover, end.
+    // The texts are drafts and need to be checked by the team.
+    story: [
+      { layout: "lead", photos: ["assets/img/raiden-01.webp", "assets/img/raiden-02.webp"], title: "Faces first", text: "A goggle sits in the middle of a face, so that is where we started. Close, in hard sun, with the mountain showing up in the lens." },
+      { layout: "wide", photos: ["assets/img/raiden-03.webp"], title: "Small people, big mountain", text: "Shot through glass and flare, until the slope starts to look like a memory of one." },
+      { layout: "steps", photos: ["assets/img/raiden-06.webp", "assets/img/raiden-07.webp"], title: "Alps & Tromsø", text: "Home mountains on one side, the fjords up north on the other. In the edit the two become one place." },
+      { layout: "quote", photos: ["assets/img/raiden-08.webp", "assets/img/raiden-09.webp"], quote: "Ten good seconds are worth a long wait." },
+      { layout: "wide-left", photos: ["assets/img/raiden-17.webp"], title: "Nobody stands still", text: "The blur stays in. Wind, hair and people on the move say more about a day up there than a clean product shot." },
+      { layout: "cover", photos: ["assets/img/raiden-11.webp", "assets/img/raiden-12.webp", "assets/img/raiden-13.webp"], over: "Nothing above but sky.", title: "Last light", text: "When the sun was gone we kept shooting. Goggles, snow and whatever colour was left in the sky." },
+      { layout: "end", photos: ["assets/img/raiden-16.webp"], text: "On paper." }
     ]
   },
   {
