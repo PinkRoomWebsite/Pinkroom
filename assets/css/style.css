@@ -308,13 +308,11 @@ body.menu-open .bar__menu { display: block; }
 body[data-view="index"] .works, body[data-view="grid"] .index { display: none; }
 .index__list { position: relative; z-index: 1; }
 .index__row {
+  grid-template-columns: 5ch 5fr 3fr 3fr 11ch; /* the name right beside the number, the year at the edge */
   align-items: baseline; font-size: var(--t5);
   padding: 16px 0; border-bottom: 1px solid var(--line); text-transform: uppercase; letter-spacing: .05em;
   transition: color .3s;
 }
-.index__row > * { grid-column: span 3; }
-.index__row > :nth-child(4) { grid-column: span 2; }
-.index__row > :nth-child(5) { grid-column: span 1; }
 .index__row .t { font: 500 var(--t3)/1.1 var(--sans); font-stretch: 112%; letter-spacing: -.015em; text-transform: none; transition: transform .5s var(--ease); }
 .index__head { color: var(--mute); padding: 10px 0; }
 .index__row:hover .t, .index__row.is-current .t { transform: translateX(14px); }
@@ -361,26 +359,26 @@ html::-webkit-scrollbar { display: none; }
 .disc .disc__list { margin: 0; color: var(--mute); }
 
 /* ---------- About / team ---------- */
-.about { padding: clamp(100px, 16vh, 200px) var(--pad) 0; }
+.about { padding: clamp(50px, 8vh, 100px) var(--pad) 0; }
 .about__grid { row-gap: var(--gap); }
-.about__lead { grid-column: 1 / 10; margin: 0; font: 500 var(--t2)/1 var(--sans); font-stretch: 118%; letter-spacing: -.03em; }
+.about__lead { grid-column: 1 / 4; margin: 0; font: 500 var(--t3)/1.1 var(--sans); font-stretch: 112%; letter-spacing: -.02em; }
 .about__lead .script { color: var(--pink); letter-spacing: 0; font-stretch: normal; }
-.about__copy { grid-column: 10 / 13; align-self: end; color: var(--ink-2); }
+.about__copy { grid-column: 4 / 7; color: var(--ink-2); }
 .about__copy p { margin: 0 0 1em; }
-.about__photos { grid-column: 1 / 13; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); margin-top: clamp(40px, 8vh, 100px); align-items: end; }
+.about__photos { grid-column: 7 / 13; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
 .about__photos figure { margin: 0; overflow: hidden; }
 .about__photos figure:nth-child(1) { grid-column: span 2; }
 .about__photos img { width: 100%; height: 100%; object-fit: cover; }
 .about__photos figure:nth-child(1) { aspect-ratio: 4/3; } .about__photos figure:nth-child(2) { aspect-ratio: 3/4; } .about__photos figure:nth-child(3) { aspect-ratio: 1; }
 .about__photos figcaption { text-transform: uppercase; letter-spacing: .06em; color: var(--mute); padding-top: 8px; }
 
-.team { margin-top: clamp(80px, 12vh, 150px); position: relative; }
-.team__row { align-items: baseline; padding: 14px 0; border-top: 1px solid var(--line); }
+.team { margin-top: clamp(40px, 6vh, 80px); position: relative; }
+.team__row { grid-template-columns: 5ch 5fr 3fr 3fr 11ch; align-items: baseline; font-size: var(--t5); padding: 12px 0; border-top: 1px solid var(--line); }
 .team__row:last-child { border-bottom: 1px solid var(--line); }
-.team__row .n { grid-column: span 3; color: var(--mute); }
-.team__row .name { grid-column: span 6; font: 500 var(--t2)/.95 var(--sans); font-stretch: 120%; letter-spacing: -.04em; transition: letter-spacing .7s var(--ease), color .3s; }
-.team__row:hover .name { letter-spacing: -.015em; }
-.team__row .role { grid-column: span 3; text-transform: uppercase; letter-spacing: .06em; }
+.team__row .n { color: var(--mute); }
+.team__row .name { font: 500 var(--t3)/1.1 var(--sans); font-stretch: 112%; letter-spacing: -.015em; transition: letter-spacing .7s var(--ease), color .3s; }
+.team__row:hover .name { letter-spacing: .01em; }
+.team__row .role { grid-column: 4; text-transform: uppercase; letter-spacing: .06em; }
 .team:hover .team__row:not(:hover) .name { color: var(--mute); }
 
 /* ---------- Footer ---------- */
@@ -531,7 +529,7 @@ body.dare .grain { opacity: .14; }
   .disc article:nth-child(n+3) { margin-top: clamp(50px, 8vh, 90px); }
   /* the facts need a little more room */
   .p-facts { grid-column: 1 / 6; }
-  .index__row > :nth-child(1) { grid-column: span 1; } .index__row > :nth-child(2) { grid-column: span 5; }
+  .about__lead { grid-column: 1 / 5; } .about__copy { grid-column: 5 / 13; } .about__photos { grid-column: 5 / 13; }
 }
 
 /* Phones (portrait) */
@@ -558,10 +556,10 @@ body.dare .grain { opacity: .14; }
   .work .work__media { aspect-ratio: 4/5 !important; }
   .work:nth-child(3n+1) .work__media { aspect-ratio: 4/3 !important; }
   .section-head h2, .view-toggle { grid-column: 1 / -1; } .view-toggle { margin-top: 24px; }
-  .index__row { grid-template-columns: 3ch 1fr auto; } .index__row > :nth-child(n) { grid-column: auto; }
+  .index__row { grid-template-columns: 3ch 1fr auto; }
   .index__row > :nth-child(3), .index__row > :nth-child(4) { display: none; }
-  .about__photos { grid-template-columns: 1fr 1fr; } .about__photos figure:nth-child(1) { grid-column: 1 / -1; }
-  .team__row { grid-template-columns: 3ch 1fr; } .team__row .n { grid-column: 1; } .team__row .name, .team__row .role { grid-column: 2; }
+  .about__photos { grid-column: 1 / -1; }
+  .team__row { grid-template-columns: 3ch 1fr auto; } .team__row .role { grid-column: 3; }
   .foot__cols p { grid-column: span 6; }
   .foot__mark { width: 15vw; }
   .p-facts, .p-text { grid-column: 1 / -1; } .p-text__cols { grid-template-columns: 1fr; }

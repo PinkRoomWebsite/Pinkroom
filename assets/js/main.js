@@ -65,7 +65,7 @@
   const loader = $(".loader");
   const wait = ms => new Promise(done => setTimeout(done, ms));
   const finishLoad = () => {
-    loader && loader.classList.add("is-done");
+    if (loader) { loader.classList.add("is-done"); setTimeout(() => loader.remove(), 800); } // 800 ms: its fade in style.css
     document.body.classList.add("is-loaded");
   };
   if (loader && !inside && !reduce) {
