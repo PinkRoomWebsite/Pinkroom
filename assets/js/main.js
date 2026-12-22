@@ -28,7 +28,7 @@
   };
 
   /* ---------- Film player (showreel and project films) ----------
-     Runs muted in a loop. The first click restarts it with sound, after that every click is play / pause.
+     Runs muted in a loop. The first click turns the sound on while it runs on, after that every click is play / pause.
      `box` holds a <video>, a [data-reel-play] button and its [data-reel-state] label. */
   let loud = null; // the video that has the sound; starting another one pauses it
   const filmPlayer = (box, name) => {
@@ -43,7 +43,7 @@
     btn.addEventListener("click", () => {
       if (!box.classList.contains("has-sound")) {
         box.classList.add("has-sound");
-        video.muted = false; video.loop = false; video.currentTime = 0;
+        video.muted = false;
       } else if (!video.paused) { video.pause(); return; }
       if (loud && loud !== video) loud.pause();
       loud = video;
@@ -52,33 +52,41 @@
     });
     video.addEventListener("play", showState);
     video.addEventListener("pause", showState);
-    video.addEventListener("ended", () => {
-      box.classList.remove("has-sound");
-      video.muted = true; video.loop = true; video.play().catch(() => {});
-    });
+    if (video.poster) {
+      const poster = new Image();
+      poster.className = "reel__poster"; poster.alt = ""; poster.src = video.poster;
+      video.before(poster); video.removeAttribute("poster");
+      box.classList.add("has-poster");
+      video.addEventListener("playing", () => box.classList.add("has-started"), { once: true });
+    }
     showState();
   };
 
-  /* ---------- Loader (once per session) ---------- */
+  /* ---------- Loader ----------
+     Half a second on every visit to the home page, then it fades out. Not when coming back from our own pages. */
+  const nav = performance.getEntriesByType("navigation")[0]?.type;
+  const inside = nav !== "reload" && (nav === "back_forward" || session.get("pr-project") === "1" || document.referrer.startsWith(location.origin + "/"));
   const loader = $(".loader");
+  const wait = ms => new Promise(done => setTimeout(done, ms));
   const finishLoad = () => {
-    loader && loader.classList.add("is-done");
+    if (loader) { loader.classList.add("is-done"); setTimeout(() => loader.remove(), 800); } // 800 ms: its fade in style.css
     document.body.classList.add("is-loaded");
   };
-  const seen = !!session.get("pr-seen");
-  session.set("pr-seen", "1");
-  if (loader && !seen && !reduce) {
-    const c = $(".loader__count", loader), t0 = performance.now(), dur = 700;
-    const tick = now => {
-      const k = Math.min(1, (now - t0) / dur);
-      c.textContent = String(Math.round((1 - (1 - k) ** 3) * 100)).padStart(3, "0");
-      k < 1 ? requestAnimationFrame(tick) : setTimeout(finishLoad, 150);
-    };
-    requestAnimationFrame(tick);
+  if (loader && !inside && !reduce) {
+    requestAnimationFrame(() => Promise.all([wait(500), Promise.race([document.fonts.ready, wait(1500)])]).then(finishLoad));
   } else {
-    loader && (loader.style.transition = "none");
+    loader && loader.remove();
     requestAnimationFrame(finishLoad);
   }
+
+  /* ---------- Loading ahead ---------- */
+  const warm = src => { if (src && !navigator.connection?.saveData) new Image().src = src; };
+  const idle = window.requestIdleCallback || (run => setTimeout(run, 300));
+  // films further down load one screen before they are needed
+  const filmIo = new IntersectionObserver(es => es.forEach(({ target, isIntersecting }) => {
+    if (isIntersecting) { target.preload = "auto"; filmIo.unobserve(target); }
+  }), { rootMargin: "100% 0px" });
+  const loadAhead = () => { if (!reduce) $$('video[preload="none"]').forEach(v => filmIo.observe(v)); };
 
   /* ---------- Cursor: a dot that glides after the mouse and opens into a ring over links ----------
      Only `transform` and `opacity` change (see style.css), so the browser never has to lay out the page for it.
@@ -110,10 +118,28 @@
     }, { passive: true });
     document.addEventListener("mouseleave", () => cur.classList.add("is-hidden"));
     document.addEventListener("mouseover", e => {
-      cur.classList.toggle("is-link", !!e.target.closest("[data-cursor], a, button"));
+      const on = sel => !!e.target.closest(sel);
+      cur.classList.toggle("is-link", on("[data-cursor], a, button"));
+      cur.classList.toggle("is-film", on(".reel__frame, .p-film__player, .facade, .clip") || (on(".bar:not(.is-solid)") && !!$(".p-film")));
       if (e.target.tagName === "IFRAME") cur.classList.add("is-hidden"); // YouTube shows its own cursor
     });
   }
+
+  /* ---------- Type fitted by width, never by size ----------
+     Makes a headline as wide as its box allows (Archivo runs from 62 to 125 % width).
+     It gets as many lines as it needs at `from` percent: 62 = as few as possible. */
+  const fitWidth = (el, from = 62) => {
+    const set = w => el.style.setProperty("--wide", `${w}%`);
+    set(from);
+    const lines = el.offsetHeight;
+    let lo = 62, hi = 125;
+    for (let i = 0; i < 7; i++) {
+      const mid = (lo + hi) / 2;
+      set(mid);
+      el.offsetHeight > lines || el.scrollWidth > el.clientWidth ? hi = mid : lo = mid;
+    }
+    set(Math.floor(lo));
+  };
 
   /* ---------- World clock ---------- */
   const cities = window.PR_CITIES || [];
@@ -166,17 +192,20 @@
 
   /* ---------- Top bar ----------
      Home: never over the hero and showreel. Below them (and on project pages)
-     it hides while you scroll down and returns as a glass bar when you scroll up. */
+     it leaves at once when you scroll down and returns as a glass bar when you scroll up. */
   const bar = $(".bar");
   const reelEl = $("#reel");
-  let lastY = scrollY;
+  let lastY = scrollY, solidT;
   const onScroll = () => {
     if (!bar || document.body.classList.contains("menu-open")) return;
-    const y = scrollY, down = y > lastY;
+    const y = Math.max(0, scrollY), down = y > lastY;
     lastY = y;
     const inIntro = !!reelEl && reelEl.getBoundingClientRect().bottom > 80;
-    bar.classList.toggle("is-hidden", inIntro || (down && y > 200));
-    bar.classList.toggle("is-solid", y > 40);
+    bar.classList.toggle("is-hidden", inIntro || down);
+    clearTimeout(solidT);
+    // on the way down it leaves as it is and turns into glass out of sight
+    if (down) solidT = setTimeout(() => bar.classList.toggle("is-solid", scrollY > 40), 600);
+    else bar.classList.toggle("is-solid", y > 40);
   };
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
@@ -247,7 +276,7 @@
     if (samePage || a.target || e.metaKey || e.ctrlKey || /^[a-z][a-z0-9+.-]*:/i.test(href)) return;
     e.preventDefault();
     curtain.classList.add("on");
-    setTimeout(() => location.href = href, 550);
+    setTimeout(() => location.href = href, 200);
   });
   addEventListener("pageshow", () => curtain && curtain.classList.remove("on"));
   // subpages start covered and fade in
@@ -265,7 +294,7 @@
   const affe = $(".affe");
   let overBar = false, abuf = "", affeT;
   if (bar) {
-    bar.addEventListener("mouseenter", () => overBar = true);
+    bar.addEventListener("mouseenter", () => { overBar = true; const img = affe && $("img", affe); if (img && !img.src) img.src = img.dataset.src; });
     bar.addEventListener("mouseleave", () => { overBar = false; abuf = ""; });
   }
   addEventListener("keydown", e => {
@@ -325,7 +354,7 @@
         frame.style.setProperty("--cr", `${(1 - e) * 10}px`);
         frame.style.setProperty("--sc", 1.06 - e * .05);
         // starts (and only then loads) once the reel is well into view; never by itself with reduced motion
-        if (!reelStarted && !reduce && r.top < vh * .6 && video) { reelStarted = true; video.play().catch(() => {}); }
+        if (!reelStarted && !reduce && r.top < vh * .9 && video) { reelStarted = true; video.play().catch(() => {}); }
       }
     };
     addEventListener("scroll", () => requestAnimationFrame(onScroll), { passive: true });
@@ -369,7 +398,7 @@
     /* index (default view): the active project shows softly blurred behind the list.
        Mouse: the hovered row. Touch: the row in the middle of the screen while scrolling. */
     const idx = $("[data-index]"), ixs = $(".index"), layers = $$(".index__bg");
-    if (idx) idx.insertAdjacentHTML("beforeend", P.map((p, i) => `<a class="index__row" href="project.html#${esc(p.slug)}" ${p.cover ? `data-img="${esc(innerWidth < 900 ? small(p.cover) : p.cover)}"` : ""} data-cursor="link">
+    if (idx) idx.insertAdjacentHTML("beforeend", P.map((p, i) => `<a class="index__row" href="project.html#${esc(p.slug)}" ${p.cover ? `data-img="${esc(p.cover)}"` : ""} data-cursor="link">
       <span class="n">${pad2(i + 1)}</span><span class="t">${esc(p.title)}</span><span>${esc(p.client)}</span><span>${esc(p.type)}</span><span class="y">${esc(p.year)}</span></a>`).join(""));
     if (idx && layers.length === 2) {
       const rows = $$(".index__row[data-img]", idx);
@@ -380,7 +409,8 @@
         rows.forEach(r => r.classList.toggle("is-current", r === row));
         if (!row || row.dataset.img === current) return;
         current = row.dataset.img; front = 1 - front;
-        layers[front].style.backgroundImage = `url("${current}")`;
+        // the small copy is there at once (loaded ahead below), the sharp one covers it as soon as it has arrived
+        layers[front].style.backgroundImage = innerWidth < 900 ? `url("${small(current)}")` : `url("${current}"), url("${small(current)}")`;
         layers.forEach((l, i) => l.classList.toggle("is-front", i === front));
       };
       if (fine) {
@@ -396,6 +426,16 @@
         pick();
       }
     }
+
+    /* loading ahead: the small covers once the page is idle, the first picture of a project when its link is touched */
+    addEventListener("load", () => idle(() => { P.forEach(p => p.cover && warm(small(p.cover))); loadAhead(); }));
+    const ahead = document.createElement("link");
+    ahead.rel = "prefetch"; ahead.href = "project.html";
+    document.head.append(ahead);
+    ["pointerover", "touchstart"].forEach(type => document.addEventListener(type, e => {
+      const a = e.target.closest(".index__row[href], .work"), p = a && P.find(p => a.hash === `#${p.slug}`);
+      if (p) warm(p.poster || p.cover);
+    }, { passive: true }));
 
     /* index / grid toggle */
     const setView = v => {
@@ -415,13 +455,15 @@
     $("[data-top]") && $("[data-top]").addEventListener("click", e => { e.preventDefault(); scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); });
 
     /* back from a project: same view, same spot as before */
-    const [nav] = performance.getEntriesByType("navigation");
     const spot = JSON.parse(session.get("pr-home") || "null");
-    if (spot && (location.hash === "#back" || (nav && nav.type === "back_forward"))) {
-      history.scrollRestoration = "manual";
+    const fromProject = session.get("pr-project") === "1";
+    session.set("pr-project", "0");
+    history.scrollRestoration = "manual"; // every other visit starts at the top, a reload too
+    if (spot && fromProject && nav !== "reload" && (location.hash === "#back" || nav === "back_forward")) {
       setView(spot.view);
       scrollTo(0, spot.y);
-    }
+    } else if (nav === "reload" || location.hash === "#back") scrollTo(0, 0);
+    if (nav === "reload" || location.hash === "#back") history.replaceState(null, "", location.pathname + location.search);
     addEventListener("pagehide", () => session.set("pr-home", JSON.stringify({ y: Math.round(scrollY), view: document.body.dataset.view })));
     observe();
   }
@@ -430,6 +472,7 @@
      PROJECT DETAIL
      ========================================================= */
   if (page === "project") {
+    session.set("pr-project", "1"); // the home page then returns to its old spot
     // our own video with its sound / play / pause button; phones load the -sm.mp4 copy
     const player = (src, poster, attrs) => `
       <video src="${esc(innerWidth < 900 ? src.replace(".mp4", "-sm.mp4") : src)}" poster="${esc(poster)}" muted loop playsinline ${attrs}></video>
@@ -452,20 +495,6 @@
         ${s.text ? `<div class="spread__text fade">${s.title ? `<h2>${esc(s.title)}</h2>` : ""}<p>${esc(s.text)}</p></div>` : ""}
       </section>`;
 
-    // a title of several words breaks into two lines at the space nearest to its middle
-    const twoLines = title => {
-      const mid = title.length / 2, spaces = [...title.matchAll(/ /g)].map(m => m.index);
-      if (!spaces.length) return esc(title);
-      const at = spaces.reduce((a, b) => Math.abs(b - mid) < Math.abs(a - mid) ? b : a);
-      return `${esc(title.slice(0, at))}<br>${esc(title.slice(at + 1))}`;
-    };
-    // the longer line of the title is exactly as wide as the facts below it (--fit is in cqw, so it holds at any size)
-    const fitTitle = main => {
-      const h1 = $(".p-facts h1", main), text = $("span", h1);
-      h1.style.setProperty("--fit", 10);
-      h1.style.setProperty("--fit", (10 * h1.clientWidth / text.offsetWidth).toFixed(2));
-    };
-
     // fills the first screen: the film, or the cover photo (nothing until photos exist)
     const opening = (p, name) => {
       if (p.film) return `
@@ -477,8 +506,8 @@
         <section class="p-film">
           <button class="facade" type="button" data-yt="${esc(p.youtube)}" data-cursor="link" aria-label="Play the film">
             <img src="${esc(p.cover)}" alt="">
-            <span>Play film ▶</span></button>
-          <p class="p-film__note">Pressing play loads the film from YouTube (Google). <a href="privacy.html#youtube">Privacy</a> · <a href="https://youtu.be/${esc(p.youtube)}" target="_blank" rel="noopener">Open on YouTube ↗</a></p>
+          </button>
+          <p class="p-film__note">A click on the picture loads the film from YouTube (Google). <a href="privacy.html#youtube">Privacy</a> · <a href="https://youtu.be/${esc(p.youtube)}" target="_blank" rel="noopener">Open on YouTube ↗</a></p>
         </section>`;
       if (!p.cover) return "";
       return `
@@ -497,7 +526,7 @@
       main.innerHTML = `${opening(p, name)}
         <section class="p-info">
           <div class="p-facts fade">
-          <h1><span>${twoLines(p.title)}</span></h1>
+          <h1>${esc(p.title)}</h1>
           <dl>
             <dt>Client</dt><dd>${esc(p.client)}</dd>
             <dt>Project</dt><dd>${esc(p.type)}</dd>
@@ -524,6 +553,14 @@
       return main;
     };
 
+    // the film runs from the first moment; if the browser refuses (low power mode), the first touch or key starts it
+    const startFilm = main => {
+      const video = $(".p-film__player video", main);
+      if (!video || reduce || !video.paused) return;
+      video.muted = true;
+      video.play().catch(() => ["touchend", "keydown"].forEach(type => addEventListener(type, () => video.paused && video.muted && video.play().catch(() => {}), { once: true })));
+    };
+
     const fromUrl = () => P.find(p => p.slug === (location.hash.slice(1) || new URLSearchParams(location.search).get("p"))) || P[0];
     const next = document.createElement("a");
     next.className = "next";
@@ -531,13 +568,12 @@
     $(".foot").before(next);
     let current, following;
 
-    // the name is exactly as wide as the line (90 % of the page); very short names stop at 22vw
-    const fitNext = () => {
-      const name = $(".next__name", next);
-      next.style.setProperty("--fit", "10vw");
-      next.style.setProperty("--fit", `${Math.min(22, 9 * innerWidth / name.offsetWidth).toFixed(2)}vw`);
-    };
-    document.fonts.ready.then(() => { fitNext(); fitTitle($("main")); });
+    const nextIo = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { next.classList.add("in"); nextIo.disconnect(); }
+    }), { rootMargin: "0px 0px -15% 0px" });
+    const fitTitles = (main = $("main")) => { fitWidth($(".p-facts h1", main), 85); fitWidth($(".next__name", next)); };
+    document.fonts.ready.then(() => fitTitles());
+    addEventListener("resize", () => fitTitles());
 
     // `main` is now the page: remove the old one, scroll to `y`, point the last link at the next project
     const settle = (p, main, y = 0) => {
@@ -549,16 +585,20 @@
       next.setAttribute("aria-label", `Next project: ${following.title}`);
       next.innerHTML = `
         <span class="next__label label">Next project</span>
-        <span class="next__name">${esc(following.title)}</span>
+        <span class="next__name" data-name="${esc(following.title)}">${esc(following.title)}</span>
         <i class="next__line"></i>`;
-      fitNext();
+      next.classList.remove("in"); // the line and the name unfold again on the new page
+      nextIo.observe($(".next__line", next));
+      fitTitles(main);
+      startFilm(main);
       scrollTo(0, y);
       observe();
+      loadAhead();
+      idle(() => warm(following.poster || following.cover));
     };
     const show = (p, y) => {
       const main = build(p);
       $("main").after(main);
-      fitTitle(main);
       settle(p, main, y);
     };
 
@@ -573,7 +613,8 @@
       const grow = 350, timing = { duration: 950, delay: grow, easing: "cubic-bezier(.7, 0, .2, 1)", fill: "both" };
       main.classList.add("is-opening");
       $("main").after(main);
-      fitTitle(main);
+      fitWidth($(".p-facts h1", main), 85);
+      startFilm(main);
       observe();
       line.animate({ left: ["5%", "0%"], right: ["5%", "0%"] }, { duration: grow, easing: "ease-in-out", fill: "both" });
       main.animate([{ opacity: 1, offset: 0 }, { opacity: 1, offset: .3 }, { opacity: 0, offset: 1 }], { ...timing, pseudoElement: "::after" });
@@ -593,7 +634,7 @@
       if (history.state && history.state.inside) return history.back(); // came through "next project"
       const fromHere = document.referrer.startsWith(location.origin + "/");
       curtain.classList.add("on");
-      setTimeout(() => fromHere ? history.back() : location.href = session.get("pr-home") ? "index.html#back" : back.href, reduce ? 0 : 400);
+      setTimeout(() => fromHere ? history.back() : location.href = session.get("pr-home") ? "index.html#back" : back.href, reduce ? 0 : 200);
     };
     back.addEventListener("click", e => {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return;

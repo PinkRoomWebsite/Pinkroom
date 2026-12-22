@@ -9,7 +9,7 @@ const fs = require("fs");
 const path = require("path");
 
 const BASE = (process.env.BASE || "http://localhost:8000").replace(/\/$/, "");
-const PAGES = ["index.html", "project.html#untouched-height", "project.html#heimat", "project.html#red-bull-bora-hansgrohe", "project.html#schoeffel-dna", "project.html#ogso", "project.html#season-notes", "project.html#kohla-corse", "project.html#stoneman", "imprint.html", "privacy.html"];
+const PAGES = ["index.html", "project.html#untouched-height", "project.html#heimat", "project.html#red-bull-bora-hansgrohe", "project.html#zwicker", "project.html#schoeffel-dna", "project.html#ogso", "project.html#season-notes", "project.html#kohla-corse", "project.html#stoneman", "imprint.html", "privacy.html"];
 const SIZES = [ // width, height, touch
   [320, 640, 1], [360, 780, 1], [375, 667, 1], [390, 844, 1], [414, 896, 1], [430, 932, 1], [600, 960, 1],
   [768, 1024, 1], [820, 1180, 1], [1024, 1366, 1], [1280, 800], [1440, 900], [1600, 900], [1920, 1080], [2560, 1440],
@@ -64,6 +64,11 @@ async function open(ctx, url, where) {
           if (!b.width || cs.visibility === "hidden" || el.closest("[aria-hidden=true], .menu, .skip, .clock__list, .bar.is-hidden")) return;
           if (b.height < 23.5) out.push(`small tap target ${Math.round(b.width)}×${Math.round(b.height)}: ${(el.textContent.trim() || el.getAttribute("aria-label") || "").slice(0, 24)}`);
         });
+        // four type sizes, one for details, and three typefaces, on every page (script words set inside the logo area included)
+        const text = [...document.querySelectorAll("body *")].filter(el => !el.closest("script, noscript, style") && [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(el => getComputedStyle(el));
+        const sizes = new Set(text.map(cs => cs.fontSize)), fonts = new Set(text.map(cs => cs.fontFamily));
+        if (sizes.size > 5) out.push(`more than 5 type sizes: ${[...sizes].join(", ")}`);
+        if (fonts.size > 3) out.push(`more than 3 typefaces: ${[...fonts].join(" | ")}`);
         return [...new Set(out)];
       });
       r.forEach(x => fail(where, x));

@@ -38,8 +38,7 @@ window.PR_PROJECTS = [
       { layout: "steps", photos: ["assets/img/raiden-06.webp", "assets/img/raiden-07.webp"], title: "Alps & Tromsø", text: "Home mountains on one side, the fjords up north on the other. In the edit the two become one place." },
       { layout: "quote", photos: ["assets/img/raiden-08.webp", "assets/img/raiden-09.webp"], quote: "Ten good seconds are worth a long wait." },
       { layout: "wide-left", photos: ["assets/img/raiden-17.webp"], title: "Nobody stands still", text: "The blur stays in. Wind, hair and people on the move say more about a day up there than a clean product shot." },
-      { layout: "cover", photos: ["assets/img/raiden-11.webp", "assets/img/raiden-12.webp", "assets/img/raiden-13.webp"], over: "Nothing above but sky.", title: "Last light", text: "When the sun was gone we kept shooting. Goggles, snow and whatever colour was left in the sky." },
-      { layout: "end", photos: ["assets/img/raiden-16.webp"], text: "On paper." }
+      { layout: "cover", photos: ["assets/img/raiden-11.webp", "assets/img/raiden-12.webp", "assets/img/raiden-13.webp"], over: "Nothing above but sky.", title: "Last light", text: "When the sun was gone we kept shooting. Goggles, snow and whatever colour was left in the sky." }
     ]
   },
   {
@@ -107,6 +106,40 @@ window.PR_PROJECTS = [
       { layout: "quote", photos: ["assets/img/bora-10.webp", "assets/img/bora-11.webp"], quote: "8 hours for 40 seconds." },
       { layout: "wide-left", photos: ["assets/img/bora-09.webp"], title: "Low and fast", text: "The rider leans in, the background turns into stripes." },
       { layout: "end", photos: ["assets/img/bora-12.webp"], text: "Through the arch and gone." }
+    ]
+  },
+  {
+    slug: "zwicker",
+    client: "Zwicker",
+    title: "Mode für Männer",
+    type: "Fashion Film",
+    year: "2026",
+    location: "Studio",
+    featured: true,
+    cover: "assets/img/zwicker-cover.webp",
+    film: "assets/video/zwicker-film.mp4",
+    poster: "assets/img/zwicker-film-poster.jpg",
+    stills: [
+      "assets/img/zwicker-still-01.webp", "assets/img/zwicker-still-02.webp", "assets/img/zwicker-still-03.webp", "assets/img/zwicker-still-04.webp",
+      "assets/img/zwicker-still-05.webp", "assets/img/zwicker-still-06.webp", "assets/img/zwicker-still-07.webp", "assets/img/zwicker-still-08.webp"
+    ],
+    services: ["Film"],
+    credits: { Publisher: "UCM Verlag" },
+    intro: "The film that goes with Zwicker's printed brochure.",
+    text: [
+      "Zwicker has been in menswear since 1797. UCM Verlag makes the brochure, we made the film for it.",
+      "Two men, three backdrops and a lot of good fabric, all shot in the studio."
+    ],
+    // The texts are drafts and need to be checked by the team.
+    story: [
+      { layout: "lead", photos: ["assets/img/zwicker-01.webp", "assets/img/zwicker-02.webp"], title: "Collar up", text: "Dark wood, soft light and a jacket that gets pulled a little closer. That is the pace of the whole film." },
+      { layout: "wide", photos: ["assets/img/zwicker-03.webp"], title: "Two of them", text: "One stays close to the lens, the other waits behind him. The focus moves from one to the other." },
+      { layout: "steps", photos: ["assets/img/zwicker-04.webp", "assets/img/zwicker-05.webp"], title: "Close enough to touch", text: "Herringbone, leather trim, chunky knit. We went in until you can count the stitches." },
+      { layout: "cover", photos: ["assets/img/zwicker-06.webp", "assets/img/zwicker-07.webp", "assets/img/zwicker-08.webp"], over: "Then it turns red.", title: "New backdrop", text: "The wood is gone and the wall is red. Down jacket, loafers, a pocket square." },
+      { layout: "quote", photos: ["assets/img/zwicker-09.webp", "assets/img/zwicker-10.webp"], quote: "Zips, cuffs, collars." },
+      { layout: "wide-left", photos: ["assets/img/zwicker-11.webp"], title: "Take a seat", text: "A leather armchair, a checked jacket and nowhere to be." },
+      { layout: "lead", photos: ["assets/img/zwicker-12.webp", "assets/img/zwicker-13.webp"], title: "Double-breasted", text: "The suit gets the quietest shot. He turns to the camera and stands there, nothing else." },
+      { layout: "end", photos: ["assets/img/zwicker-14.webp"], text: "One last look, then he walks out of the frame." }
     ]
   },
   {
@@ -307,15 +340,16 @@ window.PR_PROJECTS = [
     slug: "unbound",
     client: "Flying Eagle",
     title: "Unbound",
-    type: "Film",
+    type: "Athlete Portrait",
     year: "2026",
-    location: "[TBC]",
+    location: "Windischgarsten, Austria",
     cover: "assets/img/unbound-cover.jpg",
     film: "assets/video/unbound-film.mp4",
     poster: "assets/img/unbound-poster.jpg",
     services: ["Film"],
-    intro: "A film for Flying Eagle skates.",
-    text: ["[TBC: project text to be written by the team]"],
+    credits: { Athlete: "Björn Hunger" },
+    intro: "An athlete portrait of Björn Hunger for Flying Eagle.",
+    text: ["Björn on off-road skates in Windischgarsten, across open meadows and down forest trails."], // draft, needs to be checked by the team
     gallery: ["assets/img/unbound-cover.jpg"]
   }
 ];
