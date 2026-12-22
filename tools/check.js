@@ -9,7 +9,7 @@ const fs = require("fs");
 const path = require("path");
 
 const BASE = (process.env.BASE || "http://localhost:8000").replace(/\/$/, "");
-const PAGES = ["index.html", "project.html#untouched-height", "project.html#kohla-corse", "project.html#stoneman", "imprint.html", "privacy.html"];
+const PAGES = ["index.html", "project.html#untouched-height", "project.html#heimat", "project.html#kohla-corse", "project.html#stoneman", "imprint.html", "privacy.html"];
 const SIZES = [ // width, height, touch
   [320, 640, 1], [360, 780, 1], [375, 667, 1], [390, 844, 1], [414, 896, 1], [430, 932, 1], [600, 960, 1],
   [768, 1024, 1], [820, 1180, 1], [1024, 1366, 1], [1280, 800], [1440, 900], [1600, 900], [1920, 1080], [2560, 1440],
@@ -54,7 +54,7 @@ async function open(ctx, url, where) {
         if (document.documentElement.scrollWidth > vw) out.push(`horizontal scroll (${document.documentElement.scrollWidth} > ${vw})`);
         document.querySelectorAll("main *, footer *, .bar *").forEach(el => {
           const cs = getComputedStyle(el), b = el.getBoundingClientRect();
-          if (!b.width || cs.visibility === "hidden" || el.closest("[aria-hidden=true], .hero, .reel, .p-hero, .p-film__player, .menu, .sr, .skip, .p-stills")) return; // cropped on purpose by their box; the stills scroll sideways on phones
+          if (!b.width || cs.visibility === "hidden" || el.closest("[aria-hidden=true], .hero, .reel, .p-hero, .p-film__player, .clip, .menu, .sr, .skip, .p-stills")) return; // cropped on purpose by their box; the stills scroll sideways on phones
           if (b.right > vw + 1 || b.left < -1) out.push(`outside the screen: ${el.className || el.tagName}`);
         });
         // WCAG 2.5.8: 24 × 24 px, links inside running text are exempt

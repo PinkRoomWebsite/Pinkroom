@@ -16,7 +16,8 @@
   const small = src => src.replace(/\.(jpg|webp)$/, "-sm.webp"); // the 800 px copy of every photo
   // <img> that lets phones and small tiles load the 800 px copy
   const pic = (src, alt, sizes, cls = "") => `<img${cls ? ` class="${cls}"` : ""} src="${esc(src)}" srcset="${esc(small(src))} 800w, ${esc(src)} 1600w" sizes="${sizes}" alt="${esc(alt)}" loading="lazy">`;
-  const photosOf = p => p.story ? p.story.flatMap(s => s.photos) : p.gallery || [];
+  const isClip = src => src.endsWith(".mp4");
+  const photosOf = p => p.story ? p.story.flatMap(s => s.photos).filter(src => !isClip(src)) : p.gallery || [];
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -29,6 +30,7 @@
   /* ---------- Film player (showreel and project films) ----------
      Runs muted in a loop. The first click turns the sound on while it runs on, after that every click is play / pause.
      `box` holds a <video>, a [data-reel-play] button and its [data-reel-state] label. */
+  let loud = null; // the video that has the sound; starting another one pauses it
   const filmPlayer = (box, name) => {
     const video = $("video", box), btn = $("[data-reel-play]", box), state = $("[data-reel-state]", box);
     if (!video || !btn || !state) return;
@@ -43,6 +45,8 @@
         box.classList.add("has-sound");
         video.muted = false;
       } else if (!video.paused) { video.pause(); return; }
+      if (loud && loud !== video) loud.pause();
+      loud = video;
       video.play().catch(() => {});
       showState();
     });
@@ -515,12 +519,24 @@
      ========================================================= */
   if (page === "project") {
     session.set("pr-project", "1"); // the home page then returns to its old spot
+    // our own video with its sound / play / pause button; phones load the -sm.mp4 copy
+    const player = (src, poster, attrs) => `
+      <video src="${esc(innerWidth < 900 ? src.replace(".mp4", "-sm.mp4") : src)}" poster="${esc(poster)}" muted loop playsinline ${attrs}></video>
+      <button class="reel__btn" type="button" data-reel-play data-cursor="link"><span class="reel__state" data-reel-state></span></button>`;
+    // a clip between the photos; its poster is assets/img/<name>-poster.jpg
+    const clip = src => `<figure class="clip rv">${player(src, src.replace("/video/", "/img/").replace(".mp4", "-poster.jpg"), 'preload="none"')}</figure>`;
+    // clips load and run only while they are on screen; one with sound stays paused after it left
+    const clipIo = new IntersectionObserver(es => es.forEach(({ target: video, isIntersecting }) => {
+      if (!isIntersecting) video.pause();
+      else if (video.muted && !reduce) video.play().catch(() => {});
+    }), { threshold: .25 });
+
     const figure = (src, name, sizes, over = "") => `<figure class="rv">${pic(src, name, sizes)}${over && `<p class="spread__over">${esc(over)}</p>`}</figure>`;
 
     // one magazine spread; where photos and text sit is up to its layout in style.css
     const spread = (s, name) => `
       <section class="spread spread--${esc(s.layout)}">
-        ${s.photos.map((src, i) => figure(src, name, `(max-width: 820px) 100vw, ${i ? 33 : 66}vw`, i ? "" : s.over)).join("")}
+        ${s.photos.map((src, i) => isClip(src) ? clip(src) : figure(src, name, `(max-width: 820px) 100vw, ${i ? 33 : 66}vw`, i ? "" : s.over)).join("")}
         ${s.quote ? `<p class="spread__quote fade">${esc(s.quote)}</p>` : ""}
         ${s.text ? `<div class="spread__text fade">${s.title ? `<h2>${esc(s.title)}</h2>` : ""}<p>${esc(s.text)}</p></div>` : ""}
       </section>`;
@@ -529,10 +545,7 @@
     const opening = (p, name) => {
       if (p.film) return `
         <section class="p-film">
-          <div class="p-film__player">
-            <video src="${esc(innerWidth < 900 ? p.film.replace(".mp4", "-sm.mp4") : p.film)}" poster="${esc(p.poster)}" muted loop playsinline ${reduce ? 'preload="none"' : "autoplay"}></video>
-            <button class="reel__btn" type="button" data-reel-play data-cursor="link"><span class="reel__state" data-reel-state></span></button>
-          </div>
+          <div class="p-film__player">${player(p.film, p.poster, reduce ? 'preload="none"' : "autoplay")}</div>
           ${p.stills ? `<div class="p-stills">${p.stills.map(src => `<img src="${esc(src)}" alt="Still from the film" width="640" height="360">`).join("")}</div>` : ""}
         </section>`;
       if (p.youtube) return `
@@ -566,6 +579,7 @@
             <dt>Year</dt><dd>${esc(p.year)}</dd>
             <dt>Location</dt><dd>${esc(p.location)}</dd>
             <dt>Services</dt><dd>${p.services.map(esc).join("<br>")}</dd>
+            ${Object.entries(p.credits || {}).map(([role, who]) => `<dt>${esc(role)}</dt><dd>${esc(who)}</dd>`).join("")}
           </dl>
           </div>
           <div class="p-text fade">
@@ -576,8 +590,9 @@
         ${p.story ? p.story.map(s => spread(s, name)).join("")
           : `<section class="p-gallery">${gallery.map(g => figure(g, name, "(max-width: 820px) 100vw, 50vw")).join("")}</section>`}`;
 
-      const player = $(".p-film__player", main), facade = $(".facade", main);
-      player && filmPlayer(player, "Film");
+      const film = $(".p-film__player", main), facade = $(".facade", main);
+      film && filmPlayer(film, "Film");
+      $$(".clip", main).forEach((box, i) => { filmPlayer(box, `Clip ${i + 1}`); clipIo.observe($("video", box)); });
       facade && facade.addEventListener("click", () => {
         facade.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(p.youtube)}?autoplay=1&rel=0&modestbranding=1" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(p.title)}"></iframe>`;
       });

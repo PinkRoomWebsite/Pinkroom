@@ -29,7 +29,8 @@ window.PR_PROJECTS = [
       "High alpine light, long lenses, a lot of waiting for the right ten seconds."
     ],
     next: "unbound", // without this, the next project in the list follows
-    // The page as a magazine. Each entry is one spread; layouts: lead, wide, wide-left, steps, quote, cover, end.
+    // The page as a magazine. Each entry is one spread; layouts: lead, wide, wide-left, steps, quote, cover, trio, end.
+    // `photos` can also hold clips (.mp4), see Heimat.
     // The texts are drafts and need to be checked by the team.
     story: [
       { layout: "lead", photos: ["assets/img/raiden-01.webp", "assets/img/raiden-02.webp"], title: "Faces first", text: "A goggle sits in the middle of a face, so that is where we started. Close, in hard sun, with the mountain showing up in the lens." },
@@ -38,6 +39,40 @@ window.PR_PROJECTS = [
       { layout: "quote", photos: ["assets/img/raiden-08.webp", "assets/img/raiden-09.webp"], quote: "Ten good seconds are worth a long wait." },
       { layout: "wide-left", photos: ["assets/img/raiden-17.webp"], title: "Nobody stands still", text: "The blur stays in. Wind, hair and people on the move say more about a day up there than a clean product shot." },
       { layout: "cover", photos: ["assets/img/raiden-11.webp", "assets/img/raiden-12.webp", "assets/img/raiden-13.webp"], over: "Nothing above but sky.", title: "Last light", text: "When the sun was gone we kept shooting. Goggles, snow and whatever colour was left in the sky." }
+    ]
+  },
+  {
+    slug: "heimat",
+    client: "Hoffmann",
+    title: "Heimat",
+    type: "Campaign Film",
+    year: "2026",
+    location: "Eifel, Germany",
+    featured: true,
+    cover: "assets/img/heimat-cover.webp",
+    film: "assets/video/heimat-film.mp4",
+    poster: "assets/img/heimat-film-poster.jpg",
+    stills: [
+      "assets/img/heimat-still-01.webp", "assets/img/heimat-still-02.webp", "assets/img/heimat-still-03.webp", "assets/img/heimat-still-04.webp",
+      "assets/img/heimat-still-05.webp", "assets/img/heimat-still-06.webp", "assets/img/heimat-still-07.webp", "assets/img/heimat-still-08.webp"
+    ],
+    services: ["Director of Photography"],
+    credits: { Photographer: "Florian Renner" },
+    intro: "Heimat, a campaign for Hoffmann Natural Eyewear.",
+    text: [
+      "We joined the campaign as director of photography. Florian Renner was the photographer.",
+      "One main film, three shorts and three teasers on Super 8, all from the Eifel."
+    ],
+    // The texts are drafts and need to be checked by the team.
+    story: [
+      { layout: "lead", photos: ["assets/img/heimat-01.webp", "assets/img/heimat-02.webp"], title: "A few steps away", text: "The Hoffmann atelier is in the volcanic Eifel. The film was shot just a few steps from its door." },
+      { layout: "wide", photos: ["assets/video/heimat-short-1.mp4"], title: "Horses and hay", text: "The first short stays around the barn, with low sun, straw and two very patient horses." },
+      { layout: "steps", photos: ["assets/img/heimat-03.webp", "assets/img/heimat-04.webp"], title: "Leaves on a wall", text: "A plain wall, a tree and the sun. The shadows do the rest." },
+      { layout: "wide-left", photos: ["assets/video/heimat-short-2.mp4"], title: "Out in the open", text: "The second short goes back and forth between faces up close and the land from above." },
+      { layout: "quote", photos: ["assets/img/heimat-05.webp", "assets/img/heimat-06.webp"], quote: "50° 17' N 6° 55' E" },
+      { layout: "cover", photos: ["assets/img/heimat-07.webp", "assets/img/heimat-08.webp", "assets/img/heimat-09.webp"], over: "Volcanic Eifel.", title: "Same place, new light", text: "Deep blue water, dark barns, dry grass. The Eifel did most of the set design." },
+      { layout: "wide", photos: ["assets/video/heimat-short-3.mp4"], title: "A studio in the barn", text: "For the third short, a paper backdrop went up between the hay bales." },
+      { layout: "trio", photos: ["assets/video/heimat-super8-1.mp4", "assets/video/heimat-super8-2.mp4", "assets/video/heimat-super8-3.mp4"], title: "On Super 8", text: "Three short teasers, grain, light leaks and crew included." }
     ]
   },
   {
