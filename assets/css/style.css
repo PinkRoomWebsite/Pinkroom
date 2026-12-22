@@ -475,14 +475,16 @@ body:has(.p-hero) .bar:not(.is-solid) .bar__mark { background: #fff; }
 .spread--end figure { grid-column: 5 / 9; }
 .spread--end .spread__text { grid-area: 1 / 9 / 2 / 12; align-self: end; }
 
-/* ---------- Next project: pale name under a pink line, opens upwards and downwards ---------- */
-.next { display: grid; justify-items: center; position: relative; z-index: 1; overflow: hidden; margin-top: clamp(90px, 18vh, 200px); padding-bottom: clamp(90px, 20vh, 220px); }
-.next::before { content: ""; width: 90%; height: 2px; background: var(--pink); }
-.next__label { margin: 18px 0 clamp(50px, 14vh, 150px); }
-.next__name { font: 500 var(--fit)/1 var(--sans); font-stretch: 120%; letter-spacing: -.04em; white-space: nowrap; color: #fff; transition: color .6s; }
-.next:hover .next__name, .next:focus-visible .next__name { color: var(--pink); }
+/* ---------- Next project: white name with a pink line across it on an empty page ---------- */
+.next { display: grid; place-items: center; position: relative; z-index: 1; min-height: 100svh; overflow: hidden; }
+.next__name { font: 500 var(--fit)/1 var(--sans); font-stretch: 120%; letter-spacing: -.04em; text-transform: uppercase; white-space: nowrap; color: #fff; }
+.next__line { position: absolute; left: 5%; right: 5%; top: 50%; height: 2px; margin-top: -1px; background: var(--pink); }
+.next__meta { position: absolute; left: 5%; right: 5%; bottom: 50%; padding-bottom: 7px; line-height: 1; display: flex; justify-content: space-between; }
 .next + .foot { margin-top: 0; border-top: 0; }
+/* the page while it opens (animated in main.js) */
 .is-opening { position: fixed; inset: 0; z-index: 80; overflow: hidden; background: var(--paper); }
+.is-opening::after { content: ""; position: absolute; inset: 0; background: var(--pink); mix-blend-mode: multiply; }
+.next-dim { position: fixed; inset: 0; z-index: 79; background: rgba(21, 21, 21, .65); }
 
 /* ---------- Imprint & privacy ---------- */
 .legal { padding-bottom: clamp(40px, 8vh, 100px); }
@@ -571,6 +573,7 @@ body.dare .grain { opacity: .14; }
   .spread--cover .spread__text { order: 1; } .spread--cover > :nth-child(1) { order: 0; } .spread--cover > :nth-child(2), .spread--cover > :nth-child(3) { order: 2; }
   .spread--trio .spread__text { order: -1; }
   .spread--end.spread figure { grid-column: 2 / 6; }
+  .next__meta { bottom: calc(50% + var(--fit) / 2); } /* above the name, not across it */
   .p-gallery > figure:nth-child(n) { grid-column: 1 / -1; margin-top: 0; }
   .alti { display: none; }
   html { scrollbar-width: auto; } html::-webkit-scrollbar { display: initial; }
