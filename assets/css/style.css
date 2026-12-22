@@ -145,8 +145,8 @@ main, header, footer { position: relative; z-index: 1; }
 /* scrolled: the bar shrinks to the middle two thirds */
 .bar.is-solid { top: 10px; left: 16.666vw; right: 16.666vw; padding: 14px 20px; }
 .bar.is-solid::before { opacity: 1; }
-.bar__brand { display: flex; align-items: center; gap: 10px; justify-self: start; padding: 3px 0; margin: -3px 0; }
-.bar__mark { width: 18px; height: 18px; background: var(--ink); -webkit-mask: url("../logo/mark.svg") center/contain no-repeat; mask: url("../logo/mark.svg") center/contain no-repeat; transition: transform .8s var(--ease), background-color .3s; }
+.bar__brand { display: flex; justify-self: start; padding: 5px; margin: -10px -5px; }
+.bar__mark { width: 26px; height: 26px; background: var(--ink); -webkit-mask: url("../logo/mark.svg") center/contain no-repeat; mask: url("../logo/mark.svg") center/contain no-repeat; transition: transform .8s var(--ease), background-color .3s; }
 .bar__brand:hover .bar__mark { transform: rotate(90deg); background: var(--pink); }
 .bar__nav { display: flex; gap: clamp(14px, 2.4vw, 40px); }
 .bar__nav a { position: relative; padding: 6px 0; }
