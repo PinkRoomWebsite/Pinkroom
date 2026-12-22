@@ -91,7 +91,7 @@
   /* ---------- Custom cursor ---------- */
   const cur = $(".cursor");
   if (cur && fine) {
-    const dot = window.PR_CURSOR = { x: pointer.x, y: pointer.y }; // where the dot is drawn; cursor.js trails it
+    const dot = { x: pointer.x, y: pointer.y };
     document.addEventListener("mouseleave", () => cur.classList.add("is-hidden"));
     document.addEventListener("mouseenter", () => cur.classList.remove("is-hidden"));
     const loop = () => {
@@ -529,9 +529,9 @@
       following = P.find(x => x.slug === p.next) || P[(P.indexOf(p) + 1) % P.length];
       document.title = `${p.title} · ${p.client} · PINK ROOM`;
       next.href = `project.html#${following.slug}`;
+      next.setAttribute("aria-label", `Next project: ${following.title}`);
       next.innerHTML = `
         <span class="next__name">${esc(following.title)}</span>
-        <span class="next__meta label"><span>Next project</span><span>${pad2(P.indexOf(following) + 1)} / ${pad2(P.length)}</span></span>
         <i class="next__line"></i>`;
       fitNext();
       scrollTo(0, y);
@@ -543,34 +543,24 @@
       settle(p, main, y);
     };
 
-    /* The next project opens out of the pink line: the line draws in, the new page unfolds from it
-       as a small window tinted pink, then grows until it fills the screen. */
+    /* The next project opens out of the pink line: the line grows to the full width of the screen,
+       then the new page unfolds from it upwards and downwards, tinted pink at first. */
     next.addEventListener("click", e => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || reduce) return;
       e.preventDefault();
       if ($(".is-opening")) return;
-      const p = following, main = build(p), dim = document.createElement("div"), line = $(".next__line", next);
-      const scale = innerWidth > 820 ? .55 : .7; // size of the window
-      const small = `translateY(${line.getBoundingClientRect().top - innerHeight / 2}px) scale(${scale})`;
-      const timing = { duration: 1900, fill: "both" }, ease = "cubic-bezier(.7, 0, .2, 1)";
+      const p = following, main = build(p), line = $(".next__line", next);
+      const y = Math.min(innerHeight, Math.max(0, line.getBoundingClientRect().top));
+      const grow = 350, timing = { duration: 950, delay: grow, easing: "cubic-bezier(.7, 0, .2, 1)", fill: "both" };
       main.classList.add("is-opening");
-      dim.className = "next-dim";
-      $("main").after(main, dim);
+      $("main").after(main);
       observe();
-      $(".next__meta", next).animate({ opacity: [1, 0] }, { duration: 250, fill: "both" });
-      line.animate({ transform: ["none", `scaleX(${scale / .9})`] }, { duration: 400, easing: ease, fill: "both" });
-      dim.animate([{ opacity: 0, offset: 0 }, { opacity: 0, offset: .2 }, { opacity: 1, offset: .55 }, { opacity: 1, offset: 1 }], timing);
-      main.animate([{ opacity: 1, offset: 0 }, { opacity: 1, offset: .35 }, { opacity: 0, offset: .7 }, { opacity: 0, offset: 1 }], { ...timing, pseudoElement: "::after" });
-      main.animate([
-        { clipPath: "inset(50% 0)", transform: small, offset: 0 },
-        { clipPath: "inset(50% 0)", transform: small, offset: .2, easing: ease },
-        { clipPath: "inset(0 0)", transform: small, offset: .6, easing: ease },
-        { clipPath: "inset(0 0)", transform: "none", offset: 1 }
-      ], timing).finished.then(opening => {
+      line.animate({ left: ["5%", "0%"], right: ["5%", "0%"] }, { duration: grow, easing: "ease-in-out", fill: "both" });
+      main.animate([{ opacity: 1, offset: 0 }, { opacity: 1, offset: .3 }, { opacity: 0, offset: 1 }], { ...timing, pseudoElement: "::after" });
+      main.animate({ clipPath: [`inset(${y}px 0 ${innerHeight - y}px)`, "inset(0px 0 0px)"] }, timing).finished.then(opening => {
         history.replaceState({ ...history.state, y: scrollY }, ""); // where "back" returns to
         history.pushState({ inside: true }, "", `#${p.slug}`);
         main.classList.remove("is-opening");
-        dim.remove();
         opening.cancel();
         settle(p, main);
       });
