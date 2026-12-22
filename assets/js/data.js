@@ -219,15 +219,18 @@ window.PR_PROJECTS = [
   },
   {
     slug: "unbound",
-    client: "Unbound [TBC]",
+    client: "Flying Eagle",
     title: "Unbound",
-    type: "Film",
+    type: "Athlete Portrait",
     year: "2026",
-    location: "[TBC]",
+    location: "Windischgarsten, Austria",
     cover: "assets/img/unbound-cover.jpg",
+    film: "assets/video/unbound-film.mp4",
+    poster: "assets/img/unbound-poster.jpg",
     services: ["Film"],
-    intro: "[TBC]",
-    text: ["[TBC: project text to be written by the team]"],
+    credits: { Athlete: "Björn Hunger" },
+    intro: "An athlete portrait of Björn Hunger for Flying Eagle.",
+    text: ["Björn on off-road skates in Windischgarsten, across open meadows and down forest trails."], // draft, needs to be checked by the team
     gallery: ["assets/img/unbound-cover.jpg"]
   }
 ];
