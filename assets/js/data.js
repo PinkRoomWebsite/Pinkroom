@@ -1,5 +1,5 @@
 /*
-  PINK ROOM — project data
+  PINK ROOM: project data
   ------------------------------------------------------------
   Every project on the site comes from this list.
   Order here = order on the landing page.
@@ -11,22 +11,16 @@ window.PR_PROJECTS = [
     slug: "untouched-height",
     client: "Raiden Vision",
     title: "Untouched Heights",
-    type: "Campaign — Photo & Film",
+    type: "Campaign, Photo & Film",
     year: "2026",
-    location: "Alps",
+    location: "Alps & Tromsø",
     featured: true,
     cover: "assets/img/raiden-cover.jpg",
     film: "assets/video/raiden-film.mp4", // phones load raiden-film-sm.mp4
     poster: "assets/img/raiden-poster.jpg",
-    stills: [ // small frames under the film; t = second in the film
-      { src: "assets/img/raiden-still-01.webp", t: 3.12 },
-      { src: "assets/img/raiden-still-02.webp", t: 6.08 },
-      { src: "assets/img/raiden-still-03.webp", t: 8.04 },
-      { src: "assets/img/raiden-still-04.webp", t: 9.92 },
-      { src: "assets/img/raiden-still-05.webp", t: 15.72 },
-      { src: "assets/img/raiden-still-06.webp", t: 17.96 },
-      { src: "assets/img/raiden-still-07.webp", t: 21.32 },
-      { src: "assets/img/raiden-still-08.webp", t: 23.48 }
+    stills: [ // small frames under the film
+      "assets/img/raiden-still-01.webp", "assets/img/raiden-still-02.webp", "assets/img/raiden-still-03.webp", "assets/img/raiden-still-04.webp",
+      "assets/img/raiden-still-05.webp", "assets/img/raiden-still-06.webp", "assets/img/raiden-still-07.webp", "assets/img/raiden-still-08.webp"
     ],
     services: ["Concept", "Creative Direction", "Photography", "Film", "Post-Production"],
     intro: "Campaign launch for Raiden Vision.",
@@ -37,14 +31,10 @@ window.PR_PROJECTS = [
     gallery: [ // each inner list is one row
       ["assets/img/raiden-01.webp", "assets/img/raiden-02.webp"],
       ["assets/img/raiden-03.webp"],
-      ["assets/img/raiden-04.webp", "assets/img/raiden-05.webp", "assets/img/raiden-06.webp"],
-      ["assets/img/raiden-07.webp"],
+      ["assets/img/raiden-06.webp", "assets/img/raiden-07.webp"],
       ["assets/img/raiden-08.webp", "assets/img/raiden-09.webp"],
       ["assets/img/raiden-17.webp"],
-      ["assets/img/raiden-10.webp", "assets/img/raiden-11.webp"],
-      ["assets/img/raiden-12.webp", "assets/img/raiden-13.webp", "assets/img/raiden-14.webp"],
-      ["assets/img/raiden-18.webp"],
-      ["assets/img/raiden-15.webp"],
+      ["assets/img/raiden-11.webp", "assets/img/raiden-13.webp", "assets/img/raiden-12.webp"],
       ["assets/img/raiden-16.webp"]
     ]
   },
@@ -52,7 +42,7 @@ window.PR_PROJECTS = [
     slug: "schoeffel-dna",
     client: "Schöffel",
     title: "The All New Schöffel DNA",
-    type: "SS26 Campaign — Photo & Film",
+    type: "SS26 Campaign, Photo & Film",
     year: "2025",
     location: "Julian Alps, Slovenia",
     featured: true,
@@ -87,7 +77,7 @@ window.PR_PROJECTS = [
     slug: "el-tony",
     client: "El Tony Mate",
     title: "Trust Our Madness",
-    type: "Social Media — Lead Agency",
+    type: "Social Media, Lead Agency",
     year: "2026",
     location: "Kitzsteinhorn & Stubai Glacier",
     featured: true,
@@ -97,7 +87,7 @@ window.PR_PROJECTS = [
     intro: "Lead agency for all of El Tony Mate's social media.",
     text: [
       "We run the complete social media for El Tony Mate as lead agency. More pieces are on the way. [TBC]",
-      "It started with this: the Swiss brand El Tony is expanding into Austria and asked us to introduce its Austrian freeski team: Sam, Lukas and Hannes. The main piece is a personal, approachable 5–8 minute vlog, plus a social trailer, an action-only edit and a set of campaign stills.",
+      "It started with this: the Swiss brand El Tony is expanding into Austria and asked us to introduce its Austrian freeski team: Sam, Lukas and Hannes. The main piece is a personal, approachable 5 to 8 minute vlog, plus a social trailer, an action-only edit and a set of campaign stills.",
       "Two days during the athletes' season prep. Fun fact: our followcam specialist Philipp Traunmüller accidentally landed the biggest air of the day."
     ],
     gallery: ["assets/img/eltony-cover.jpg"]
@@ -122,14 +112,14 @@ window.PR_PROJECTS = [
     slug: "bixs",
     client: "BIXS",
     title: "Kennst du den Moment",
-    type: "Campaign — Photo & Film",
+    type: "Campaign, Photo & Film",
     year: "2026",
     location: "[TBC]",
     featured: true,
     cover: "assets/img/bixs-7.jpg",
     services: ["Concept", "Photography", "Film"],
     intro: "A whole campaign for BIXS, in photo and film. [TBC]",
-    text: ["[TBC — project text to be written by the team]"],
+    text: ["[TBC: project text to be written by the team]"],
     gallery: ["assets/img/bixs-4.jpg", "assets/img/bixs-10.jpg"]
   },
   {
@@ -150,26 +140,26 @@ window.PR_PROJECTS = [
     slug: "stoneman",
     client: "Flachau",
     title: "Stoneman",
-    type: "Campaign — Photo & Film",
+    type: "Campaign, Photo & Film",
     year: "2026",
     location: "Flachau, Austria",
     cover: null, // photos to come
     services: ["Concept", "Photography", "Film"],
     intro: "A photo and video campaign for Flachau. [TBC]",
-    text: ["[TBC — project text to be written by the team]"],
+    text: ["[TBC: project text to be written by the team]"],
     gallery: []
   },
   {
     slug: "gran-turismo",
     client: "Gran Turismo",
     title: "Gran Turismo",
-    type: "Spec Ad — Film",
+    type: "Spec Ad, Film",
     year: "2026 [TBC]",
     location: "[TBC]",
     cover: null, // stills to come
     services: ["Concept", "Film"],
     intro: "A spec ad for Gran Turismo. [TBC]",
-    text: ["[TBC — project text to be written by the team]"],
+    text: ["[TBC: project text to be written by the team]"],
     gallery: []
   },
   {
@@ -195,11 +185,11 @@ window.PR_PROJECTS = [
     title: "Unbound",
     type: "Film",
     year: "2026",
-    location: "—",
+    location: "[TBC]",
     cover: "assets/img/unbound-cover.jpg",
     services: ["Film"],
     intro: "[TBC]",
-    text: ["[TBC — project text to be written by the team]"],
+    text: ["[TBC: project text to be written by the team]"],
     gallery: ["assets/img/unbound-cover.jpg"]
   }
 ];

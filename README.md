@@ -46,7 +46,7 @@ Everything you normally want to change is in **`assets/js/data.js`**:
   `featured: true` puts a project into the grid view; every project appears in the index.
   `youtube: "VIDEO_ID"` opens the detail page with the film from YouTube.
   `film: "assets/video/name.mp4"` + `poster` plays our own file instead, muted until clicked. Phones load `name-sm.mp4` (720p).
-  `stills: [{ src, t }]` shows small frames under the film; a click jumps to second `t`. Export them as 640 px WebP.
+  `stills: ["a.webp", …]` shows small frames under the film. Export them as 640 px WebP.
   In `gallery`, put photos into an inner list to show them in one row: `[["a.webp", "b.webp"], ["c.webp"]]`.
   Text marked `[TBC]` is a draft and still needs to be written by the team.
 - **Team**: names and roles.

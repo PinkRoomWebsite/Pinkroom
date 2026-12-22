@@ -398,14 +398,10 @@ html::-webkit-scrollbar { display: none; }
 .p-film .facade:hover img, .p-film .facade:hover video { transform: scale(1.03); opacity: 1; }
 .p-film .facade span { position: absolute; left: var(--pad); bottom: var(--pad); color: #fff; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
 .p-film__player, .p-stills { max-width: calc(86svh * 16 / 9); margin: 0 auto; }
-.p-film__player { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; scroll-margin: 90px 0 20px; }
+.p-film__player { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; }
 .p-film__player video { width: 100%; height: 100%; object-fit: cover; }
 .p-stills { margin-top: 10px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
-.p-stills button { text-align: left; font-size: 11px; letter-spacing: .06em; color: var(--mute); overflow: hidden; }
-.p-stills img { width: 100%; height: auto; transition: opacity .3s; }
-.p-stills button:hover img { opacity: .75; }
-.p-stills span { display: block; padding: 6px 0; }
-.p-stills .is-now span { color: var(--pink-text); }
+.p-stills img { width: 100%; height: auto; }
 .p-film__note { max-width: calc(86svh * 16 / 9); margin: 10px auto 0; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); }
 .p-film__note a { display: inline-block; padding: 6px 0; margin: -6px 0; color: var(--ink-2); }
 .p-film__note a:hover { color: var(--pink-text); }
@@ -425,7 +421,12 @@ html::-webkit-scrollbar { display: none; }
 .p-gallery img { max-height: 78vh; width: auto; max-width: 100%; margin: 0 auto; }
 /* photos side by side; 4/5 holds the space until a photo has loaded */
 .p-row { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--gap); align-items: center; }
-.p-row img { width: 100%; aspect-ratio: auto 4 / 5; max-height: 84vh; object-fit: contain; }
+.p-row img { width: 100%; aspect-ratio: auto 4 / 5; max-height: 80vh; object-fit: contain; }
+/* wide screens: single photos and pairs stay smaller than a row of three */
+@media (min-width: 821px) {
+  .p-row:has(> :nth-child(2):last-child) { width: min(100%, 820px); justify-self: center; }
+  .p-row > :only-child img { max-height: 54vh; }
+}
 
 /* ---------- Imprint & privacy ---------- */
 .legal { padding-bottom: clamp(40px, 8vh, 100px); }

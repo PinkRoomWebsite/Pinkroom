@@ -1,5 +1,5 @@
 /*
-  PINK ROOM — site interactions
+  PINK ROOM: site interactions
   Plain JavaScript, no dependencies. Each block below is one feature.
   Content (projects, team, clock cities) lives in data.js.
 */
@@ -16,7 +16,6 @@
   const small = src => src.replace(/\.(jpg|webp)$/, "-sm.webp"); // the 800 px copy of every photo
   // <img> that lets phones and small tiles load the 800 px copy
   const pic = (src, alt, sizes, cls = "") => `<img${cls ? ` class="${cls}"` : ""} src="${esc(src)}" srcset="${esc(small(src))} 800w, ${esc(src)} 1600w" sizes="${sizes}" alt="${esc(alt)}" loading="lazy">`;
-  const mmss = s => `${pad2(Math.floor(s / 60))}:${pad2(Math.floor(s % 60))}`;
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -260,7 +259,7 @@
   /* ---------- Easter egg #3: click "Do you dare?" for a paper plane flight through the studio (assets/game, loaded on click) ---------- */
   $$("[data-game]").forEach(el => el.addEventListener("click", () => import("../game/flight.js").then(m => m.fly(el))));
 
-  console.log("%cPINK ROOM%c  — we dare.", "color:#e8549a;font:700 16px monospace", "font:12px monospace");
+  console.log("%cPINK ROOM%c  we dare.", "color:#e8549a;font:700 16px monospace", "font:12px monospace");
   $$("[data-year]").forEach(el => el.textContent = new Date().getFullYear());
 
   /* =========================================================
@@ -321,12 +320,12 @@
       const sizes = i % 3 === 0 ? "100vw" : "(max-width: 820px) 100vw, 50vw"; // every third tile is full width
       return `<a class="work" href="project.html#${esc(p.slug)}" data-cursor="link">
         <div class="work__media rv">
-          ${pic(p.cover, `${p.client} — ${p.title}`, sizes)}
+          ${pic(p.cover, `${p.client}, ${p.title}`, sizes)}
           ${flips.map(f => pic(f, "", sizes, "flip")).join("")}
         </div>
         <div class="work__cap fade">
           <span class="work__num">${pad2(i + 1)}</span>
-          <span><span class="t">${esc(p.title)}</span><span class="c">${esc(p.client)} — ${esc(p.type)}</span></span>
+          <span><span class="t">${esc(p.title)}</span><span class="c">${esc(p.client)} · ${esc(p.type)}</span></span>
           <span class="y">${esc(p.year)}</span>
         </div>
       </a>`;
@@ -403,21 +402,18 @@
     const slug = location.hash.slice(1) || new URLSearchParams(location.search).get("p");
     addEventListener("hashchange", () => { scrollTo(0, 0); location.reload(); });
     const p = P.find(x => x.slug === slug) || P[0];
-    document.title = `${p.title} — ${p.client} — PINK ROOM`;
+    document.title = `${p.title} · ${p.client} · PINK ROOM`;
     const gallery = (p.gallery || []).filter(g => g !== p.cover || p.gallery.length === 1);
-    const name = `${p.client} — ${p.title}`;
+    const name = `${p.client}, ${p.title}`;
     // a gallery entry is one photo, or a list of photos that share a row
     const figure = (src, sizes) => `<figure class="rv">${pic(src, name, sizes)}</figure>`;
     const block = g => Array.isArray(g)
       ? `<div class="p-row">${g.map(src => figure(src, `(max-width: 820px) ${g.length > 1 ? 50 : 100}vw, ${Math.round(100 / g.length)}vw`)).join("")}</div>`
       : figure(g, "(max-width: 820px) 100vw, 50vw");
-    // stills from the film: a click jumps to that moment
     const stills = !p.stills ? "" : `
-        <div class="p-stills" role="group" aria-label="Stills from the film">
-          ${p.stills.map(s => `<button type="button" data-t="${s.t}" data-cursor="link" aria-label="Jump to ${mmss(s.t)}"><img src="${esc(s.src)}" alt="" width="640" height="360"><span>${mmss(s.t)}</span></button>`).join("")}
-        </div>`;
+        <div class="p-stills">${p.stills.map(src => `<img src="${esc(src)}" alt="Still from the film" width="640" height="360">`).join("")}</div>`;
     // projects with a film open with the film, the others with their cover photo (or just the title, until photos exist)
-    const head = `<header class="p-head"><h1>${esc(p.title)}</h1><span class="label">${esc(p.client)} — ${esc(p.year)}</span></header>`;
+    const head = `<header class="p-head"><h1>${esc(p.title)}</h1><span class="label">${esc(p.client)}, ${esc(p.year)}</span></header>`;
     const top = p.film ? `
       ${head}
       <section class="p-film">
@@ -436,7 +432,7 @@
       <section class="p-hero">
         <img src="${esc(p.cover)}" alt="${esc(name)}">
         <div class="p-hero__shade"></div>
-        <div class="p-hero__title"><h1>${esc(p.title)}</h1><span class="label">${esc(p.client)} — ${esc(p.year)}</span></div>
+        <div class="p-hero__title"><h1>${esc(p.title)}</h1><span class="label">${esc(p.client)}, ${esc(p.year)}</span></div>
       </section>`;
     $("[data-project]").innerHTML = `${top}
       <section class="p-info">
@@ -458,20 +454,7 @@
       fac.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(fac.dataset.yt)}?autoplay=1&rel=0&modestbranding=1" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(p.title)}"></iframe>`;
     });
     const player = $(".p-film__player");
-    if (player) {
-      filmPlayer(player, "Film");
-      const video = $("video", player), marks = $$(".p-stills button");
-      marks.forEach(b => b.addEventListener("click", () => {
-        video.currentTime = +b.dataset.t;
-        video.play().catch(() => {});
-        player.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
-      }));
-      // the time code of the current scene turns pink
-      video.addEventListener("timeupdate", () => {
-        const now = marks.filter(b => +b.dataset.t <= video.currentTime).pop();
-        marks.forEach(b => b.classList.toggle("is-now", b === now));
-      });
-    }
+    if (player) filmPlayer(player, "Film");
     const heroMedia = $(".p-hero img");
     addEventListener("scroll", () => {
       if (heroMedia && !reduce) heroMedia.style.setProperty("--ps", 1.1 - Math.min(scrollY / innerHeight, 1) * .1);
