@@ -95,9 +95,6 @@ main, header, footer { position: relative; z-index: 1; }
   }
   .cursor.is-link { width: 34px; height: 34px; margin: -17px 0 0 -17px; background: transparent; border: 1px solid var(--ink); }
   .cursor.is-hidden { opacity: 0; }
-  /* particle trail behind the cursor (assets/js/cursor.js), on a transparent canvas just under the dot */
-  .cursor-fx { position: fixed; inset: 0; z-index: 9998; width: 100%; height: 100%; pointer-events: none; }
-  html.is-playing .cursor-fx { display: none; }
 }
 @media not ((hover: hover) and (pointer: fine)) { .cursor { display: none; } }
 
@@ -435,6 +432,7 @@ body:has(.p-hero) .bar:not(.is-solid) .bar__mark { background: #fff; }
 .p-mag .p-text__cols p { margin: 0 0 1em; break-inside: avoid; }
 
 .spread { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); padding: 0 var(--pad); margin-bottom: clamp(90px, 20vh, 240px); }
+.spread:last-child { margin-bottom: 0; } /* the next project follows right below */
 .spread figure { margin: 0; position: relative; }
 .spread img { width: 100%; height: auto; aspect-ratio: auto 4 / 5; } /* 4/5 holds the space until the photo has loaded */
 .spread h2 { margin: 0 0 .7em; font: 500 clamp(20px, 1.75vw, 34px)/1.08 var(--sans); font-stretch: 112%; letter-spacing: -.02em; }
@@ -470,16 +468,15 @@ body:has(.p-hero) .bar:not(.is-solid) .bar__mark { background: #fff; }
 .spread--end figure { grid-column: 5 / 9; }
 .spread--end .spread__text { grid-area: 1 / 9 / 2 / 12; align-self: end; }
 
-/* ---------- Next project: white name with a pink line across it on an empty page ---------- */
-.next { display: grid; place-items: center; position: relative; z-index: 1; min-height: 100svh; overflow: hidden; }
-.next__name { font: 500 var(--fit)/1 var(--sans); font-stretch: 120%; letter-spacing: -.04em; text-transform: uppercase; white-space: nowrap; color: #fff; }
+/* ---------- Next project: white name with a pink line across it ---------- */
+.next { display: grid; place-items: center; position: relative; z-index: 1; padding: clamp(36px, 6vh, 72px) 0; overflow: hidden; }
+.next__name { font: 500 var(--fit)/1 var(--sans); font-stretch: 120%; letter-spacing: -.04em; text-transform: uppercase; white-space: nowrap; color: #fff; transition: transform .6s var(--ease); }
+@media (hover: hover) { .next:hover .next__name { transform: scale(1.04); } }
 .next__line { position: absolute; left: 5%; right: 5%; top: 50%; height: 2px; margin-top: -1px; background: var(--pink); }
-.next__meta { position: absolute; left: 5%; right: 5%; bottom: 50%; padding-bottom: 7px; line-height: 1; display: flex; justify-content: space-between; }
 .next + .foot { margin-top: 0; border-top: 0; }
 /* the page while it opens (animated in main.js) */
 .is-opening { position: fixed; inset: 0; z-index: 80; overflow: hidden; background: var(--paper); }
 .is-opening::after { content: ""; position: absolute; inset: 0; background: var(--pink); mix-blend-mode: multiply; }
-.next-dim { position: fixed; inset: 0; z-index: 79; background: rgba(21, 21, 21, .65); }
 
 /* ---------- Imprint & privacy ---------- */
 .legal { padding-bottom: clamp(40px, 8vh, 100px); }
@@ -567,7 +564,6 @@ body.dare .grain { opacity: .14; }
   .spread--steps.spread > :nth-child(2) { margin-top: 40px; }
   .spread--cover .spread__text { order: 1; } .spread--cover > :nth-child(1) { order: 0; } .spread--cover > :nth-child(2), .spread--cover > :nth-child(3) { order: 2; }
   .spread--end.spread figure { grid-column: 2 / 6; }
-  .next__meta { bottom: calc(50% + var(--fit) / 2); } /* above the name, not across it */
   .p-gallery > figure:nth-child(n) { grid-column: 1 / -1; margin-top: 0; }
   .alti { display: none; }
   html { scrollbar-width: auto; } html::-webkit-scrollbar { display: initial; }
