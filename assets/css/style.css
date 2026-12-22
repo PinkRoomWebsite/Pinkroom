@@ -297,7 +297,7 @@ body[data-view="index"] .works, body[data-view="grid"] .index { display: none; }
 .index__row:not(.index__head):hover, .index__row.is-current { padding-left: 14px; }
 .index__row:not(.index__head):hover .n, .index__row.is-current .n { color: var(--pink-text); }
 .index__list:hover .index__row:not(.index__head):not(:hover) { color: var(--mute); }
-.index__row .y { text-align: right; }
+.index__row .y { justify-self: end; text-align: right; } /* "2025/26" may reach into the gap on its left */
 
 /* Easter egg: hover the header + type AFFE */
 .affe { position: fixed; left: 50%; top: 50%; z-index: 9300; width: min(60vw, 460px); pointer-events: none; opacity: 0; transform: translate(-50%, -40%) scale(.6) rotate(-8deg); transition: opacity .4s var(--ease), transform .8s cubic-bezier(.34, 1.56, .64, 1); }
