@@ -553,6 +553,9 @@
     $(".foot").before(next);
     let current, following;
 
+    const nextIo = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { next.classList.add("in"); nextIo.disconnect(); }
+    }), { rootMargin: "0px 0px -15% 0px" });
     const fitTitles = (main = $("main")) => { fitWidth($(".p-facts h1", main), 85); fitWidth($(".next__name", next)); };
     document.fonts.ready.then(() => fitTitles());
     addEventListener("resize", () => fitTitles());
@@ -567,8 +570,10 @@
       next.setAttribute("aria-label", `Next project: ${following.title}`);
       next.innerHTML = `
         <span class="next__label label">Next project</span>
-        <span class="next__name">${esc(following.title)}</span>
+        <span class="next__name" data-name="${esc(following.title)}">${esc(following.title)}</span>
         <i class="next__line"></i>`;
+      next.classList.remove("in"); // the line and the name unfold again on the new page
+      nextIo.observe($(".next__line", next));
       fitTitles(main);
       startFilm(main);
       scrollTo(0, y);

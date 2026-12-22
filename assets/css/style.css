@@ -479,12 +479,20 @@ body:not(.menu-open):has(.p-hero, .p-film) .bar:not(.is-solid) .bar__mark { back
 .spread--end figure { grid-column: 4 / 10; }
 .spread--end .spread__text { grid-area: 1 / 10 / 2 / 13; align-self: end; }
 
-/* ---------- Next project: white name with a pink line across it ---------- */
+/* ---------- Next project: white name with a pink line across it ----------
+   On arrival (.in) the line grows from a third of the screen to its full length, while the upper half of the
+   name rises out of it and the lower half sinks out of it. ::before and ::after are those two halves. */
 .next { display: grid; place-items: center; position: relative; z-index: 1; --space: clamp(72px, 12vh, 130px); padding: var(--space) 0; overflow: hidden; }
 .next__label { position: absolute; left: 5%; top: calc(var(--space) - 1.6em); line-height: 1; }
-.next__name { width: 90%; font: 500 var(--t1)/1 var(--sans); font-stretch: var(--wide, 100%); letter-spacing: -.04em; text-align: center; text-wrap: balance; text-transform: uppercase; color: #fff; transition: transform .6s var(--ease); }
+.next__name { width: 90%; font: 500 var(--t1)/1 var(--sans); font-stretch: var(--wide, 100%); letter-spacing: -.04em; text-align: center; text-wrap: balance; text-transform: uppercase; color: transparent; position: relative; transition: transform .6s var(--ease); }
+.next__name::before, .next__name::after { content: attr(data-name); position: absolute; inset: 0; color: #fff; opacity: 0; transition: transform var(--rise), clip-path var(--rise), opacity var(--rise); --rise: 1.2s var(--ease); }
+.next__name::before { transform: translateY(calc(100% - .5em)); clip-path: inset(-.3em -1em 100%); }
+.next__name::after { transform: translateY(-.5em); clip-path: inset(100% -1em -.3em); }
+.next.in .next__name::before { transform: none; clip-path: inset(-.3em -1em .5em); opacity: 1; }
+.next.in .next__name::after { transform: none; clip-path: inset(calc(100% - .5em) -1em -.3em); opacity: 1; }
 @media (hover: hover) { .next:hover .next__name { transform: scale(1.04); } }
-.next__line { position: absolute; left: 5%; right: 5%; bottom: calc(var(--space) + var(--t1) / 2 - 1px); height: 2px; background: var(--pink); }
+.next__line { position: absolute; left: 5%; right: 5%; bottom: calc(var(--space) + var(--t1) / 2 - 1px); height: 2px; background: var(--pink); transform: scaleX(.37); /* 90 % of the screen, so a third of it */ transition: transform 1.2s var(--ease); }
+.next.in .next__line { transform: none; }
 .next + .foot { margin-top: 0; border-top: 0; }
 /* the page while it opens (animated in main.js) */
 .is-opening { position: fixed; inset: 0; z-index: 80; overflow: hidden; background: var(--paper); }
