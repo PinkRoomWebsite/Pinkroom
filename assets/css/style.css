@@ -53,16 +53,18 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 ::selection { background: var(--pink); color: #fff; }
 :focus-visible { outline: 1px dashed var(--pink); outline-offset: 4px; }
 
-/* ---------- Tactile layers: paper + grain ---------- */
+/* ---------- Tactile layers: paper + grain ----------
+   Both textures are black with the pattern in the alpha channel. That looks the same as multiplying a grey
+   texture, but without a blend mode, which would redraw the whole screen for every frame. */
 body::before {               /* paper fibres */
   content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background: url("../tex/paper.png") repeat; background-size: 512px;
-  mix-blend-mode: multiply; opacity: .06;
+  opacity: .06;
 }
 .grain {                      /* film grain, jitters like real film */
   position: fixed; inset: -10%; z-index: 9000; pointer-events: none;
   background: url("../tex/grain.png") repeat; background-size: 180px;
-  opacity: .095; mix-blend-mode: multiply;
+  opacity: .095; will-change: transform;
   animation: grain 1s steps(6) infinite;
 }
 @media (hover: none) { .grain { animation: none; } }
@@ -83,18 +85,16 @@ main, header, footer { position: relative; z-index: 1; }
 .skip { position: fixed; left: var(--pad); top: 10px; z-index: 9600; padding: 10px 14px; background: var(--ink); color: var(--paper); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; transform: translateY(-200%); }
 .skip:focus { transform: none; }
 
-/* ---------- Cursor: a dot, over links a ring ----------
-   Native cursor images: the system draws them, so they never lag behind the mouse. */
-@media (hover: hover) and (pointer: fine) {
-  html {
-    cursor: url("../cursor/dot.png") 8 8, auto;
-    cursor: image-set(url("../cursor/dot.png") 1x, url("../cursor/dot@2x.png") 2x) 8 8, auto;
-  }
-  a, button, [data-cursor] {
-    cursor: url("../cursor/ring.png") 16 16, pointer;
-    cursor: image-set(url("../cursor/ring.png") 1x, url("../cursor/ring@2x.png") 2x) 16 16, pointer;
-  }
-}
+/* ---------- Cursor (moved by main.js, which also sets .has-cursor) ---------- */
+.has-cursor, .has-cursor :is(a, button, [data-cursor]) { cursor: none; }
+.cursor { position: fixed; left: 0; top: 0; z-index: 9999; width: 0; height: 0; pointer-events: none; will-change: transform; transition: opacity .3s; }
+.cursor.is-hidden { opacity: 0; }
+/* ::before is the dot, ::after the ring; the pale rim keeps both visible on dark films */
+.cursor::before, .cursor::after { content: ""; position: absolute; border-radius: 50%; will-change: transform, opacity; transition: transform .35s var(--ease), opacity .35s var(--ease); }
+.cursor::before { inset: -5px; background: var(--ink); box-shadow: 0 0 0 1px rgba(255, 255, 255, .45); }
+.cursor::after { inset: -17px; border: 1px solid var(--ink); box-shadow: 0 0 0 1px rgba(255, 255, 255, .45); opacity: 0; transform: scale(.3); }
+.cursor.is-link::before { transform: scale(3.4); opacity: 0; }
+.cursor.is-link::after { transform: none; opacity: 1; }
 
 /* ---------- Loader ---------- */
 .loader {
@@ -478,7 +478,10 @@ body:has(.p-hero, .p-film) .bar:not(.is-solid) .bar__mark { background: #fff; }
 .is-opening { position: fixed; inset: 0; z-index: 80; overflow: hidden; background: var(--paper); }
 .is-opening::after { content: ""; position: absolute; inset: 0; background: var(--pink); mix-blend-mode: multiply; }
 
-/* ---------- Imprint & privacy ---------- */
+/* ---------- Imprint, privacy & 404 ---------- */
+.p-head { padding: clamp(110px, 18vh, 200px) var(--pad) clamp(24px, 4vh, 44px); display: flex; justify-content: space-between; align-items: end; gap: 20px; }
+.p-head h1 { margin: 0; font: 500 clamp(44px, 9vw, 170px)/.88 var(--sans); font-stretch: 120%; letter-spacing: -.04em; }
+.p-head .label { padding-bottom: .6em; color: var(--mute); }
 .legal { padding-bottom: clamp(40px, 8vh, 100px); }
 .legal section { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); margin: 0 var(--pad); padding: 22px 0; border-top: 1px solid var(--line); }
 .legal h2 { grid-column: 1 / 5; margin: 0; padding-top: .25em; color: var(--mute); }
@@ -549,6 +552,7 @@ body.dare .grain { opacity: .14; }
   .foot__mark { width: 15vw; }
   .p-facts, .p-info .p-text { grid-column: 1 / -1; }
   .p-facts { margin-bottom: 36px; }
+  .p-head { flex-direction: column; align-items: flex-start; }
   .legal h2, .legal section > div { grid-column: 1 / -1; }
   .p-stills { grid-auto-columns: 38vw; margin-right: 0; padding-right: var(--pad); overflow-x: auto; scrollbar-width: none; }
   .p-mag .p-facts, .p-mag .p-info .p-text { grid-column: 1 / -1; }
