@@ -44,15 +44,18 @@ Everything you normally want to change is in **`assets/js/data.js`**:
 
 - **Projects**: one block per project. The order in the file is the order on the site.
   `featured: true` puts a project into the grid view; every project appears in the index.
-  `youtube: "VIDEO_ID"` opens the detail page with the film.
+  `youtube: "VIDEO_ID"` opens the detail page with the film from YouTube.
+  `film: "assets/video/name.mp4"` + `poster` plays our own file instead, muted until clicked. Phones load `name-sm.mp4` (720p).
+  `stills: [{ src, t }]` shows small frames under the film; a click jumps to second `t`. Export them as 640 px WebP.
+  In `gallery`, put photos into an inner list to show them in one row: `[["a.webp", "b.webp"], ["c.webp"]]`.
   Text marked `[TBC]` is a draft and still needs to be written by the team.
 - **Team**: names and roles.
 - **Clock cities**: city name and time zone ([list](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)).
 
 ### Adding a project
 
-1. Export the images as JPEG, about 1600 px on the long side, and put them into `assets/img/` with a lowercase name, e.g. `newclient-01.jpg`.
-2. Run `python3 tools/small-images.py`. It makes an 800 px WebP copy (`newclient-01-sm.webp`) that phones and small tiles load instead of the JPEG.
+1. Export the images as JPEG or WebP (WebP is about half the size) in sRGB, about 1600 px on the long side, and put them into `assets/img/` with a lowercase name, e.g. `newclient-01.jpg`.
+2. Run `python3 tools/small-images.py`. It makes an 800 px WebP copy (`newclient-01-sm.webp`) that phones and small tiles load instead of the original.
 3. Copy an existing block in `data.js`, give it a new `slug` (lowercase, dashes only), and update the texts and image paths.
 4. The detail page is then reachable at `project.html#your-slug`.
 

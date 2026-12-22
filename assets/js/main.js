@@ -13,12 +13,43 @@
   const pad2 = n => String(n).padStart(2, "0");
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const small = src => src.replace(/\.jpg$/, "-sm.webp"); // the 800 px copy of every photo
+  const small = src => src.replace(/\.(jpg|webp)$/, "-sm.webp"); // the 800 px copy of every photo
   // <img> that lets phones and small tiles load the 800 px copy
   const pic = (src, alt, sizes, cls = "") => `<img${cls ? ` class="${cls}"` : ""} src="${esc(src)}" srcset="${esc(small(src))} 800w, ${esc(src)} 1600w" sizes="${sizes}" alt="${esc(alt)}" loading="lazy">`;
+  const mmss = s => `${pad2(Math.floor(s / 60))}:${pad2(Math.floor(s % 60))}`;
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  /* ---------- Film player (showreel and project films) ----------
+     Runs muted in a loop. The first click restarts it with sound, after that every click is play / pause.
+     `box` holds a <video>, a [data-reel-play] button and its [data-reel-state] label. */
+  const filmPlayer = (box, name) => {
+    const video = $("video", box), btn = $("[data-reel-play]", box), state = $("[data-reel-state]", box);
+    if (!video || !btn || !state) return;
+    // the small label in the corner says what a click does: sound on, pause or play
+    const showState = () => {
+      const txt = !box.classList.contains("has-sound") ? "Sound on" : video.paused ? "Play" : "Pause";
+      state.textContent = txt;
+      state.dataset.icon = txt === "Pause" ? "pause" : txt === "Play" ? "play" : "sound";
+      btn.setAttribute("aria-label", `${name}: ${txt.toLowerCase()}`);
+    };
+    btn.addEventListener("click", () => {
+      if (!box.classList.contains("has-sound")) {
+        box.classList.add("has-sound");
+        video.muted = false; video.loop = false; video.currentTime = 0;
+      } else if (!video.paused) { video.pause(); return; }
+      video.play().catch(() => {});
+      showState();
+    });
+    video.addEventListener("play", showState);
+    video.addEventListener("pause", showState);
+    video.addEventListener("ended", () => {
+      box.classList.remove("has-sound");
+      video.muted = true; video.loop = true; video.play().catch(() => {});
+    });
+    showState();
   };
 
   /* ---------- Loader (once per session) ---------- */
@@ -280,36 +311,13 @@
     addEventListener("scroll", () => requestAnimationFrame(onScroll), { passive: true });
     addEventListener("resize", onScroll);
     onScroll();
-    // the small label in the corner says what a click does: sound on, pause or play
-    const state = $("[data-reel-state]");
-    const showState = () => {
-      if (!state || !video) return;
-      const txt = !reel.classList.contains("has-sound") ? "Sound on" : video.paused ? "Play" : "Pause";
-      state.textContent = txt;
-      state.dataset.icon = txt === "Pause" ? "pause" : txt === "Play" ? "play" : "sound";
-      play.setAttribute("aria-label", `Showreel: ${txt.toLowerCase()}`);
-    };
-    // first click: restart with sound; after that every click is play / pause
-    play && video && play.addEventListener("click", () => {
-      if (!reel.classList.contains("has-sound")) {
-        reel.classList.add("has-sound");
-        video.muted = false; video.loop = false; video.currentTime = 0;
-      } else if (!video.paused) { video.pause(); return; }
-      video.play().catch(() => {});
-    });
-    video && video.addEventListener("play", () => { reel.classList.add("is-playing"); showState(); });
-    video && video.addEventListener("pause", () => { reel.classList.remove("is-playing"); showState(); });
-    video && video.addEventListener("ended", () => {
-      reel.classList.remove("has-sound");
-      video.muted = true; video.loop = true; video.play().catch(() => {});
-    });
-    showState();
+    filmPlayer(reel, "Showreel");
 
     /* selected work (grid view) */
     const works = $("[data-works]");
     const featured = P.filter(p => p.featured);
     if (works) works.innerHTML = featured.map((p, i) => {
-      const flips = (p.gallery || []).filter(g => g !== p.cover).slice(0, 3);
+      const flips = (p.gallery || []).flat().filter(g => g !== p.cover).slice(0, 3);
       const sizes = i % 3 === 0 ? "100vw" : "(max-width: 820px) 100vw, 50vw"; // every third tile is full width
       return `<a class="work" href="project.html#${esc(p.slug)}" data-cursor="link">
         <div class="work__media rv">
@@ -398,13 +406,30 @@
     document.title = `${p.title} — ${p.client} — PINK ROOM`;
     const gallery = (p.gallery || []).filter(g => g !== p.cover || p.gallery.length === 1);
     const name = `${p.client} — ${p.title}`;
+    // a gallery entry is one photo, or a list of photos that share a row
+    const figure = (src, sizes) => `<figure class="rv">${pic(src, name, sizes)}</figure>`;
+    const block = g => Array.isArray(g)
+      ? `<div class="p-row">${g.map(src => figure(src, `(max-width: 820px) ${g.length > 1 ? 50 : 100}vw, ${Math.round(100 / g.length)}vw`)).join("")}</div>`
+      : figure(g, "(max-width: 820px) 100vw, 50vw");
+    // stills from the film: a click jumps to that moment
+    const stills = !p.stills ? "" : `
+        <div class="p-stills" role="group" aria-label="Stills from the film">
+          ${p.stills.map(s => `<button type="button" data-t="${s.t}" data-cursor="link" aria-label="Jump to ${mmss(s.t)}"><img src="${esc(s.src)}" alt="" width="640" height="360"><span>${mmss(s.t)}</span></button>`).join("")}
+        </div>`;
     // projects with a film open with the film, the others with their cover photo (or just the title, until photos exist)
     const head = `<header class="p-head"><h1>${esc(p.title)}</h1><span class="label">${esc(p.client)} — ${esc(p.year)}</span></header>`;
-    const top = p.youtube ? `
+    const top = p.film ? `
+      ${head}
+      <section class="p-film">
+        <div class="p-film__player">
+          <video src="${esc(innerWidth < 900 ? p.film.replace(".mp4", "-sm.mp4") : p.film)}" poster="${esc(p.poster)}" muted loop playsinline ${reduce ? 'preload="none"' : "autoplay"}></video>
+          <button class="reel__btn" type="button" data-reel-play data-cursor="link"><span class="reel__state" data-reel-state></span></button>
+        </div>${stills}
+      </section>` : p.youtube ? `
       ${head}
       <section class="p-film">
         <button class="facade" type="button" data-yt="${esc(p.youtube)}" data-cursor="link" aria-label="Play the film">
-          ${p.loop ? `<video src="${esc(p.loop)}" poster="${esc(p.cover)}" muted loop playsinline autoplay></video>` : `<img src="${esc(p.cover)}" alt="">`}
+          <img src="${esc(p.cover)}" alt="">
           <span>Play film ▶</span></button>
         <p class="p-film__note">Pressing play loads the film from YouTube (Google). <a href="privacy.html#youtube">Privacy</a> · <a href="https://youtu.be/${esc(p.youtube)}" target="_blank" rel="noopener">Open on YouTube ↗</a></p>
       </section>` : !p.cover ? head : `
@@ -427,11 +452,26 @@
           ${p.text.map(t => `<p>${esc(t)}</p>`).join("")}
         </div>
       </section>
-      <section class="p-gallery">${gallery.map(g => `<figure class="rv">${pic(g, name, "(max-width: 820px) 100vw, 50vw")}</figure>`).join("")}</section>`;
+      <section class="p-gallery">${gallery.map(block).join("")}</section>`;
     const fac = $(".facade");
     fac && fac.addEventListener("click", () => {
       fac.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(fac.dataset.yt)}?autoplay=1&rel=0&modestbranding=1" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(p.title)}"></iframe>`;
     });
+    const player = $(".p-film__player");
+    if (player) {
+      filmPlayer(player, "Film");
+      const video = $("video", player), marks = $$(".p-stills button");
+      marks.forEach(b => b.addEventListener("click", () => {
+        video.currentTime = +b.dataset.t;
+        video.play().catch(() => {});
+        player.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+      }));
+      // the time code of the current scene turns pink
+      video.addEventListener("timeupdate", () => {
+        const now = marks.filter(b => +b.dataset.t <= video.currentTime).pop();
+        marks.forEach(b => b.classList.toggle("is-now", b === now));
+      });
+    }
     const heroMedia = $(".p-hero img");
     addEventListener("scroll", () => {
       if (heroMedia && !reduce) heroMedia.style.setProperty("--ps", 1.1 - Math.min(scrollY / innerHeight, 1) * .1);

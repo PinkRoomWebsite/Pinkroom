@@ -16,15 +16,37 @@ window.PR_PROJECTS = [
     location: "Alps",
     featured: true,
     cover: "assets/img/raiden-cover.jpg",
-    loop: "assets/video/raiden-loop.mp4",
-    youtube: "Gbe9D8iknms",
+    film: "assets/video/raiden-film.mp4", // phones load raiden-film-sm.mp4
+    poster: "assets/img/raiden-poster.jpg",
+    stills: [ // small frames under the film; t = second in the film
+      { src: "assets/img/raiden-still-01.webp", t: 3.12 },
+      { src: "assets/img/raiden-still-02.webp", t: 6.08 },
+      { src: "assets/img/raiden-still-03.webp", t: 8.04 },
+      { src: "assets/img/raiden-still-04.webp", t: 9.92 },
+      { src: "assets/img/raiden-still-05.webp", t: 15.72 },
+      { src: "assets/img/raiden-still-06.webp", t: 17.96 },
+      { src: "assets/img/raiden-still-07.webp", t: 21.32 },
+      { src: "assets/img/raiden-still-08.webp", t: 23.48 }
+    ],
     services: ["Concept", "Creative Direction", "Photography", "Film", "Post-Production"],
     intro: "Campaign launch for Raiden Vision.",
     text: [
       "A launch film for a new pair of goggles, built around one idea: lines nobody has drawn yet. We wrote the concept, scouted the faces and shot everything with our own crew and kit.",
       "High alpine light, long lenses, a lot of waiting for the right ten seconds. [TBC]"
     ],
-    gallery: ["assets/img/raiden-still-6.jpg", "assets/img/raiden-still-12.jpg", "assets/img/raiden-still-18.jpg", "assets/img/raiden-still-23.jpg"]
+    gallery: [ // each inner list is one row
+      ["assets/img/raiden-01.webp", "assets/img/raiden-02.webp"],
+      ["assets/img/raiden-03.webp"],
+      ["assets/img/raiden-04.webp", "assets/img/raiden-05.webp", "assets/img/raiden-06.webp"],
+      ["assets/img/raiden-07.webp"],
+      ["assets/img/raiden-08.webp", "assets/img/raiden-09.webp"],
+      ["assets/img/raiden-17.webp"],
+      ["assets/img/raiden-10.webp", "assets/img/raiden-11.webp"],
+      ["assets/img/raiden-12.webp", "assets/img/raiden-13.webp", "assets/img/raiden-14.webp"],
+      ["assets/img/raiden-18.webp"],
+      ["assets/img/raiden-15.webp"],
+      ["assets/img/raiden-16.webp"]
+    ]
   },
   {
     slug: "schoeffel-dna",

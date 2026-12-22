@@ -54,7 +54,7 @@ async function open(ctx, url, where) {
         if (document.documentElement.scrollWidth > vw) out.push(`horizontal scroll (${document.documentElement.scrollWidth} > ${vw})`);
         document.querySelectorAll("main *, footer *, .bar *").forEach(el => {
           const cs = getComputedStyle(el), b = el.getBoundingClientRect();
-          if (!b.width || cs.visibility === "hidden" || el.closest("[aria-hidden=true], .hero, .reel, .p-hero, .menu, .sr, .skip")) return;
+          if (!b.width || cs.visibility === "hidden" || el.closest("[aria-hidden=true], .hero, .reel, .p-hero, .menu, .sr, .skip, .p-stills")) return; // the stills scroll sideways on phones
           if (b.right > vw + 1 || b.left < -1) out.push(`outside the screen: ${el.className || el.tagName}`);
         });
         // WCAG 2.5.8: 24 × 24 px, links inside running text are exempt
