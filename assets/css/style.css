@@ -469,7 +469,8 @@ body:has(.p-hero) .bar:not(.is-solid) .bar__mark { background: #fff; }
 .spread--end .spread__text { grid-area: 1 / 9 / 2 / 12; align-self: end; }
 
 /* ---------- Next project: white name with a pink line across it ---------- */
-.next { display: grid; place-items: center; position: relative; z-index: 1; padding: clamp(36px, 6vh, 72px) 0; overflow: hidden; }
+.next { display: grid; place-items: center; position: relative; z-index: 1; --space: clamp(72px, 12vh, 130px); padding: var(--space) 0; overflow: hidden; }
+.next__label { position: absolute; left: 5%; top: calc(var(--space) - 1.6em); line-height: 1; }
 .next__name { font: 500 var(--fit)/1 var(--sans); font-stretch: 120%; letter-spacing: -.04em; text-transform: uppercase; white-space: nowrap; color: #fff; transition: transform .6s var(--ease); }
 @media (hover: hover) { .next:hover .next__name { transform: scale(1.04); } }
 .next__line { position: absolute; left: 5%; right: 5%; top: 50%; height: 2px; margin-top: -1px; background: var(--pink); }
