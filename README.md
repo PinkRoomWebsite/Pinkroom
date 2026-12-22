@@ -48,7 +48,9 @@ Everything you normally want to change is in **`assets/js/data.js`**:
   `film: "assets/video/name.mp4"` + `poster` plays our own file instead, muted until clicked. Phones load `name-sm.mp4` (720p).
   `stills: ["a.webp", …]` shows small frames under the film. Export them as 640 px WebP.
   `story` (instead of `gallery`) lays the page out like a magazine, one entry per spread:
-  `{ layout, photos, title, text, quote, over }`. The layouts (`lead`, `wide`, `wide-left`, `steps`, `quote`, `cover`, `end`) are explained in `style.css`; see Raiden for an example.
+  `{ layout, photos, title, text, quote, over }`. The layouts (`lead`, `wide`, `wide-left`, `steps`, `quote`, `cover`, `trio`, `end`) are explained in `style.css`; see Raiden for an example.
+  `photos` can also hold clips (`assets/video/name.mp4`, with `name-sm.mp4` and `assets/img/name-poster.jpg`). They run muted while on screen, a click turns the sound on. See Heimat.
+  `credits: { Photographer: "Name" }` adds lines to the project info, for people outside the crew.
   `next: "slug"` picks the project that opens from the bottom of the page. Without it, the next one in the list follows.
   Text marked `[TBC]` is a draft and still needs to be written by the team.
 - **Team**: names and roles.
