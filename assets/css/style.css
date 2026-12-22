@@ -459,9 +459,6 @@ body:has(.p-hero, .p-film) .bar:not(.is-solid) .bar__mark { background: #fff; }
 .spread--trio > :nth-child(1) { grid-area: 2 / 1 / 3 / 5; }
 .spread--trio > :nth-child(2) { grid-area: 2 / 5 / 3 / 9; }
 .spread--trio > :nth-child(3) { grid-area: 2 / 9 / 3 / 13; }
-/* Super 8 is 4:3 inside a black frame: show only the picture, without frame and sprocket hole */
-.spread--trio .clip { aspect-ratio: 4 / 3; }
-.spread--trio .clip video { object-position: 65% 50%; transform: scale(1.045); }
 /* a small closing photo */
 .spread--end img { aspect-ratio: auto 4 / 3; }
 .spread--end figure { grid-column: 5 / 9; }
