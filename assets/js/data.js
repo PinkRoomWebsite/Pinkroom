@@ -84,14 +84,55 @@ window.PR_PROJECTS = [
     year: "2025",
     location: "Julian Alps, Slovenia",
     featured: true,
-    cover: "assets/img/schoeffel-7.jpg",
+    cover: "assets/img/schoeffel-cover.webp",
     services: ["Concept", "Creative Production", "Photography", "Film"],
     intro: "A trekking campaign that feels young, casual and real.",
     text: [
       "Schöffel asked for a trekking campaign with a young, casual and authentic tone. Starting from rough drafts with their marketing team we built the concept and the production plan, then headed to Triglav National Park.",
       "The result: a campaign photo series shot by Matthias Resch in a modern analog look with abstract elements, and a 90-second brand film that follows three friends on a multi-day trek, told through their own statements, plus product cut-downs."
     ],
-    gallery: ["assets/img/schoeffel-1.jpg", "assets/img/habicht-32.jpg", "assets/img/habicht-25.jpg", "assets/img/habicht-33.jpg", "assets/img/habicht-35.jpg", "assets/img/posting-02.jpg"]
+    // The texts are drafts and need to be checked by the team.
+    story: [
+      { layout: "lead", photos: ["assets/img/schoeffel-01.webp", "assets/img/schoeffel-02.webp"], title: "Out in all of it", text: "Fog, flash and a very pink jacket. We wanted the campaign to look the way a wet day in the mountains feels." },
+      { layout: "wide", photos: ["assets/img/schoeffel-03.webp"], title: "Small in the picture", text: "One blue jacket, one lake, a lot of weather. Sometimes the product only needs a few pixels." },
+      { layout: "steps", photos: ["assets/img/schoeffel-04.webp", "assets/img/schoeffel-05.webp"], title: "Knee-deep", text: "Off the path the grass takes over. The camera stays low and goes along." },
+      { layout: "wide-left", photos: ["assets/img/schoeffel-06.webp"], title: "A clear minute", text: "Then the clouds open and the mountain behind shows up after all." },
+      { layout: "quote", photos: ["assets/img/schoeffel-07.webp", "assets/img/schoeffel-08.webp"], quote: "Turn your head." },
+      { layout: "lead", photos: ["assets/img/schoeffel-09.webp", "assets/img/schoeffel-10.webp"], title: "Concrete counts too", text: "The same idea, down in town. Grey walls, a staircase and jackets that work without a summit." },
+      { layout: "steps", photos: ["assets/img/schoeffel-11.webp", "assets/img/schoeffel-12.webp"], title: "Rock and reed", text: "Two quiet portraits. Nobody is climbing anything, and that is fine." },
+      { layout: "cover", photos: ["assets/img/schoeffel-13.webp", "assets/img/schoeffel-14.webp", "assets/img/schoeffel-15.webp"], over: "Look up.", title: "Hard light", text: "Orange against almost black. Everything that is not needed disappears." },
+      { layout: "wide", photos: ["assets/img/schoeffel-16.webp"], title: "Close again", text: "Wind in the hair, collar up, and the green valley out of focus." },
+      { layout: "end", photos: ["assets/img/schoeffel-17.webp"], text: "And then, a rainbow." }
+    ]
+  },
+  {
+    slug: "ogso",
+    client: "Ogso",
+    title: "I'm the Mountain in Your Eye",
+    type: "Photo & Film",
+    year: "2026",
+    location: "[TBC]",
+    featured: true,
+    cover: "assets/img/ogso-cover.webp",
+    film: "assets/video/ogso-film.mp4",
+    poster: "assets/img/ogso-film-poster.jpg",
+    stills: [
+      "assets/img/ogso-still-01.webp", "assets/img/ogso-still-02.webp", "assets/img/ogso-still-03.webp", "assets/img/ogso-still-04.webp",
+      "assets/img/ogso-still-05.webp", "assets/img/ogso-still-06.webp", "assets/img/ogso-still-07.webp", "assets/img/ogso-still-08.webp"
+    ],
+    services: ["Photography", "Film"],
+    intro: "The line is printed on the skis. We made the film for it.",
+    text: [
+      "A film and a photo series for Ogso, about skis, a backpack and the look you get when you see a line you want to ski.",
+      "It starts with a dark door standing in the snow. Behind it, an eye, a beam of light and then the mountain."
+    ],
+    // The texts are drafts and need to be checked by the team.
+    story: [
+      { layout: "lead", photos: ["assets/img/ogso-01.webp", "assets/img/ogso-02.webp"], title: "Skis on, bag packed", text: "White bag, white sky. Up close, drops of water sit on the birch trees printed on the ski." },
+      { layout: "wide", photos: ["assets/video/ogso-effects.mp4"], title: "Trying things out", text: "One of our effect tests. The skis leave the ground and circle the skier." },
+      { layout: "steps", photos: ["assets/img/ogso-03.webp", "assets/img/ogso-04.webp"], title: "Black and white", text: "A ski rushing past, and a mountain face turned on its side with two people on it." },
+      { layout: "wide-left", photos: ["assets/img/ogso-05.webp"], title: "Snow still on it", text: "The skis after a run, the way they should look." }
+    ]
   },
   {
     slug: "contour",
@@ -168,11 +209,23 @@ window.PR_PROJECTS = [
     year: "2025",
     location: "Saalbach, Austria",
     featured: true,
-    cover: "assets/img/pascal-3.jpg",
+    cover: "assets/img/skialpine-cover.webp",
     services: ["Photography"],
-    intro: "The FIS Alpine World Ski Championships Saalbach 2025, from our side of the lens. [TBC]",
-    text: ["Two weeks of World Championships in Saalbach: race days, crowds and the quiet moments in between. [TBC]"],
-    gallery: ["assets/img/pascal-15.jpg", "assets/img/pascal-16.jpg", "assets/img/pascal-17.jpg", "assets/img/pascal-2.jpg", "assets/img/pascal-19.jpg", "assets/img/pascal-18.jpg", "assets/img/pascal-14.jpg", "assets/img/pascal-10.jpg"]
+    intro: "The FIS Alpine World Ski Championships Saalbach 2025, from our side of the lens.",
+    text: [
+      "Two weeks of World Championships in Saalbach: race days, crowds and the quiet moments in between.",
+      "Next to it, skiing without gates, bibs or a clock."
+    ],
+    // The texts are drafts and need to be checked by the team.
+    story: [
+      { layout: "lead", photos: ["assets/img/skialpine-01.webp", "assets/img/skialpine-02.webp"], title: "Follow the blue line", text: "From far away a race is two blue lines, a few gates and one very fast dot." },
+      { layout: "steps", photos: ["assets/img/skialpine-03.webp", "assets/img/skialpine-04.webp"], title: "Before the start", text: "Away from the stands it gets quiet. Edges, a helmet, low cloud." },
+      { layout: "cover", photos: ["assets/img/skialpine-05.webp", "assets/img/skialpine-06.webp", "assets/img/skialpine-07.webp"], over: "Everybody is watching.", title: "The other side of the fence", text: "Thousands of hats, flags and phones. We turned the camera around more than once." },
+      { layout: "quote", photos: ["assets/img/skialpine-08.webp", "assets/img/skialpine-09.webp"], quote: "Blink and you missed it." },
+      { layout: "lead", photos: ["assets/img/skialpine-10.webp", "assets/img/skialpine-11.webp"], title: "No gates", text: "The same sport without a clock. Long exposures, flash and a slope to ourselves." },
+      { layout: "steps", photos: ["assets/img/skialpine-12.webp", "assets/img/skialpine-13.webp"], title: "Leave the blur in", text: "A sharp photo shows a skier. A blurred one shows how fast it was." },
+      { layout: "end", photos: ["assets/img/skialpine-14.webp"], text: "Race, crowd, repeat." }
+    ]
   },
   {
     slug: "stoneman",
