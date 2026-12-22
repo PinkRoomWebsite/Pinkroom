@@ -499,6 +499,14 @@
     $(".foot").before(next);
     let current, following;
 
+    // the name is exactly as wide as the line (90 % of the page); very short names stop at 22vw
+    const fitNext = () => {
+      const name = $(".next__name", next);
+      next.style.setProperty("--fit", "10vw");
+      next.style.setProperty("--fit", `${Math.min(22, 9 * innerWidth / name.offsetWidth).toFixed(2)}vw`);
+    };
+    document.fonts.ready.then(fitNext);
+
     // `main` is now the page: remove the old one, scroll to `y`, point the last link at the next project
     const settle = (p, main, y = 0) => {
       $$("main").forEach(el => el !== main && el.remove());
@@ -506,8 +514,11 @@
       following = P.find(x => x.slug === p.next) || P[(P.indexOf(p) + 1) % P.length];
       document.title = `${p.title} · ${p.client} · PINK ROOM`;
       next.href = `project.html#${following.slug}`;
-      next.innerHTML = `<span class="next__label label mute">Next project</span><span class="next__name">${esc(following.title)}</span>`;
-      fit(next, following.title);
+      next.innerHTML = `
+        <span class="next__name">${esc(following.title)}</span>
+        <span class="next__meta label"><span>Next project</span><span>${pad2(P.indexOf(following) + 1)} / ${pad2(P.length)}</span></span>
+        <i class="next__line"></i>`;
+      fitNext();
       scrollTo(0, y);
       observe();
     };
@@ -517,24 +528,37 @@
       settle(p, main, y);
     };
 
-    // the next project opens out of its name, upwards and downwards, until it fills the screen
+    /* The next project opens out of the pink line: the line draws in, the new page unfolds from it
+       as a small window tinted pink, then grows until it fills the screen. */
     next.addEventListener("click", e => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || reduce) return;
       e.preventDefault();
       if ($(".is-opening")) return;
-      const p = following, main = build(p);
+      const p = following, main = build(p), dim = document.createElement("div"), line = $(".next__line", next);
+      const scale = innerWidth > 820 ? .55 : .7; // size of the window
+      const small = `translateY(${line.getBoundingClientRect().top - innerHeight / 2}px) scale(${scale})`;
+      const timing = { duration: 1900, fill: "both" }, ease = "cubic-bezier(.7, 0, .2, 1)";
       main.classList.add("is-opening");
-      $("main").after(main);
+      dim.className = "next-dim";
+      $("main").after(main, dim);
       observe();
-      const name = $(".next__name", next).getBoundingClientRect();
-      const mid = clamp(name.top + name.height / 2, 0, innerHeight);
-      main.animate([{ clipPath: `inset(${mid}px 5% ${innerHeight - mid}px)` }, { clipPath: "inset(0)" }], { duration: 1200, easing: "cubic-bezier(.76, 0, .24, 1)" })
-        .finished.then(() => {
-          history.replaceState({ ...history.state, y: scrollY }, ""); // where "back" returns to
-          history.pushState({ inside: true }, "", `#${p.slug}`);
-          main.classList.remove("is-opening");
-          settle(p, main);
-        });
+      $(".next__meta", next).animate({ opacity: [1, 0] }, { duration: 250, fill: "both" });
+      line.animate({ transform: ["none", `scaleX(${scale / .9})`] }, { duration: 400, easing: ease, fill: "both" });
+      dim.animate([{ opacity: 0, offset: 0 }, { opacity: 0, offset: .2 }, { opacity: 1, offset: .55 }, { opacity: 1, offset: 1 }], timing);
+      main.animate([{ opacity: 1, offset: 0 }, { opacity: 1, offset: .35 }, { opacity: 0, offset: .7 }, { opacity: 0, offset: 1 }], { ...timing, pseudoElement: "::after" });
+      main.animate([
+        { clipPath: "inset(50% 0)", transform: small, offset: 0 },
+        { clipPath: "inset(50% 0)", transform: small, offset: .2, easing: ease },
+        { clipPath: "inset(0 0)", transform: small, offset: .6, easing: ease },
+        { clipPath: "inset(0 0)", transform: "none", offset: 1 }
+      ], timing).finished.then(opening => {
+        history.replaceState({ ...history.state, y: scrollY }, ""); // where "back" returns to
+        history.pushState({ inside: true }, "", `#${p.slug}`);
+        main.classList.remove("is-opening");
+        dim.remove();
+        opening.cancel();
+        settle(p, main);
+      });
     });
 
     /* Back: the link top left, or a swipe to the right on touch screens. Returns to where the visitor came from. */
