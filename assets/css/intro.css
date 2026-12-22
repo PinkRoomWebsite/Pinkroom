@@ -1,0 +1,13 @@
+/* Intro on the first visit: cake film, then the logo flies past the viewer (assets/js/intro.js) */
+.intro { position: fixed; inset: 0; z-index: 9500; overflow: hidden; cursor: pointer; }
+.intro__film, .intro__paper { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--pink); }
+.intro__film { object-fit: cover; }
+.intro__paper { background: var(--paper); }
+.intro:not(.is-logo) .intro__paper, .intro:not(.is-logo) .intro__logo { visibility: hidden; }
+/* Size and place match the last picture of the film: --s = shown size of the film / its own size */
+.intro__logo { position: absolute; left: 50%; top: calc(50% - 169px * var(--s)); width: calc(250px * var(--s)); height: calc(250px * var(--s)); margin-left: calc(-125px * var(--s)); transform-origin: 39% 40%; }
+.intro__logo i { position: absolute; background: var(--pink); }
+.intro__mark { inset: 0; -webkit-mask: url("../logo/mark.svg") center/100% 100% no-repeat; mask: url("../logo/mark.svg") center/100% 100% no-repeat; }
+.intro__pink, .intro__room { top: calc(284px * var(--s)); height: calc(40px * var(--s)); }
+.intro__pink { left: calc(-80px * var(--s)); width: calc(169px * var(--s)); -webkit-mask: url("../logo/pink.svg") center/100% 100% no-repeat; mask: url("../logo/pink.svg") center/100% 100% no-repeat; }
+.intro__room { left: calc(113px * var(--s)); width: calc(217px * var(--s)); -webkit-mask: url("../logo/room.svg") center/100% 100% no-repeat; mask: url("../logo/room.svg") center/100% 100% no-repeat; }

@@ -113,19 +113,6 @@ main, header, footer { position: relative; z-index: 1; }
 .cursor.is-link::before { transform: scale(3.4); opacity: 0; }
 .cursor.is-link::after { transform: none; opacity: 1; }
 
-/* ---------- Loader ----------
-   Paper with a soft gradient of 20 % brand pink, the drifting logo and coarse grain. It fades into the page. */
-.loader {
-  position: fixed; inset: 0; z-index: 9500; display: grid; place-items: center; overflow: hidden;
-  background: linear-gradient(135deg, rgba(232, 84, 154, .2) 10%, rgba(232, 84, 154, 0) 55%, rgba(232, 84, 154, .2)), var(--paper);
-  transition: opacity .8s ease, visibility 0s .8s;
-}
-.loader.is-done { opacity: 0; visibility: hidden; }
-.loader__mark { position: absolute; width: 115vmax; aspect-ratio: 1; background: var(--pink); opacity: .2; -webkit-mask: url("../logo/mark.svg") center/contain no-repeat; mask: url("../logo/mark.svg") center/contain no-repeat; will-change: transform; animation: drift 3s ease-in-out infinite alternate; }
-.loader::after { content: ""; position: absolute; inset: 0; background: url("../tex/grain.webp"); background-size: 256px; opacity: .22; }
-.loader__line { position: relative; z-index: 1; margin: 0; padding: 0 var(--pad); font: 500 var(--t2)/1 var(--sans); font-stretch: 118%; letter-spacing: -.035em; text-align: center; text-wrap: balance; }
-@keyframes drift { from { transform: rotate(-6deg) scale(1); } to { transform: rotate(8deg) scale(1.18); } }
-
 /* ---------- Top bar ---------- */
 .bar {
   position: fixed; top: 0; left: 0; right: 0; z-index: 100;

@@ -213,7 +213,7 @@
     measure(); collide();
     if (reduce) { place(); word.style.transform = pose(b); }
   });
-  // the fall begins once the loader is gone
-  const whenLoaded = () => document.body.classList.contains("is-loaded") && !document.querySelector(".loader") ? start() : requestAnimationFrame(whenLoaded);
+  // the fall begins once the intro is gone
+  const whenLoaded = () => document.body.classList.contains("is-loaded") && !document.querySelector(".intro") ? start() : requestAnimationFrame(whenLoaded);
   document.fonts.ready.then(whenLoaded);
 })();
