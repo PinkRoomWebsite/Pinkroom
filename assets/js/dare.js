@@ -174,6 +174,6 @@
   const start = () => { place(); last = performance.now(); step(last); };
   addEventListener("resize", () => { measure(); collide(); });
   // the fall begins once the loader has cleared the screen
-  const whenLoaded = () => document.body.classList.contains("is-loaded") ? setTimeout(start, 500) : requestAnimationFrame(whenLoaded);
+  const whenLoaded = () => document.body.classList.contains("is-loaded") ? setTimeout(start, 600) : requestAnimationFrame(whenLoaded);
   document.fonts.ready.then(whenLoaded);
 })();
