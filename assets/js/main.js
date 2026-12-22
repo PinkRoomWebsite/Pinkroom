@@ -24,6 +24,10 @@
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   };
+  const session = { // forgotten when the tab closes
+    get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  };
 
   /* ---------- Film player (showreel and project films) ----------
      Runs muted in a loop. The first click restarts it with sound, after that every click is play / pause.
@@ -64,8 +68,8 @@
     loader && loader.classList.add("is-done");
     document.body.classList.add("is-loaded");
   };
-  let seen = false;
-  try { seen = !!sessionStorage.getItem("pr-seen"); sessionStorage.setItem("pr-seen", "1"); } catch (e) {}
+  const seen = !!session.get("pr-seen");
+  session.set("pr-seen", "1");
   if (loader && !seen && !reduce) {
     const c = $(".loader__count", loader), t0 = performance.now(), dur = 700;
     const tick = now => {
@@ -399,6 +403,16 @@
       <span class="n">${pad2(i + 1)}</span><span class="name">${esc(m.name)}</span><span class="role">${esc(m.role)}</span></div>`).join("");
 
     $("[data-top]") && $("[data-top]").addEventListener("click", e => { e.preventDefault(); scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); });
+
+    /* back from a project: same view, same spot as before */
+    const [nav] = performance.getEntriesByType("navigation");
+    const spot = JSON.parse(session.get("pr-home") || "null");
+    if (spot && (location.hash === "#back" || (nav && nav.type === "back_forward"))) {
+      history.scrollRestoration = "manual";
+      setView(spot.view);
+      scrollTo(0, spot.y);
+    }
+    addEventListener("pagehide", () => session.set("pr-home", JSON.stringify({ y: Math.round(scrollY), view: document.body.dataset.view })));
     observe();
   }
 
@@ -497,45 +511,75 @@
     const next = document.createElement("a");
     next.className = "next";
     next.dataset.cursor = "link";
-    $(".foot").after(next);
+    $(".foot").before(next);
     let current, following;
 
-    // `main` is now the page: remove the old one, start at the top, point the last link at the next project
-    const settle = (p, main) => {
+    // `main` is now the page: remove the old one, scroll to `y`, point the last link at the next project
+    const settle = (p, main, y = 0) => {
       $$("main").forEach(el => el !== main && el.remove());
       current = p;
       following = P.find(x => x.slug === p.next) || P[(P.indexOf(p) + 1) % P.length];
       document.title = `${p.title} · ${p.client} · PINK ROOM`;
       next.href = `project.html#${following.slug}`;
-      next.innerHTML = `<span class="label mute">Next project</span><span class="next__name">${esc(following.title)}</span>`;
+      next.innerHTML = `<span class="next__label label mute">Next project</span><span class="next__name">${esc(following.title)}</span>`;
       fit(next, following.title);
-      scrollTo(0, 0);
+      scrollTo(0, y);
       observe();
     };
-    const show = p => {
+    const show = (p, y) => {
       const main = build(p);
       $("main").after(main);
-      settle(p, main);
+      settle(p, main, y);
     };
 
-    // the next project slides up from the pink line until it fills the screen
+    // the next project opens out of its name, upwards and downwards, until it fills the screen
     next.addEventListener("click", e => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || reduce) return;
       e.preventDefault();
-      if ($(".is-rising")) return;
+      if ($(".is-opening")) return;
       const p = following, main = build(p);
-      main.classList.add("is-rising");
+      main.classList.add("is-opening");
       $("main").after(main);
       observe();
-      main.animate([{ transform: `translateY(${next.getBoundingClientRect().top}px)` }, { transform: "none" }], { duration: 1100, easing: "cubic-bezier(.76, 0, .24, 1)" })
+      const name = $(".next__name", next).getBoundingClientRect();
+      const mid = clamp(name.top + name.height / 2, 0, innerHeight);
+      main.animate([{ clipPath: `inset(${mid}px 5% ${innerHeight - mid}px)` }, { clipPath: "inset(0)" }], { duration: 1200, easing: "cubic-bezier(.76, 0, .24, 1)" })
         .finished.then(() => {
-          main.classList.remove("is-rising");
+          history.replaceState({ ...history.state, y: scrollY }, ""); // where "back" returns to
+          history.pushState({ inside: true }, "", `#${p.slug}`);
+          main.classList.remove("is-opening");
           settle(p, main);
-          history.pushState(null, "", `#${p.slug}`);
         });
     });
+
+    /* Back: the link top left, or a swipe to the right on touch screens. Returns to where the visitor came from. */
+    history.scrollRestoration = "manual";
+    const back = $("[data-back]");
+    const goBack = () => {
+      if (history.state && history.state.inside) return history.back(); // came through "next project"
+      const fromHere = document.referrer.startsWith(location.origin + "/");
+      curtain.classList.add("on");
+      setTimeout(() => fromHere ? history.back() : location.href = session.get("pr-home") ? "index.html#back" : back.href, reduce ? 0 : 400);
+    };
+    back.addEventListener("click", e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault(); e.stopPropagation(); // not the page transition for ordinary links
+      goBack();
+    });
+    let swipe = null;
+    addEventListener("touchstart", e => {
+      const t = e.touches[0];
+      // leaves alone: two fingers, the stills (they scroll sideways) and the screen edge (the browser's own back gesture)
+      swipe = e.touches.length === 1 && t.clientX > 24 && !e.target.closest(".p-stills") ? { x: t.clientX, y: t.clientY, at: e.timeStamp } : null;
+    }, { passive: true });
+    addEventListener("touchend", e => {
+      if (!swipe || document.body.classList.contains("menu-open")) return;
+      const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = Math.abs(t.clientY - swipe.y);
+      if (dx > 80 && dy < dx / 2 && e.timeStamp - swipe.at < 600) goBack();
+      swipe = null;
+    }, { passive: true });
     // back, forward and links to another project; not our own #main skip link
-    const follow = () => { if (location.hash !== "#main" && fromUrl() !== current) show(fromUrl()); };
+    const follow = () => { if (location.hash !== "#main" && fromUrl() !== current) show(fromUrl(), history.state ? history.state.y : 0); };
     addEventListener("popstate", follow);
     addEventListener("hashchange", follow);
     show(fromUrl());
