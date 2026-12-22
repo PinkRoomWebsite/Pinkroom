@@ -305,14 +305,16 @@ window.PR_PROJECTS = [
   },
   {
     slug: "unbound",
-    client: "Unbound [TBC]",
+    client: "Flying Eagle",
     title: "Unbound",
     type: "Film",
     year: "2026",
     location: "[TBC]",
     cover: "assets/img/unbound-cover.jpg",
+    film: "assets/video/unbound-film.mp4",
+    poster: "assets/img/unbound-poster.jpg",
     services: ["Film"],
-    intro: "[TBC]",
+    intro: "A film for Flying Eagle skates.",
     text: ["[TBC: project text to be written by the team]"],
     gallery: ["assets/img/unbound-cover.jpg"]
   }
