@@ -231,13 +231,11 @@ body.menu-open .bar__menu { display: block; }
 .reel__frame { position: relative; width: 100vw; height: 100svh; overflow: hidden; clip-path: inset(var(--ci, 8%) var(--cx, 8%) round var(--cr, 6px)); will-change: clip-path; background: #000; }
 .reel__frame video { width: 100%; height: 100%; object-fit: cover; transform: scale(var(--sc, 1.06)); will-change: transform; }
 .reel__btn { position: absolute; inset: 0; z-index: 2; }
-/* what a click does: sound on, pause, play */
+/* offers the sound; empty (and gone) once it is on */
 .reel__state { position: absolute; right: calc(var(--cx, 0%) + 18px); bottom: calc(var(--ci, 0%) + 16px); display: flex; align-items: center; gap: 8px; color: #fff; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; text-shadow: 0 1px 8px rgba(0, 0, 0, .5); opacity: .85; transition: opacity .3s; }
 .reel__btn:hover .reel__state, .reel__btn:focus-visible .reel__state { opacity: 1; }
-.reel__state::before { content: ""; width: 9px; height: 9px; background: currentColor; }
-.reel__state[data-icon="sound"]::before { clip-path: polygon(0 30%, 35% 30%, 75% 0, 75% 100%, 35% 70%, 0 70%); }
-.reel__state[data-icon="play"]::before { clip-path: polygon(0 0, 100% 50%, 0 100%); }
-.reel__state[data-icon="pause"]::before { clip-path: polygon(0 0, 35% 0, 35% 100%, 0 100%, 0 0, 65% 0, 100% 0, 100% 100%, 65% 100%, 65% 0); }
+.reel__state:empty { display: none; }
+.reel__state::before { content: ""; width: 9px; height: 9px; background: currentColor; clip-path: polygon(0 30%, 35% 30%, 75% 0, 75% 100%, 35% 70%, 0 70%); }
 
 /* ---------- Work ---------- */
 .section-head { display: flex; justify-content: space-between; align-items: end; padding: clamp(80px, 12vh, 160px) var(--pad) 28px; border-bottom: 1px solid var(--line); margin: 0 var(--pad); padding-left: 0; padding-right: 0; }

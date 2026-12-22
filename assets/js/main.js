@@ -32,11 +32,10 @@
   const filmPlayer = (box, name) => {
     const video = $("video", box), btn = $("[data-reel-play]", box), state = $("[data-reel-state]", box);
     if (!video || !btn || !state) return;
-    // the small label in the corner says what a click does: sound on, pause or play
+    // the small label in the corner only offers the sound; pause and play work by click, without a button
     const showState = () => {
       const txt = !box.classList.contains("has-sound") ? "Sound on" : video.paused ? "Play" : "Pause";
-      state.textContent = txt;
-      state.dataset.icon = txt === "Pause" ? "pause" : txt === "Play" ? "play" : "sound";
+      state.textContent = txt === "Sound on" ? txt : "";
       btn.setAttribute("aria-label", `${name}: ${txt.toLowerCase()}`);
     };
     btn.addEventListener("click", () => {
