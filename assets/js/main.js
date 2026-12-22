@@ -531,6 +531,7 @@
       next.href = `project.html#${following.slug}`;
       next.setAttribute("aria-label", `Next project: ${following.title}`);
       next.innerHTML = `
+        <span class="next__label label">Next project</span>
         <span class="next__name">${esc(following.title)}</span>
         <i class="next__line"></i>`;
       fitNext();
