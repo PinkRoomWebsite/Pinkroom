@@ -71,7 +71,7 @@ window.PR_PROJECTS = [
       { layout: "steps", photos: ["assets/img/heimat-03.webp", "assets/img/heimat-04.webp"], title: "Leaves on a wall", text: "A plain wall, a tree and the sun. The shadows do the rest." },
       { layout: "wide-left", photos: ["assets/video/heimat-short-2.mp4"], title: "Out in the open", text: "The second short goes back and forth between faces up close and the land from above." },
       { layout: "quote", photos: ["assets/img/heimat-05.webp", "assets/img/heimat-06.webp"], quote: "50° 17' N 6° 55' E" },
-      { layout: "cover", photos: ["assets/img/heimat-07.webp", "assets/img/heimat-08.webp", "assets/img/heimat-09.webp"], over: "Volcanic Eifel.", title: "Same place, new light", text: "Deep blue water, dark barns, dry grass. Everything in the frame belongs to the region." },
+      { layout: "cover", photos: ["assets/img/heimat-07.webp", "assets/img/heimat-08.webp", "assets/img/heimat-09.webp"], over: "Volcanic Eifel.", title: "Same place, new light", text: "Deep blue water, dark barns, dry grass. The Eifel did most of the set design." },
       { layout: "wide", photos: ["assets/video/heimat-short-3.mp4"], title: "A studio in the barn", text: "For the third short, a paper backdrop went up between the hay bales." },
       { layout: "trio", photos: ["assets/video/heimat-super8-1.mp4", "assets/video/heimat-super8-2.mp4", "assets/video/heimat-super8-3.mp4"], title: "On Super 8", text: "Three short teasers, grain, light leaks and crew included." }
     ]

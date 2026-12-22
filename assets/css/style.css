@@ -409,7 +409,7 @@ body:has(.p-hero) .bar:not(.is-solid) .bar__mark { background: #fff; }
 .p-film__note a { display: inline-block; padding: 6px 0; margin: -6px 0; color: var(--ink-2); }
 .p-film__note a:hover { color: var(--pink-text); }
 .p-info { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); padding: clamp(60px, 12vh, 140px) var(--pad); }
-.p-info dl { grid-column: 1 / 5; margin: 0; display: grid; grid-template-columns: 11ch 1fr; row-gap: 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; align-content: start; }
+.p-info dl { grid-column: 1 / 5; margin: 0; display: grid; grid-template-columns: minmax(11ch, max-content) 1fr; gap: 10px 1ch; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; align-content: start; }
 .p-info dt { color: var(--mute); }
 .p-info dd { margin: 0; }
 .p-info .p-text { grid-column: 6 / 12; }
