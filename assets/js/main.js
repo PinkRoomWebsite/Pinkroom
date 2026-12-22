@@ -106,10 +106,28 @@
     }, { passive: true });
     document.addEventListener("mouseleave", () => cur.classList.add("is-hidden"));
     document.addEventListener("mouseover", e => {
-      cur.classList.toggle("is-link", !!e.target.closest("[data-cursor], a, button"));
+      const on = sel => !!e.target.closest(sel);
+      cur.classList.toggle("is-link", on("[data-cursor], a, button"));
+      cur.classList.toggle("is-film", on(".reel__frame, .p-film__player, .facade, .clip") || (on(".bar:not(.is-solid)") && !!$(".p-film")));
       if (e.target.tagName === "IFRAME") cur.classList.add("is-hidden"); // YouTube shows its own cursor
     });
   }
+
+  /* ---------- Type fitted by width, never by size ----------
+     Makes a headline as wide as its box allows (Archivo runs from 62 to 125 % width).
+     It gets as many lines as it needs at `from` percent: 62 = as few as possible. */
+  const fitWidth = (el, from = 62) => {
+    const set = w => el.style.setProperty("--wide", `${w}%`);
+    set(from);
+    const lines = el.offsetHeight;
+    let lo = 62, hi = 125;
+    for (let i = 0; i < 7; i++) {
+      const mid = (lo + hi) / 2;
+      set(mid);
+      el.offsetHeight > lines || el.scrollWidth > el.clientWidth ? hi = mid : lo = mid;
+    }
+    set(Math.floor(lo));
+  };
 
   /* ---------- World clock ---------- */
   const cities = window.PR_CITIES || [];
@@ -411,13 +429,16 @@
     $("[data-top]") && $("[data-top]").addEventListener("click", e => { e.preventDefault(); scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); });
 
     /* back from a project: same view, same spot as before */
-    const [nav] = performance.getEntriesByType("navigation");
+    const nav = performance.getEntriesByType("navigation")[0]?.type;
     const spot = JSON.parse(session.get("pr-home") || "null");
-    if (spot && (location.hash === "#back" || (nav && nav.type === "back_forward"))) {
-      history.scrollRestoration = "manual";
+    const fromProject = session.get("pr-project") === "1";
+    session.set("pr-project", "0");
+    history.scrollRestoration = "manual"; // every other visit starts at the top, a reload too
+    if (spot && fromProject && nav !== "reload" && (location.hash === "#back" || nav === "back_forward")) {
       setView(spot.view);
       scrollTo(0, spot.y);
-    }
+    } else if (nav === "reload" || location.hash === "#back") scrollTo(0, 0);
+    if (nav === "reload" || location.hash === "#back") history.replaceState(null, "", location.pathname + location.search);
     addEventListener("pagehide", () => session.set("pr-home", JSON.stringify({ y: Math.round(scrollY), view: document.body.dataset.view })));
     observe();
   }
@@ -426,6 +447,7 @@
      PROJECT DETAIL
      ========================================================= */
   if (page === "project") {
+    session.set("pr-project", "1"); // the home page then returns to its old spot
     const figure = (src, name, sizes, over = "") => `<figure class="rv">${pic(src, name, sizes)}${over && `<p class="spread__over">${esc(over)}</p>`}</figure>`;
 
     // one magazine spread; where photos and text sit is up to its layout in style.css
@@ -435,20 +457,6 @@
         ${s.quote ? `<p class="spread__quote fade">${esc(s.quote)}</p>` : ""}
         ${s.text ? `<div class="spread__text fade">${s.title ? `<h2>${esc(s.title)}</h2>` : ""}<p>${esc(s.text)}</p></div>` : ""}
       </section>`;
-
-    // a title of several words breaks into two lines at the space nearest to its middle
-    const twoLines = title => {
-      const mid = title.length / 2, spaces = [...title.matchAll(/ /g)].map(m => m.index);
-      if (!spaces.length) return esc(title);
-      const at = spaces.reduce((a, b) => Math.abs(b - mid) < Math.abs(a - mid) ? b : a);
-      return `${esc(title.slice(0, at))}<br>${esc(title.slice(at + 1))}`;
-    };
-    // the longer line of the title is exactly as wide as the facts below it (--fit is in cqw, so it holds at any size)
-    const fitTitle = main => {
-      const h1 = $(".p-facts h1", main), text = $("span", h1);
-      h1.style.setProperty("--fit", 10);
-      h1.style.setProperty("--fit", (10 * h1.clientWidth / text.offsetWidth).toFixed(2));
-    };
 
     // fills the first screen: the film, or the cover photo (nothing until photos exist)
     const opening = (p, name) => {
@@ -464,8 +472,8 @@
         <section class="p-film">
           <button class="facade" type="button" data-yt="${esc(p.youtube)}" data-cursor="link" aria-label="Play the film">
             <img src="${esc(p.cover)}" alt="">
-            <span>Play film ▶</span></button>
-          <p class="p-film__note">Pressing play loads the film from YouTube (Google). <a href="privacy.html#youtube">Privacy</a> · <a href="https://youtu.be/${esc(p.youtube)}" target="_blank" rel="noopener">Open on YouTube ↗</a></p>
+          </button>
+          <p class="p-film__note">A click on the picture loads the film from YouTube (Google). <a href="privacy.html#youtube">Privacy</a> · <a href="https://youtu.be/${esc(p.youtube)}" target="_blank" rel="noopener">Open on YouTube ↗</a></p>
         </section>`;
       if (!p.cover) return "";
       return `
@@ -484,7 +492,7 @@
       main.innerHTML = `${opening(p, name)}
         <section class="p-info">
           <div class="p-facts fade">
-          <h1><span>${twoLines(p.title)}</span></h1>
+          <h1>${esc(p.title)}</h1>
           <dl>
             <dt>Client</dt><dd>${esc(p.client)}</dd>
             <dt>Project</dt><dd>${esc(p.type)}</dd>
@@ -509,6 +517,14 @@
       return main;
     };
 
+    // the film runs from the first moment; if the browser refuses (low power mode), the first touch or key starts it
+    const startFilm = main => {
+      const video = $(".p-film__player video", main);
+      if (!video || reduce || !video.paused) return;
+      video.muted = true;
+      video.play().catch(() => ["touchend", "keydown"].forEach(type => addEventListener(type, () => video.paused && video.muted && video.play().catch(() => {}), { once: true })));
+    };
+
     const fromUrl = () => P.find(p => p.slug === (location.hash.slice(1) || new URLSearchParams(location.search).get("p"))) || P[0];
     const next = document.createElement("a");
     next.className = "next";
@@ -516,13 +532,9 @@
     $(".foot").before(next);
     let current, following;
 
-    // the name is exactly as wide as the line (90 % of the page); very short names stop at 22vw
-    const fitNext = () => {
-      const name = $(".next__name", next);
-      next.style.setProperty("--fit", "10vw");
-      next.style.setProperty("--fit", `${Math.min(22, 9 * innerWidth / name.offsetWidth).toFixed(2)}vw`);
-    };
-    document.fonts.ready.then(() => { fitNext(); fitTitle($("main")); });
+    const fitTitles = (main = $("main")) => { fitWidth($(".p-facts h1", main), 85); fitWidth($(".next__name", next)); };
+    document.fonts.ready.then(() => fitTitles());
+    addEventListener("resize", () => fitTitles());
 
     // `main` is now the page: remove the old one, scroll to `y`, point the last link at the next project
     const settle = (p, main, y = 0) => {
@@ -536,14 +548,14 @@
         <span class="next__label label">Next project</span>
         <span class="next__name">${esc(following.title)}</span>
         <i class="next__line"></i>`;
-      fitNext();
+      fitTitles(main);
+      startFilm(main);
       scrollTo(0, y);
       observe();
     };
     const show = (p, y) => {
       const main = build(p);
       $("main").after(main);
-      fitTitle(main);
       settle(p, main, y);
     };
 
@@ -558,7 +570,8 @@
       const grow = 350, timing = { duration: 950, delay: grow, easing: "cubic-bezier(.7, 0, .2, 1)", fill: "both" };
       main.classList.add("is-opening");
       $("main").after(main);
-      fitTitle(main);
+      fitWidth($(".p-facts h1", main), 85);
+      startFilm(main);
       observe();
       line.animate({ left: ["5%", "0%"], right: ["5%", "0%"] }, { duration: grow, easing: "ease-in-out", fill: "both" });
       main.animate([{ opacity: 1, offset: 0 }, { opacity: 1, offset: .3 }, { opacity: 0, offset: 1 }], { ...timing, pseudoElement: "::after" });

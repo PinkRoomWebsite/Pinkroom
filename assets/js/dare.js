@@ -6,6 +6,7 @@
     grabbed to the cursor. It acts on that point, not the centre, so it
     creates torque: the word hangs, swings and turns like a real object held
     at one spot, with no rubber-band lag.
+  - On load it falls in from above the screen and comes to rest on PINK.
   - Let go: it keeps its momentum and spin and flies on in a slow arc.
   - Its four corners collide with the walls, the header line and the top of
     the PINK ROOM wordmark, so it can never sink into or under the logo.
@@ -38,6 +39,7 @@
   const target = { x: 0, y: 0, vx: 0, vy: 0 }; // cursor as the grab spring sees it, interpolated per substep
   let grab = null;   // { rx, ry }: grabbed point in the word's own (unrotated) frame
   let bounds = null; // { left, right, top, floor }
+  let falling = false; // on its way in: the ceiling is open until it is through
   let last = performance.now();
 
   const local = e => { const h = hero.getBoundingClientRect(); return { x: e.clientX - h.left, y: e.clientY - h.top }; };
@@ -68,11 +70,14 @@
     };
   };
 
-  const place = () => {               // lie flat on the right end of ROOM
+  const place = () => {               // above the screen, over the middle of PINK
     measure();
-    const r = floors[floors.length - 1].getBoundingClientRect(), h = hero.getBoundingClientRect();
-    b.x = r.right - h.left - b.box.x1; b.y = bounds.floor - b.box.y1;
-    b.vx = b.vy = b.w = b.a = 0;
+    const r = floors[0].getBoundingClientRect(), h = hero.getBoundingClientRect();
+    b.x = r.left - h.left + r.width / 2 - (b.box.x0 + b.box.x1) / 2;
+    b.y = reduce ? bounds.floor - b.box.y1 : -2 * b.box.y1; // reduced motion: already lying there
+    b.a = reduce ? 0 : -.1;           // slightly tilted, so it lands on one end and settles
+    falling = !reduce;
+    word.style.visibility = "visible";
   };
 
   /* ---- input ---- */
@@ -123,11 +128,12 @@
 
   const collide = () => {
     const { x0, x1, y0, y1 } = b.box;
+    if (b.y + y0 > bounds.top + 40) falling = false;
     for (const [cx, cy] of [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]) {
       const [rx, ry] = rotate(cx, cy, b.a);
       const px = b.x + rx, py = b.y + ry;
       contact(rx, ry, py - bounds.floor, 0, -1);
-      contact(rx, ry, bounds.top - py, 0, 1);
+      if (!falling) contact(rx, ry, bounds.top - py, 0, 1);
       contact(rx, ry, bounds.left - px, 1, 0);
       contact(rx, ry, px - bounds.right, -1, 0);
     }
@@ -167,5 +173,7 @@
 
   const start = () => { place(); last = performance.now(); step(last); };
   addEventListener("resize", () => { measure(); collide(); });
-  document.fonts ? document.fonts.ready.then(start) : start();
+  // the fall begins once the loader has cleared the screen
+  const whenLoaded = () => document.body.classList.contains("is-loaded") ? setTimeout(start, 500) : requestAnimationFrame(whenLoaded);
+  document.fonts.ready.then(whenLoaded);
 })();
