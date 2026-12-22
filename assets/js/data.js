@@ -37,8 +37,7 @@ window.PR_PROJECTS = [
       { layout: "steps", photos: ["assets/img/raiden-06.webp", "assets/img/raiden-07.webp"], title: "Alps & Tromsø", text: "Home mountains on one side, the fjords up north on the other. In the edit the two become one place." },
       { layout: "quote", photos: ["assets/img/raiden-08.webp", "assets/img/raiden-09.webp"], quote: "Ten good seconds are worth a long wait." },
       { layout: "wide-left", photos: ["assets/img/raiden-17.webp"], title: "Nobody stands still", text: "The blur stays in. Wind, hair and people on the move say more about a day up there than a clean product shot." },
-      { layout: "cover", photos: ["assets/img/raiden-11.webp", "assets/img/raiden-12.webp", "assets/img/raiden-13.webp"], over: "Nothing above but sky.", title: "Last light", text: "When the sun was gone we kept shooting. Goggles, snow and whatever colour was left in the sky." },
-      { layout: "end", photos: ["assets/img/raiden-16.webp"], text: "On paper." }
+      { layout: "cover", photos: ["assets/img/raiden-11.webp", "assets/img/raiden-12.webp", "assets/img/raiden-13.webp"], over: "Nothing above but sky.", title: "Last light", text: "When the sun was gone we kept shooting. Goggles, snow and whatever colour was left in the sky." }
     ]
   },
   {
