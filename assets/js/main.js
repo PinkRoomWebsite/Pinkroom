@@ -17,8 +17,6 @@
   // <img> that lets phones and small tiles load the 800 px copy
   const pic = (src, alt, sizes, cls = "") => `<img${cls ? ` class="${cls}"` : ""} src="${esc(src)}" srcset="${esc(small(src))} 800w, ${esc(src)} 1600w" sizes="${sizes}" alt="${esc(alt)}" loading="lazy">`;
   const photosOf = p => p.story ? p.story.flatMap(s => s.photos) : p.gallery || [];
-  // font size at which a title of this length fills the page width on one line
-  const fit = (el, title) => el.style.setProperty("--fit", `${Math.min(17.5, 148 / title.length).toFixed(2)}vw`);
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -77,28 +75,6 @@
   } else {
     loader && (loader.style.transition = "none");
     requestAnimationFrame(finishLoad);
-  }
-
-  /* ---------- Pointer (shared by cursor and "We dare.") ---------- */
-  const pointer = { x: innerWidth / 2, y: innerHeight / 2, active: false };
-  addEventListener("pointermove", e => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true; }, { passive: true });
-  document.addEventListener("pointerleave", () => pointer.active = false);
-
-  /* ---------- Custom cursor ---------- */
-  const cur = $(".cursor");
-  if (cur && fine) {
-    const dot = { x: pointer.x, y: pointer.y };
-    document.addEventListener("mouseleave", () => cur.classList.add("is-hidden"));
-    document.addEventListener("mouseenter", () => cur.classList.remove("is-hidden"));
-    const loop = () => {
-      dot.x += (pointer.x - dot.x) * .22; dot.y += (pointer.y - dot.y) * .22;
-      cur.style.transform = `translate3d(${dot.x}px,${dot.y}px,0)`;
-      requestAnimationFrame(loop);
-    };
-    loop();
-    document.addEventListener("mouseover", e => {
-      cur.classList.toggle("is-link", !!e.target.closest("[data-cursor], a, button"));
-    });
   }
 
   /* ---------- World clock ---------- */
@@ -309,7 +285,7 @@
         frame.style.setProperty("--ci", `${(1 - e) * 7}%`);
         frame.style.setProperty("--cx", `${(1 - e) * 8}%`);
         frame.style.setProperty("--cr", `${(1 - e) * 10}px`);
-        frame.style.setProperty("--sc", 1.06 - e * .06);
+        frame.style.setProperty("--sc", 1.06 - e * .05);
         // starts (and only then loads) once the reel is well into view; never by itself with reduced motion
         if (!reelStarted && !reduce && r.top < vh * .6 && video) { reelStarted = true; video.play().catch(() => {}); }
       }
@@ -426,15 +402,23 @@
         ${s.text ? `<div class="spread__text fade">${s.title ? `<h2>${esc(s.title)}</h2>` : ""}<p>${esc(s.text)}</p></div>` : ""}
       </section>`;
 
-    // projects with a film open with the film, the others with their cover photo (or just the title, until photos exist)
+    // a title of several words breaks into two lines at the space nearest to its middle
+    const twoLines = title => {
+      const mid = title.length / 2, spaces = [...title.matchAll(/ /g)].map(m => m.index);
+      if (!spaces.length) return esc(title);
+      const at = spaces.reduce((a, b) => Math.abs(b - mid) < Math.abs(a - mid) ? b : a);
+      return `${esc(title.slice(0, at))}<br>${esc(title.slice(at + 1))}`;
+    };
+    // the longer line of the title is exactly as wide as the facts below it (--fit is in cqw, so it holds at any size)
+    const fitTitle = main => {
+      const h1 = $(".p-facts h1", main), text = $("span", h1);
+      h1.style.setProperty("--fit", 10);
+      h1.style.setProperty("--fit", (10 * h1.clientWidth / text.offsetWidth).toFixed(2));
+    };
+
+    // fills the first screen: the film, or the cover photo (nothing until photos exist)
     const opening = (p, name) => {
-      const label = p.story
-        ? `<span class="label"><span>${esc(p.client)}</span><span>${esc(p.type)}</span><span>${esc(p.year)}</span></span>`
-        : `<span class="label">${esc(p.client)}, ${esc(p.year)}</span>`;
-      const title = `<h1>${esc(p.title)}</h1>`;
-      const head = `<header class="p-head">${p.story ? label + title : title + label}</header>`;
       if (p.film) return `
-        ${head}
         <section class="p-film">
           <div class="p-film__player">
             <video src="${esc(innerWidth < 900 ? p.film.replace(".mp4", "-sm.mp4") : p.film)}" poster="${esc(p.poster)}" muted loop playsinline ${reduce ? 'preload="none"' : "autoplay"}></video>
@@ -443,19 +427,16 @@
           ${p.stills ? `<div class="p-stills">${p.stills.map(src => `<img src="${esc(src)}" alt="Still from the film" width="640" height="360">`).join("")}</div>` : ""}
         </section>`;
       if (p.youtube) return `
-        ${head}
         <section class="p-film">
           <button class="facade" type="button" data-yt="${esc(p.youtube)}" data-cursor="link" aria-label="Play the film">
             <img src="${esc(p.cover)}" alt="">
             <span>Play film ▶</span></button>
           <p class="p-film__note">Pressing play loads the film from YouTube (Google). <a href="privacy.html#youtube">Privacy</a> · <a href="https://youtu.be/${esc(p.youtube)}" target="_blank" rel="noopener">Open on YouTube ↗</a></p>
         </section>`;
-      if (!p.cover) return head;
+      if (!p.cover) return "";
       return `
         <section class="p-hero">
           <img src="${esc(p.cover)}" alt="${esc(name)}">
-          <div class="p-hero__shade"></div>
-          <div class="p-hero__title">${title}${label}</div>
         </section>`;
     };
 
@@ -466,16 +447,18 @@
       const main = document.createElement("main");
       main.id = "main";
       main.classList.toggle("p-mag", !!p.story);
-      fit(main, p.title);
       main.innerHTML = `${opening(p, name)}
         <section class="p-info">
-          <dl class="fade">
+          <div class="p-facts fade">
+          <h1><span>${twoLines(p.title)}</span></h1>
+          <dl>
             <dt>Client</dt><dd>${esc(p.client)}</dd>
             <dt>Project</dt><dd>${esc(p.type)}</dd>
             <dt>Year</dt><dd>${esc(p.year)}</dd>
             <dt>Location</dt><dd>${esc(p.location)}</dd>
             <dt>Services</dt><dd>${p.services.map(esc).join("<br>")}</dd>
           </dl>
+          </div>
           <div class="p-text fade">
             <p class="lead">${esc(p.intro)}</p>
             <div class="p-text__cols">${p.text.map(t => `<p>${esc(t)}</p>`).join("")}</div>
@@ -505,7 +488,7 @@
       next.style.setProperty("--fit", "10vw");
       next.style.setProperty("--fit", `${Math.min(22, 9 * innerWidth / name.offsetWidth).toFixed(2)}vw`);
     };
-    document.fonts.ready.then(fitNext);
+    document.fonts.ready.then(() => { fitNext(); fitTitle($("main")); });
 
     // `main` is now the page: remove the old one, scroll to `y`, point the last link at the next project
     const settle = (p, main, y = 0) => {
@@ -526,6 +509,7 @@
     const show = (p, y) => {
       const main = build(p);
       $("main").after(main);
+      fitTitle(main);
       settle(p, main, y);
     };
 
@@ -540,6 +524,7 @@
       const grow = 350, timing = { duration: 950, delay: grow, easing: "cubic-bezier(.7, 0, .2, 1)", fill: "both" };
       main.classList.add("is-opening");
       $("main").after(main);
+      fitTitle(main);
       observe();
       line.animate({ left: ["5%", "0%"], right: ["5%", "0%"] }, { duration: grow, easing: "ease-in-out", fill: "both" });
       main.animate([{ opacity: 1, offset: 0 }, { opacity: 1, offset: .3 }, { opacity: 0, offset: 1 }], { ...timing, pseudoElement: "::after" });
@@ -586,7 +571,7 @@
 
     addEventListener("scroll", () => {
       const hero = $(".p-hero img");
-      if (hero && !reduce) hero.style.setProperty("--ps", 1.1 - Math.min(scrollY / innerHeight, 1) * .1);
+      if (hero && !reduce) hero.style.setProperty("--ps", 1.1 - Math.min(scrollY / innerHeight, 1) * .06); // never below 1.04: some scans have a pale rim;
     }, { passive: true });
   }
 })();

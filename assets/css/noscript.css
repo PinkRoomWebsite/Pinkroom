@@ -1,5 +1,5 @@
 /* Loaded only when JavaScript is off (see <noscript> in each page): show everything that JS would reveal. */
-.loader, .curtain, .cursor, .dare { display: none; }
+.loader, .curtain, .dare { display: none; }
 .fade, .rv, .reveal-up { opacity: 1; transform: none; clip-path: none; }
 .statement__text { opacity: 1; }
 html { scrollbar-width: auto; }
