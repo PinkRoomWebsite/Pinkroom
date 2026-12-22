@@ -59,7 +59,7 @@
   };
 
   /* ---------- Loader ----------
-     Half a second of pink on every visit to the home page, then it opens. Not when coming back from our own pages. */
+     Half a second on every visit to the home page, then it fades out. Not when coming back from our own pages. */
   const nav = performance.getEntriesByType("navigation")[0]?.type;
   const inside = nav !== "reload" && (nav === "back_forward" || session.get("pr-project") === "1" || document.referrer.startsWith(location.origin + "/"));
   const loader = $(".loader");
