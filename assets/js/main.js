@@ -80,6 +80,41 @@
     requestAnimationFrame(finishLoad);
   }
 
+  /* ---------- Cursor: a dot that glides after the mouse and opens into a ring over links ----------
+     Only `transform` and `opacity` change (see style.css), so the browser never has to lay out the page for it.
+     The glide is measured in time, not in frames: it feels the same at 60 and 120 Hz and after a slow frame. */
+  if (fine) {
+    const GLIDE = 40; // ms, higher = softer and slower
+    const cur = document.createElement("div"), mouse = { x: 0, y: 0 }, dot = { x: 0, y: 0 };
+    let last = 0; // time of the previous frame, 0 = standing still
+    cur.className = "cursor is-hidden";
+    cur.setAttribute("aria-hidden", "true");
+    document.body.append(cur);
+    const glide = now => {
+      const k = reduce ? 1 : 1 - Math.exp((last - now) / GLIDE);
+      last = now;
+      dot.x += (mouse.x - dot.x) * k; dot.y += (mouse.y - dot.y) * k;
+      const there = Math.abs(mouse.x - dot.x) + Math.abs(mouse.y - dot.y) < .1;
+      if (there) { Object.assign(dot, mouse); last = 0; }
+      cur.style.transform = `translate3d(${dot.x}px, ${dot.y}px, 0)`;
+      if (!there) requestAnimationFrame(glide);
+    };
+    addEventListener("pointermove", e => {
+      mouse.x = e.clientX; mouse.y = e.clientY;
+      if (cur.classList.contains("is-hidden")) { // appears right under the mouse
+        Object.assign(dot, mouse);
+        cur.classList.remove("is-hidden");
+        document.documentElement.classList.add("has-cursor");
+      }
+      if (!last) { last = performance.now(); requestAnimationFrame(glide); }
+    }, { passive: true });
+    document.addEventListener("mouseleave", () => cur.classList.add("is-hidden"));
+    document.addEventListener("mouseover", e => {
+      cur.classList.toggle("is-link", !!e.target.closest("[data-cursor], a, button"));
+      if (e.target.tagName === "IFRAME") cur.classList.add("is-hidden"); // YouTube shows its own cursor
+    });
+  }
+
   /* ---------- World clock ---------- */
   const cities = window.PR_CITIES || [];
   let ci = Math.max(0, cities.findIndex(c => c.city === store.get("pr-city")));
