@@ -63,13 +63,13 @@
   };
 
   /* ---------- Loader ----------
-     Half a second of pink on every visit to the home page, then it opens. Not when coming back from our own pages. */
+     Half a second on every visit to the home page, then it fades out. Not when coming back from our own pages. */
   const nav = performance.getEntriesByType("navigation")[0]?.type;
   const inside = nav !== "reload" && (nav === "back_forward" || session.get("pr-project") === "1" || document.referrer.startsWith(location.origin + "/"));
   const loader = $(".loader");
   const wait = ms => new Promise(done => setTimeout(done, ms));
   const finishLoad = () => {
-    loader && loader.classList.add("is-done");
+    if (loader) { loader.classList.add("is-done"); setTimeout(() => loader.remove(), 800); } // 800 ms: its fade in style.css
     document.body.classList.add("is-loaded");
   };
   if (loader && !inside && !reduce) {
@@ -568,6 +568,9 @@
     $(".foot").before(next);
     let current, following;
 
+    const nextIo = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { next.classList.add("in"); nextIo.disconnect(); }
+    }), { rootMargin: "0px 0px -15% 0px" });
     const fitTitles = (main = $("main")) => { fitWidth($(".p-facts h1", main), 85); fitWidth($(".next__name", next)); };
     document.fonts.ready.then(() => fitTitles());
     addEventListener("resize", () => fitTitles());
@@ -582,8 +585,10 @@
       next.setAttribute("aria-label", `Next project: ${following.title}`);
       next.innerHTML = `
         <span class="next__label label">Next project</span>
-        <span class="next__name">${esc(following.title)}</span>
+        <span class="next__name" data-name="${esc(following.title)}">${esc(following.title)}</span>
         <i class="next__line"></i>`;
+      next.classList.remove("in"); // the line and the name unfold again on the new page
+      nextIo.observe($(".next__line", next));
       fitTitles(main);
       startFilm(main);
       scrollTo(0, y);
