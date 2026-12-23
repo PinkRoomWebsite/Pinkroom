@@ -351,7 +351,7 @@ html::-webkit-scrollbar { display: none; }
 /* ---------- Disciplines ----------
    Magazine blocks, three in a row: heading, text and keywords line up inside a row (subgrid). */
 .disc { min-height: 100svh; padding: clamp(100px, 18vh, 220px) var(--pad); row-gap: clamp(60px, 12vh, 140px); }
-.disc > h2 { grid-column: 1 / 4; margin: 0; font: 500 var(--t2)/.95 var(--sans); font-stretch: 118%; letter-spacing: -.035em; }
+.disc > h2 { grid-column: 1 / -1; margin: 0; font: 600 var(--t1)/.9 var(--sans); font-stretch: 125%; letter-spacing: -.04em; text-transform: uppercase; }
 .disc__blocks { grid-column: 4 / 13; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, auto 1fr auto); column-gap: var(--gap); }
 .disc article { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 20px; }
 .disc article:nth-child(n+4) { margin-top: clamp(60px, 12vh, 140px); }
@@ -526,7 +526,7 @@ body.dare .grain { opacity: .14; }
 /* Tablets and small laptops */
 @media (max-width: 1100px) {
   .bar.is-solid { left: 10vw; right: 10vw; }
-  .disc > h2, .disc__blocks { grid-column: 1 / -1; }
+  .disc__blocks { grid-column: 1 / -1; }
   .disc__blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; }
   .disc article:nth-child(n+3) { margin-top: clamp(50px, 8vh, 90px); }
   /* the facts need a little more room */
