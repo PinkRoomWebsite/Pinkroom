@@ -51,6 +51,7 @@ Everything you normally want to change is in **`assets/js/data.js`**:
   `story` (instead of `gallery`) lays the page out like a magazine, one entry per spread:
   `{ layout, photos, title, text, quote, over }`. The layouts (`lead`, `wide`, `wide-left`, `steps`, `quote`, `cover`, `trio`, `end`) are explained in `style.css`; see Raiden for an example.
   `photos` can also hold clips (`assets/video/name.mp4`, with `name-sm.mp4` and `assets/img/name-poster.jpg`). They run muted while on screen, a click turns the sound on. See Heimat.
+  A clip in 4:3 has `-4x3` in its name (`name-4x3.mp4`), so it is shown uncropped. See Contour.
   `credits: { Photographer: "Name" }` adds lines to the project info, for people outside the crew.
   `next: "slug"` picks the project that opens from the bottom of the page. Without it, the next one in the list follows.
   Text marked `[TBC]` is a draft and still needs to be written by the team.
