@@ -256,6 +256,9 @@
     addEventListener("scroll", draw, { passive: true });
     addEventListener("resize", draw);
     draw();
+    // out of the way while the index is on screen, its years stand at the same edge
+    const list = $(".index");
+    if (list) new IntersectionObserver(([e]) => alti.classList.toggle("is-away", e.isIntersecting), { rootMargin: "-20% 0px" }).observe(list);
   }
 
   /* ---------- Reveal on scroll ---------- */
@@ -468,6 +471,52 @@
     observe();
   }
 
+  /* ---------- One page back (project and legal pages) ----------
+     Touch: a swipe from left to right. Trackpad: two fingers sideways, in either direction.
+     On the home page the browser's own gesture stays in charge. */
+  const leave = () => {
+    const fromHere = document.referrer.startsWith(location.origin + "/");
+    session.set("pr-project", "1"); // the home page then returns to its old spot
+    curtain.classList.add("on");
+    setTimeout(() => fromHere ? history.back() : location.href = session.get("pr-home") ? "index.html#back" : "index.html#work", reduce ? 0 : 200);
+  };
+  const onSwipeBack = go => {
+    const menuOpen = () => document.body.classList.contains("menu-open");
+    const scrollsSideways = el => { const strip = el.closest(".p-stills"); return strip && strip.scrollWidth > strip.clientWidth; };
+
+    // in its own tab the browser has a back gesture at the screen edge; embedded in another page it may not
+    const edge = window.top === window ? 24 : 0;
+    let touch = null;
+    addEventListener("touchstart", e => {
+      const t = e.touches[0];
+      touch = e.touches.length === 1 && t.clientX >= edge && !scrollsSideways(e.target) ? { x: t.clientX, y: t.clientY, at: e.timeStamp } : null;
+    }, { passive: true });
+    addEventListener("touchcancel", () => touch = null); // the browser took over
+    addEventListener("touchend", e => {
+      if (!touch || menuOpen()) return;
+      const t = e.changedTouches[0], dx = t.clientX - touch.x, dy = Math.abs(t.clientY - touch.y);
+      if (dx > 60 && dy < dx / 2 && e.timeStamp - touch.at < 1200) go();
+      touch = null;
+    }, { passive: true });
+
+    // Trackpad. preventDefault keeps the browser from going back a second time on its own.
+    // A swipe rolls on for a while, also into the next page: nothing counts until the fingers have paused.
+    const PAUSE = 150, FAR = 100; // ms, px
+    let way = 0, spent = true, last = performance.now() + 600;
+    addEventListener("wheel", e => {
+      const now = e.timeStamp, sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+      if (now - last > PAUSE) { way = 0; spent = false; }
+      last = Math.max(last, now);
+      if (!sideways || e.shiftKey || e.ctrlKey || scrollsSideways(e.target)) return;
+      if (e.cancelable) e.preventDefault();
+      way += e.deltaX;
+      if (spent || menuOpen() || Math.abs(way) < FAR) return;
+      spent = true; last = now + 600;
+      go();
+    }, { passive: false });
+  };
+  if (page === "legal") onSwipeBack(leave);
+
   /* =========================================================
      PROJECT DETAIL
      ========================================================= */
@@ -627,32 +676,16 @@
       });
     });
 
-    /* Back: the link top left, or a swipe to the right on touch screens. Returns to where the visitor came from. */
+    /* Back: the link top left or a swipe. Returns to where the visitor came from. */
     history.scrollRestoration = "manual";
     const back = $("[data-back]");
-    const goBack = () => {
-      if (history.state && history.state.inside) return history.back(); // came through "next project"
-      const fromHere = document.referrer.startsWith(location.origin + "/");
-      curtain.classList.add("on");
-      setTimeout(() => fromHere ? history.back() : location.href = session.get("pr-home") ? "index.html#back" : back.href, reduce ? 0 : 200);
-    };
+    const goBack = () => history.state && history.state.inside ? history.back() : leave(); // inside: came through "next project"
     back.addEventListener("click", e => {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault(); e.stopPropagation(); // not the page transition for ordinary links
       goBack();
     });
-    let swipe = null;
-    addEventListener("touchstart", e => {
-      const t = e.touches[0];
-      // leaves alone: two fingers, the stills (they scroll sideways) and the screen edge (the browser's own back gesture)
-      swipe = e.touches.length === 1 && t.clientX > 24 && !e.target.closest(".p-stills") ? { x: t.clientX, y: t.clientY, at: e.timeStamp } : null;
-    }, { passive: true });
-    addEventListener("touchend", e => {
-      if (!swipe || document.body.classList.contains("menu-open")) return;
-      const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = Math.abs(t.clientY - swipe.y);
-      if (dx > 80 && dy < dx / 2 && e.timeStamp - swipe.at < 600) goBack();
-      swipe = null;
-    }, { passive: true });
+    onSwipeBack(goBack);
     // back, forward and links to another project; not our own #main skip link
     const follow = () => { if (location.hash !== "#main" && fromUrl() !== current) show(fromUrl(), history.state ? history.state.y : 0); };
     addEventListener("popstate", follow);
