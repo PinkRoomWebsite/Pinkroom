@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact · PINK ROOM</title>
+  <meta name="description" content="Write PINK ROOM a postcard by hand: draw or write your note right here and send it to our studio near Salzburg.">
+  <meta name="theme-color" content="#f6f3ec">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <!-- Sharing previews. Add og:url, og:image (absolute URL) and a canonical link once the domain is known. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PINK ROOM">
+  <meta property="og:title" content="Contact · PINK ROOM">
+  <meta property="og:description" content="Write PINK ROOM a postcard by hand: draw or write your note right here and send it to our studio near Salzburg.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <noscript><link rel="stylesheet" href="assets/css/noscript.css"></noscript>
+</head>
+<body data-page="contact" class="is-loaded">
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="curtain on" aria-hidden="true"><i></i></div>
+
+  <header class="bar">
+    <a class="bar__brand" href="index.html" data-cursor="link" aria-label="PINK ROOM home">
+      <span class="bar__mark"></span>
+    </a>
+    <nav class="bar__nav" aria-label="Main">
+      <a href="index.html#work" data-cursor="link">Work</a>
+      <a href="index.html#index" data-cursor="link">Index</a>
+      <a href="index.html#about" data-cursor="link">About</a>
+      <a href="contact.html" data-cursor="link" aria-current="page">Contact</a>
+    </nav>
+    <div class="bar__right">
+      <div class="clock" data-clock></div>
+      <button class="bar__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu>Menu</button>
+    </div>
+  </header>
+  <nav class="menu" id="menu" aria-label="Mobile">
+    <a href="index.html#work" data-menu-link>Work</a>
+    <a href="index.html#index" data-menu-link>Index</a>
+    <a href="index.html#about" data-menu-link>About</a>
+    <a href="contact.html" data-menu-link aria-current="page">Contact</a>
+  </nav>
+
+  <main id="main" class="contact">
+    <h1>Drop us a note</h1>
+
+    <!-- A postcard: the note on the left, stamp and sender on the right (assets/js/contact.js) -->
+    <form class="card" data-note novalidate>
+      <div class="card__note">
+        <div class="card__pad">
+          <canvas data-pen role="img" aria-label="Your handwritten note. To use the keyboard, choose Type."></canvas>
+          <p class="card__hint script" aria-hidden="true">Write or draw here</p>
+          <textarea name="message" maxlength="3000" aria-label="Your note" placeholder="Dear Pink Room," hidden inert></textarea>
+        </div>
+        <div class="card__tools">
+          <div class="card__draw" role="group" aria-label="Pen">
+            <button class="card__ink" type="button" data-ink="--ink" aria-pressed="true" aria-label="Black ink"></button>
+            <button class="card__ink" type="button" data-ink="--pink" aria-pressed="false" aria-label="Pink ink"></button>
+            <button type="button" data-undo disabled>Undo</button>
+            <button type="button" data-clear disabled>Clear</button>
+          </div>
+          <button type="button" data-mode>Type</button>
+        </div>
+      </div>
+
+      <div class="card__side">
+        <p class="card__to"><span class="mute">To</span><br>Pink Room<br>Bräumühlweg 5a<br>5101 Lengfelden<br>Austria</p>
+        <div class="card__stamp" aria-hidden="true">
+          <img src="assets/img/stamp.webp" width="500" height="600" alt="">
+          <p class="card__postmark">Salzburg<br><span data-today></span></p>
+        </div>
+        <div class="card__from">
+          <label><span>Name</span><input name="name" autocomplete="name" maxlength="120" required></label>
+          <label><span>Company</span><input name="company" autocomplete="organization" maxlength="120" placeholder="optional"></label>
+          <label><span>Email</span><input name="email" type="email" autocomplete="email" maxlength="200" required></label>
+        </div>
+        <div class="card__send">
+          <p>We use your details only to answer you. <a href="privacy.html#notes" data-cursor="link">Privacy</a></p>
+          <button type="submit" data-send>Send note</button>
+        </div>
+      </div>
+    </form>
+
+    <p class="contact__status" role="status" data-status></p>
+    <noscript><p class="contact__status">The postcard needs JavaScript. You can always write to <a href="mailto:contact@pinkroom-collective.com">contact@pinkroom-collective.com</a>.</p></noscript>
+  </main>
+
+  <footer class="foot">
+    <div class="foot__cols">
+      <p>Pink Room<br><span class="mute">Production House</span></p>
+      <p>Studio<br><span class="mute">Bräumühlweg 5a<br>5101 Lengfelden<br>Austria</span></p>
+      <p>Contact<br><a class="mute" href="mailto:contact@pinkroom-collective.com" data-cursor="link">contact@<wbr><span class="nowrap">pinkroom-collective.com</span></a></p>
+      <p>© <span data-year>2026</span><br><a href="imprint.html" class="mute" data-cursor="link">Imprint</a> · <a href="privacy.html" class="mute" data-cursor="link">Privacy</a></p>
+    </div>
+  </footer>
+
+  <div class="affe" aria-hidden="true"><img data-src="assets/img/affe.jpg" alt=""></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/contact.js"></script>
+</body>
+</html>
