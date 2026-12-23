@@ -242,10 +242,10 @@ body.menu-open .bar__menu { display: block; }
 .is-loaded .wordmark__room.reveal-up { transition-delay: .08s; }
 
 /* ---------- Statement ---------- */
-.statement { padding: clamp(90px, 16vh, 200px) var(--pad); row-gap: var(--gap); }
-.statement .label { grid-column: 1 / 4; margin: 0; padding-top: .7em; }
+.statement { padding: clamp(70px, 12vh, 150px) var(--pad); row-gap: var(--gap); }
+.statement .label { grid-column: 1 / -1; margin: 0; }
 .statement__text {
-  grid-column: 4 / 12; margin: 0;
+  grid-column: 1 / -1; margin: 0;
   font-size: var(--t2); line-height: 1.12; letter-spacing: -.05em; text-wrap: pretty;
 }
 .statement__text .w { opacity: .22; transition: opacity .5s; }
