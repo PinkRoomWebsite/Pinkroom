@@ -31,6 +31,7 @@ Any static file server works (`npx serve`, VS Code Live Server, …). Opening `i
     ├── js/main.js        Interactions (cursor, clock, altimeter, showreel, index, easter eggs)
     ├── js/dare.js        The floating "We dare." (weight, spin, starling flock). Tuning values in CONFIG
     ├── js/intro.js       The cake intro on the first visit (styles in css/intro.css). Open index.html#intro to see it again
+    ├── js/logo3d.js      The logo as a solid body for the intro's last seconds, plain WebGL (outlines in logo/logo3d.json)
     ├── fonts/            Self-hosted webfonts (woff2)
     ├── img/              Web-optimised photos (max 1600–2200 px, JPEG q78)
     ├── video/            Web-optimised videos (H.264 MP4, faststart)
