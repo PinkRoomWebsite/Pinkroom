@@ -184,6 +184,12 @@ window.PR_PROJECTS = [
     location: "Julian Alps, Slovenia & Salzburg",
     featured: true,
     cover: "assets/img/schoeffel-cover.webp",
+    film: "assets/video/schoeffel-film.mp4",
+    poster: "assets/img/schoeffel-film-poster.jpg",
+    stills: [
+      "assets/img/schoeffel-still-01.webp", "assets/img/schoeffel-still-02.webp", "assets/img/schoeffel-still-03.webp", "assets/img/schoeffel-still-04.webp",
+      "assets/img/schoeffel-still-05.webp", "assets/img/schoeffel-still-06.webp", "assets/img/schoeffel-still-07.webp", "assets/img/schoeffel-still-08.webp"
+    ],
     services: ["Concept", "Creative Production", "Photography", "Film"],
     intro: "A trekking campaign that feels young, casual and real.",
     text: [
@@ -197,8 +203,10 @@ window.PR_PROJECTS = [
       { layout: "steps", photos: ["assets/img/schoeffel-04.webp", "assets/img/schoeffel-05.webp"], title: "Knee-deep", text: "Off the path the grass takes over. The camera stays low and goes along." },
       { layout: "wide-left", photos: ["assets/img/schoeffel-06.webp"], title: "A clear minute", text: "Then the clouds open and the mountain behind shows up after all." },
       { layout: "quote", photos: ["assets/img/schoeffel-07.webp", "assets/img/schoeffel-08.webp"], quote: "Turn your head." },
+      { layout: "wide", photos: ["assets/video/schoeffel-trailer.mp4"], title: "The trailer", text: "Twenty seconds of the trek. Puddles, a map by headlamp and a group hug on the ridge." },
       { layout: "lead", photos: ["assets/img/schoeffel-09.webp", "assets/img/schoeffel-10.webp"], title: "Concrete counts too", text: "The same idea, down in town. Grey walls, a staircase and jackets that work without a summit." },
       { layout: "steps", photos: ["assets/img/schoeffel-11.webp", "assets/img/schoeffel-12.webp"], title: "Rock and reed", text: "Two quiet portraits. Nobody is climbing anything, and that is fine." },
+      { layout: "wide-left", photos: ["assets/video/schoeffel-short.mp4"], title: "The short one", text: "Twenty-five seconds about the clothes. Hood up, zip closed, out into the wet grass." },
       { layout: "cover", photos: ["assets/img/schoeffel-13.webp", "assets/img/schoeffel-14.webp", "assets/img/schoeffel-15.webp"], over: "Look up.", title: "Hard light", text: "Orange against almost black. Everything that is not needed disappears." },
       { layout: "wide", photos: ["assets/img/schoeffel-16.webp"], title: "Close again", text: "Wind in the hair, collar up, and the green valley out of focus." },
       { layout: "end", photos: ["assets/img/schoeffel-17.webp"], text: "And then, a rainbow." }
