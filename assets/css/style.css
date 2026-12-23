@@ -365,9 +365,10 @@ html::-webkit-scrollbar { display: none; }
 /* ---------- About / team ---------- */
 .about { padding: clamp(50px, 8vh, 100px) var(--pad) 0; }
 .about__grid { row-gap: var(--gap); }
-.about__lead { grid-column: 1 / 7; margin: 0; font: 500 var(--t3)/1.1 var(--sans); font-stretch: 112%; letter-spacing: -.02em; }
-.about__lead .script { color: var(--pink); letter-spacing: 0; font-stretch: normal; }
-.about__copy { grid-column: 7 / 13; display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); color: var(--ink-2); }
+/* three blocks of the same width: heading, text, text */
+.about__lead { grid-column: 1 / 5; margin: 0; font: 500 var(--t2)/.95 var(--sans); font-stretch: 112%; letter-spacing: -.035em; }
+.about__lead .script { margin-left: .12em; color: var(--pink); letter-spacing: 0; font-stretch: normal; }
+.about__copy { grid-column: 5 / 13; display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); color: var(--ink-2); }
 .about__copy p { margin: 0; }
 
 .team { margin-top: clamp(40px, 6vh, 80px); position: relative; }
@@ -532,7 +533,6 @@ body.dare .grain { opacity: .14; }
   .bar.is-solid { left: 10vw; right: 10vw; }
   /* the facts need a little more room */
   .p-facts { grid-column: 1 / 6; }
-  .about__lead { grid-column: 1 / 5; } .about__copy { grid-column: 5 / 13; }
 }
 
 /* Phones (portrait) */
