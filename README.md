@@ -18,6 +18,7 @@ Any static file server works (`npx serve`, VS Code Live Server, …). Opening `i
 .
 ├── index.html            Landing page: header, showreel, about text, work (index + grid), what we do, team, footer
 ├── project.html          Project detail page. Which project is shown comes from the link: project.html#contour
+├── contact.html         Contact: a postcard to write or draw on, with the sender's details
 ├── imprint.html          Imprint (§ 5 ECG, § 25 MedienG). Pink [TBC: …] marks details still missing
 ├── privacy.html          Privacy policy (GDPR). Update it when hosting, analytics or embeds change
 ├── 404.html              Page for unknown addresses (the host serves it automatically)
@@ -30,6 +31,7 @@ Any static file server works (`npx serve`, VS Code Live Server, …). Opening `i
     ├── js/data.js        ← CONTENT: projects, team, clock cities. Edit texts here
     ├── js/main.js        Interactions (cursor, clock, altimeter, showreel, index, easter eggs)
     ├── js/dare.js        The floating "We dare." (weight, spin, starling flock). Tuning values in CONFIG
+    ├── js/contact.js     The postcard: pen, undo, sending
     ├── fonts/            Self-hosted webfonts (woff2)
     ├── img/              Web-optimised photos (max 1600–2200 px, JPEG q78)
     ├── video/            Web-optimised videos (H.264 MP4, faststart)
@@ -131,6 +133,15 @@ npm i --no-save playwright && npx playwright install chromium   # once
 python3 -m http.server 8000 &
 node tools/check.js
 ```
+
+## The postcard (contact page)
+
+Visitors draw or type a note, add name, company and email, and press "Send note". `PR_NOTE` at the end of `data.js` says where it goes:
+
+- `endpoint` set: the note is sent there in the background as a multipart form (`name`, `company`, `email`, and either `note`, a PNG, or `message`). Any form service or small server function that accepts files and answers with 200 works. If it runs on another domain, add that domain to `connect-src` in `_headers`.
+- `endpoint` empty (now): the picture is saved to the visitor's downloads and their mail program opens with everything filled in; they attach the picture themselves. Meant as a stopgap until the hosting is decided.
+
+Before going live, name the service in `privacy.html` (section "Handwritten notes").
 
 ## Deployment
 
