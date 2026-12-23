@@ -416,6 +416,6 @@ window.PR_CITIES = [
 ];
 
 /* The postcard on contact.html.
-   endpoint: address that receives the note (POST, multipart form: name, company, email, message or the picture `note`).
+   endpoint: address that receives the note (POST, multipart form: name, company, email, the typed `message` and, if something was drawn, the picture `note`).
    While it is empty, the note is saved as a picture and the visitor's own mail program opens. */
 window.PR_NOTE = { endpoint: "", email: "contact@pinkroom-collective.com" };

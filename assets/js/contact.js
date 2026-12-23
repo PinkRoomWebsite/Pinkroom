@@ -1,5 +1,6 @@
 /*
   Contact page: a postcard to write or draw on.
+  Typed words and strokes share the card: words below, ink on top.
   Strokes are kept as points, so they can be undone and redrawn sharply at any size.
   Where the note goes is set in PR_NOTE in data.js.
 */
@@ -114,18 +115,41 @@
   });
   modeBtn.addEventListener("click", () => {
     const typing = form.classList.toggle("is-typing");
-    typed.hidden = !typing;
-    modeBtn.textContent = typing ? "Draw instead" : "Type instead";
+    typed.inert = !typing;                   // the pen then draws right over the words
+    typed.hidden = !typing && !typed.value;  // no "Dear Pink Room," while drawing on an empty card
+    modeBtn.textContent = typing ? "Draw" : "Type";
     if (typing) typed.focus();
+    else typed.scrollTop = 0;
   });
 
   /* ---------- Sending ---------- */
-  const picture = () => { // the note as a PNG, on the colour of the card
+  // the typed words, wrapped and placed as in the text field
+  const drawWords = c => {
+    const css = getComputedStyle(typed), pad = parseFloat(css.paddingLeft), line = parseFloat(css.lineHeight);
+    c.font = `${css.fontSize} ${css.fontFamily}`;
+    c.fillStyle = css.color;
+    const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } = c.measureText("x");
+    const fits = text => c.measureText(text.trimEnd()).width <= canvas.clientWidth - 2 * pad;
+    const lines = typed.value.split("\n").flatMap(paragraph => {
+      const rows = [""];
+      const add = part => fits(rows.at(-1) + part) ? rows.push(rows.pop() + part) : rows.push(part);
+      paragraph.split(/(?<=\s)/).forEach(word => {
+        if (fits(word)) return add(word);
+        if (rows.at(-1)) rows.push(""); // a word longer than a line starts on its own line
+        [...word].forEach(add);
+      });
+      return rows;
+    });
+    lines.forEach((text, i) => c.fillText(text, pad, pad + i * line + (line - up - down) / 2 + up));
+  };
+  const picture = () => { // the whole note as a PNG, on the colour of the card
     const c = document.createElement("canvas"), g = c.getContext("2d");
-    const k = Math.max(2, 1600 / base.w);
-    c.width = Math.round(base.w * k); c.height = Math.round(base.h * k);
+    const w = canvas.clientWidth, h = canvas.clientHeight, k = Math.max(2, 1600 / w);
+    c.width = Math.round(w * k); c.height = Math.round(h * k);
     g.fillStyle = colour("--card"); g.fillRect(0, 0, c.width, c.height);
     g.scale(k, k);
+    drawWords(g);
+    g.scale(scale(), scale());
     drawAll(g);
     return new Promise(done => c.toBlob(done, "image/png"));
   };
@@ -134,7 +158,7 @@
   const problem = () => {
     const { name, email } = form.elements;
     [name, email].forEach(f => f.setAttribute("aria-invalid", String(!f.validity.valid || !f.value.trim())));
-    if (isTyping() ? !typed.value.trim() : !strokes.length) return ["The card is still empty. Write or draw something first.", isTyping() ? typed : null];
+    if (!strokes.length && !typed.value.trim()) return ["The card is still empty. Write or draw something first.", isTyping() ? typed : null];
     if (!name.value.trim()) return ["Who is the note from? Please add your name.", name];
     if (!email.value.trim() || !email.validity.valid) return ["Please add an email address, so we can answer you.", email];
     return null;
@@ -159,7 +183,7 @@
       setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     }
     const from = [data.get("name"), data.get("company")].filter(Boolean).join(", ");
-    const body = `${data.get("message") || `(Please attach ${note.name} from your downloads.)`}\n\n${from}\n${data.get("email")}`;
+    const body = `${data.get("message")}${note ? `\n\n(Please attach ${note.name} from your downloads.)` : ""}\n\n${from}\n${data.get("email")}`;
     location.href = `mailto:${address}?subject=${encodeURIComponent(`A note from ${from}`)}&body=${encodeURIComponent(body)}`;
     status.textContent = note
       ? `Almost there: your note was saved as ${note.name}. Please attach it to the email that just opened and send it to ${address}.`
@@ -174,10 +198,7 @@
     status.textContent = "";
     try {
       const data = new FormData(form);
-      if (!isTyping()) { // only what is visible on the card is sent
-        data.delete("message");
-        data.append("note", await picture(), "pink-room-note.png");
-      }
+      if (strokes.length) data.append("note", await picture(), "pink-room-note.png"); // typed words also go along as text
       await (endpoint ? post(data) : byMail(data));
     } catch (err) {
       console.warn(err);

@@ -25,6 +25,7 @@ Any static file server works (`npx serve`, VS Code Live Server, …). Opening `i
 ├── _headers              Security headers incl. Content-Security-Policy (Netlify / Cloudflare Pages format)
 ├── robots.txt
 ├── favicon.svg, apple-touch-icon.png
+├── tools/stamp.py        Draws the cloth stamp of the contact page (assets/img/stamp.webp)
 ├── tools/check.js        Automatic check of all pages at 21 screen sizes (see "Checking the site")
 └── assets/
     ├── css/style.css     All styles. Colours, fonts and spacing are variables at the top (:root)
@@ -137,9 +138,9 @@ node tools/check.js
 
 ## The postcard (contact page)
 
-Visitors draw or type a note, add name, company and email, and press "Send note". `PR_NOTE` at the end of `data.js` says where it goes:
+Visitors draw or type a note (or both on the same card), add name, company and email, and press "Send note". `PR_NOTE` at the end of `data.js` says where it goes:
 
-- `endpoint` set: the note is sent there in the background as a multipart form (`name`, `company`, `email`, and either `note`, a PNG, or `message`). Any form service or small server function that accepts files and answers with 200 works. If it runs on another domain, add that domain to `connect-src` in `_headers`.
+- `endpoint` set: the note is sent there in the background as a multipart form (`name`, `company`, `email`, `message` with the typed words, and `note`, a PNG of the whole card, if something was drawn). Any form service or small server function that accepts files and answers with 200 works. If it runs on another domain, add that domain to `connect-src` in `_headers`.
 - `endpoint` empty (now): the picture is saved to the visitor's downloads and their mail program opens with everything filled in; they attach the picture themselves. Meant as a stopgap until the hosting is decided.
 
 Before going live, name the service in `privacy.html` (section "Handwritten notes").
