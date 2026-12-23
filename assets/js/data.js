@@ -279,18 +279,30 @@ window.PR_PROJECTS = [
     title: "Trust Our Madness",
     type: "Social Media, Lead Agency",
     year: "2026",
-    location: "Kitzsteinhorn & Stubai Glacier",
+    location: "Kitzsteinhorn, Stubai, Innsbruck & Vienna",
     featured: true,
     cover: "assets/img/eltony-cover.jpg",
-    youtube: "IXBIScu3sgQ", // The Austrian Freestyle Team
+    film: "assets/video/eltony-film.mp4", // Freeski Action Austria
+    poster: "assets/img/eltony-film-poster.jpg",
+    stills: [
+      "assets/img/eltony-still-01.webp", "assets/img/eltony-still-02.webp", "assets/img/eltony-still-03.webp", "assets/img/eltony-still-04.webp",
+      "assets/img/eltony-still-05.webp", "assets/img/eltony-still-06.webp", "assets/img/eltony-still-07.webp", "assets/img/eltony-still-08.webp"
+    ],
     services: ["Social Media", "Concept", "Film", "Photography"],
     intro: "Lead agency for all of El Tony Mate's social media.",
     text: [
-      "We run the complete social media for El Tony Mate as lead agency. More pieces are on the way. [TBC]",
-      "It started with this: the Swiss brand El Tony is expanding into Austria and asked us to introduce its Austrian freeski team: Sam, Lukas and Hannes. The main piece is a personal, approachable 5 to 8 minute vlog, plus a social trailer, an action-only edit and a set of campaign stills.",
-      "Two days during the athletes' season prep. Fun fact: our followcam specialist Philipp Traunmüller accidentally landed the biggest air of the day."
+      "El Tony is a Swiss mate brand on its way into Austria. We run its complete social media, from the idea to the finished reel.",
+      "It started in the snow, with the Austrian freeski team. Then came Best Mates, a series about people who did something everyone else called crazy."
     ],
-    gallery: ["assets/img/eltony-cover.jpg"]
+    // The texts are drafts and need to be checked by the team. Names and stories come from the films.
+    story: [
+      { layout: "lead", photos: ["assets/img/eltony-01.webp", "assets/img/eltony-02.webp"], title: "Two days of air", text: "Sam, Lukas and Hannes during their season prep. We followed them over the kickers and into the skate hall." },
+      { layout: "wide", photos: ["https://youtu.be/IXBIScu3sgQ"], title: "Meet the team", text: "The Austrian freestyle team in its own film, on YouTube." },
+      { layout: "quote", photos: ["assets/img/eltony-03.webp", "assets/img/eltony-04.webp"], quote: "Our followcam landed the biggest air of the day. By accident." },
+      { layout: "trio", photos: ["assets/video/eltony-double-9x16.mp4", "assets/video/eltony-freedom-9x16.mp4", "assets/video/eltony-yogic-9x16.mp4"], title: "Best Mates", text: "Three portraits, one can of mate each. Adi from X-Double in Innsbruck, Luca and Fabio from Freedom Skateshop and Lina and Judy from Yogic Hive, both in Vienna." },
+      { layout: "cover", photos: ["assets/img/eltony-05.webp", "assets/img/eltony-06.webp", "assets/img/eltony-07.webp"], title: "Crazy enough", text: "One opened a snowboard shop next to his studies, in 1996. Two took over a skate shop and painted it in the dark, because there was no power for a week. Two turned a sold-out yoga rave into a studio." },
+      { layout: "end", photos: ["assets/img/eltony-08.webp"], text: "Trust the madness." }
+    ]
   },
   {
     slug: "kohla-corse",

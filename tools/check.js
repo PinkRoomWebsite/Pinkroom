@@ -9,7 +9,7 @@ const fs = require("fs");
 const path = require("path");
 
 const BASE = (process.env.BASE || "http://localhost:8000").replace(/\/$/, "");
-const PAGES = ["index.html", "project.html#untouched-height", "project.html#heimat", "project.html#red-bull-bora-hansgrohe", "project.html#zwicker", "project.html#pas-normal", "project.html#schoeffel-dna", "project.html#ogso", "project.html#contour", "project.html#season-notes", "project.html#kohla-corse", "project.html#stoneman", "imprint.html", "privacy.html", "contact.html"];
+const PAGES = ["index.html", "project.html#untouched-height", "project.html#heimat", "project.html#red-bull-bora-hansgrohe", "project.html#zwicker", "project.html#pas-normal", "project.html#schoeffel-dna", "project.html#ogso", "project.html#contour", "project.html#el-tony", "project.html#season-notes", "project.html#kohla-corse", "project.html#stoneman", "imprint.html", "privacy.html", "contact.html"];
 const SIZES = [ // width, height, touch
   [320, 640, 1], [360, 780, 1], [375, 667, 1], [390, 844, 1], [414, 896, 1], [430, 932, 1], [600, 960, 1],
   [768, 1024, 1], [820, 1180, 1], [1024, 1366, 1], [1280, 800], [1440, 900], [1600, 900], [1920, 1080], [2560, 1440],
@@ -107,7 +107,7 @@ async function open(ctx, url, where) {
   if (await pg.evaluate(() => !!document.activeElement.closest(".clock__list"))) fail("desktop", "closed clock list is focusable");
   await pg.goto(`${BASE}/project.html#el-tony`);
   await pg.waitForTimeout(800);
-  if (!await pg.locator(".p-film__note").isVisible()) fail("desktop", "no YouTube note under the film");
+  if (!await pg.locator(".embed figcaption").isVisible()) fail("desktop", "no YouTube note under the film");
   await pg.close();
 
   // the postcard: nothing leaves while something is missing, then the note arrives with its picture

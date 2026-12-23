@@ -405,25 +405,19 @@ html::-webkit-scrollbar { display: none; }
 
 /* ---------- Project detail page ---------- */
 /* the film or cover photo fills the first screen */
-.p-hero, .p-film__player, .p-film .facade { position: relative; height: 100svh; overflow: hidden; }
+.p-hero, .p-film__player { position: relative; height: 100svh; overflow: hidden; }
 .p-hero img, .p-hero video { width: 100%; height: 100%; object-fit: cover; transform: scale(var(--ps, 1.1)); }
 /* a soft shade at the top keeps the white bar readable */
-.p-hero::after, .p-film__player::after, .p-film .facade::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(0,0,0,.4), transparent 130px); }
+.p-hero::after, .p-film__player::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(0,0,0,.4), transparent 130px); }
 /* the bar is white while it lies on the photo */
 body:not(.menu-open):has(.p-hero, .p-film) .bar:not(.is-solid) { color: #fff; }
 body:not(.menu-open):has(.p-hero, .p-film) .bar:not(.is-solid) .bar__mark { background: #fff; }
-.p-film .facade { display: block; width: 100%; }
-.p-film iframe { display: block; width: min(100%, 100svh * 16 / 9); margin: 0 auto; aspect-ratio: 16 / 9; border: 0; }
-.p-film .facade img, .p-film .facade video { width: 100%; height: 100%; object-fit: cover; opacity: .85; transform: scale(1.03); transition: transform 1.4s var(--ease), opacity .4s; }
-.p-film .facade:hover img, .p-film .facade:hover video { transform: scale(1.06); opacity: 1; }
 .clip { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
 .clip:has(video[src*="-4x3"]) { aspect-ratio: 4 / 3; } /* films in 4:3 keep their frame, see Contour */
+.clip:has(video[src*="-9x16"]) { aspect-ratio: 9 / 16; } /* upright reels, see El Tony */
 .p-film__player video, .clip video { width: 100%; height: 100%; object-fit: cover; transform: scale(1.01); } /* a touch larger than its box, so no edge shows */
 .p-stills { margin: 10px var(--pad) 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
 .p-stills img { width: 100%; height: auto; }
-.p-film__note { margin: 10px var(--pad) 0; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); }
-.p-film__note a { display: inline-block; padding: 6px 0; margin: -6px 0; color: var(--ink-2); }
-.p-film__note a:hover { color: var(--pink-text); }
 .p-info { row-gap: var(--gap); padding: clamp(60px, 12vh, 140px) var(--pad); }
 .p-facts { grid-column: 1 / 4; }
 .p-facts h1 { margin: 0 0 .6em; font: 800 var(--t2)/.92 var(--sans); font-stretch: var(--wide, 100%); letter-spacing: -.04em; text-wrap: balance; }
@@ -477,6 +471,13 @@ body:not(.menu-open):has(.p-hero, .p-film) .bar:not(.is-solid) .bar__mark { back
 .spread--cover .spread__text { grid-area: 1 / 7 / 2 / 10; }
 .spread--cover > :nth-child(2) { grid-area: 2 / 7 / 3 / 10; align-self: end; }
 .spread--cover > :nth-child(3) { grid-area: 2 / 10 / 3 / 13; align-self: end; }
+/* a film from YouTube in a spread */
+.embed__open, .embed iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; overflow: hidden; }
+.embed__open img { height: 100%; object-fit: cover; transition: transform 1.4s var(--ease); }
+.embed__open:hover img { transform: scale(1.03); }
+.embed figcaption { margin: 10px var(--pad) 0 0; font-size: var(--t5); text-transform: uppercase; letter-spacing: .06em; color: var(--mute); }
+.embed a { display: inline-block; padding: 6px 0; margin: -6px 0; color: var(--ink-2); }
+.embed a:hover { color: var(--pink-text); }
 /* text and three clips in a row */
 .spread--trio .spread__text { grid-area: 1 / 1 / 2 / 4; }
 .spread--trio > :nth-child(1) { grid-area: 1 / 4 / 2 / 7; }
@@ -658,6 +659,7 @@ body.dare .grain { opacity: .14; }
   .spread--steps.spread > :nth-child(2), .spread--quote.spread > :nth-child(2), .spread--cover.spread > :nth-child(3) { grid-column: 4 / -1; }
   .spread--cover .spread__text { order: 1; } .spread--cover > :nth-child(1) { order: 0; } .spread--cover > :nth-child(2), .spread--cover > :nth-child(3) { order: 2; }
   .spread--trio .spread__text { order: -1; }
+  .clip:has(video[src*="-9x16"]) { width: min(100%, 48svh); } /* a whole reel fits on the screen */
   .spread--end.spread figure { grid-column: 2 / 6; }
   .p-gallery > figure:nth-child(n) { grid-column: 1 / -1; margin-top: 0; }
   .alti { display: none; }
