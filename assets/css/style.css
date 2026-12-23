@@ -537,11 +537,12 @@ body:not(.menu-open):has(.p-hero, .p-film) .bar:not(.is-solid) .bar__mark { back
 .card__note { display: grid; grid-template-rows: 1fr auto; }
 .card__pad { position: relative; min-height: 340px; }
 .card__pad canvas, .card__pad textarea { position: absolute; inset: 0; width: 100%; height: 100%; }
-.card__pad canvas { touch-action: none; user-select: none; -webkit-user-select: none; }
+.card__pad canvas { z-index: 1; touch-action: none; user-select: none; -webkit-user-select: none; }
 .card__pad textarea { padding: var(--pad); border: 0; border-radius: 0; resize: none; outline: 0; background: none; color: var(--ink); font: 400 var(--t3)/1.45 var(--mono); }
 .card__hint { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; pointer-events: none; font-size: var(--t2); color: var(--mute); opacity: .55; transition: opacity .4s; }
-.card.has-ink .card__hint, .card.is-typing .card__hint { opacity: 0; }
-.card.is-typing canvas, .card.is-typing .card__draw { visibility: hidden; }
+.card:is(.has-ink, .is-typing, :has(textarea:not(:placeholder-shown))) .card__hint { opacity: 0; }
+.card.is-typing canvas { pointer-events: none; }
+.card.is-typing .card__draw { visibility: hidden; }
 .card__tools, .card__draw { display: flex; align-items: center; gap: 18px; }
 .card__tools { justify-content: space-between; padding: 14px var(--pad); }
 .card__tools button { min-height: 28px; }

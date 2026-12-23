@@ -124,6 +124,16 @@ async function open(ctx, url, where) {
   await pg.mouse.down();
   await pg.mouse.move(pad.x + 300, pad.y + 200, { steps: 20 });
   await pg.mouse.up();
+  await pg.locator("[data-mode]").click();
+  await pg.keyboard.type("Typed words");
+  await pg.locator("[data-mode]").click();
+  if (!await pg.locator("[name=message]").isVisible()) fail("postcard", "typed words disappear while drawing");
+  await pg.mouse.move(pad.x + 40, pad.y + 60);
+  await pg.mouse.down();
+  await pg.mouse.move(pad.x + 260, pad.y + 60, { steps: 10 });
+  await pg.mouse.up();
+  await pg.locator("[data-undo]").click();
+  if (await pg.locator("[data-undo]").isDisabled()) fail("postcard", "the pen does not draw over typed words");
   await pg.locator("[name=name]").fill("Test");
   await pg.locator("[name=email]").fill("not an address");
   await pg.locator("[data-send]").click();
@@ -131,7 +141,7 @@ async function open(ctx, url, where) {
   await pg.locator("[name=email]").fill("test@example.com");
   await pg.locator("[data-send]").click();
   await pg.waitForTimeout(3500);
-  if (!sent || !/name="note"; filename="pink-room-note.png"/.test(sent) || !sent.includes("test@example.com")) fail("postcard", "note or sender did not arrive");
+  if (!sent || !/name="note"; filename="pink-room-note.png"/.test(sent) || !sent.includes("test@example.com") || !sent.includes("Typed words")) fail("postcard", "note or sender did not arrive");
   if (!/Thank you/.test(await pg.locator("[data-status]").textContent())) fail("postcard", "no thank you after sending");
   await pg.close();
   await desk.close();

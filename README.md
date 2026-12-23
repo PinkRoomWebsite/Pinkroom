@@ -135,9 +135,9 @@ node tools/check.js
 
 ## The postcard (contact page)
 
-Visitors draw or type a note, add name, company and email, and press "Send note". `PR_NOTE` at the end of `data.js` says where it goes:
+Visitors draw or type a note (or both on the same card), add name, company and email, and press "Send note". `PR_NOTE` at the end of `data.js` says where it goes:
 
-- `endpoint` set: the note is sent there in the background as a multipart form (`name`, `company`, `email`, and either `note`, a PNG, or `message`). Any form service or small server function that accepts files and answers with 200 works. If it runs on another domain, add that domain to `connect-src` in `_headers`.
+- `endpoint` set: the note is sent there in the background as a multipart form (`name`, `company`, `email`, `message` with the typed words, and `note`, a PNG of the whole card, if something was drawn). Any form service or small server function that accepts files and answers with 200 works. If it runs on another domain, add that domain to `connect-src` in `_headers`.
 - `endpoint` empty (now): the picture is saved to the visitor's downloads and their mail program opens with everything filled in; they attach the picture themselves. Meant as a stopgap until the hosting is decided.
 
 Before going live, name the service in `privacy.html` (section "Handwritten notes").
