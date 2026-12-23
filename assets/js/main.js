@@ -17,7 +17,8 @@
   // <img> that lets phones and small tiles load the 800 px copy
   const pic = (src, alt, sizes, cls = "") => `<img${cls ? ` class="${cls}"` : ""} src="${esc(src)}" srcset="${esc(small(src))} 800w, ${esc(src)} 1600w" sizes="${sizes}" alt="${esc(alt)}" loading="lazy">`;
   const isClip = src => src.endsWith(".mp4");
-  const photosOf = p => p.story ? p.story.flatMap(s => s.photos).filter(src => !isClip(src)) : p.gallery || [];
+  const isYoutube = src => src.startsWith("https://youtu.be/");
+  const photosOf = p => p.story ? p.story.flatMap(s => s.photos).filter(src => !isClip(src) && !isYoutube(src)) : p.gallery || [];
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -120,7 +121,7 @@
     document.addEventListener("mouseover", e => {
       const on = sel => !!e.target.closest(sel);
       cur.classList.toggle("is-link", on("[data-cursor], a, button"));
-      cur.classList.toggle("is-film", on(".reel__frame, .p-film__player, .facade, .clip") || (on(".bar:not(.is-solid)") && !!$(".p-film")));
+      cur.classList.toggle("is-film", on(".reel__frame, .p-film__player, .embed__open, .clip") || (on(".bar:not(.is-solid)") && !!$(".p-film")));
       cur.classList.toggle("is-pen", on("[data-pen]"));   // the pen on the contact page follows without gliding
       cur.classList.toggle("is-text", on("input, textarea")); // fields show the usual text cursor
       if (e.target.tagName === "IFRAME") cur.classList.add("is-hidden"); // YouTube shows its own cursor
@@ -538,10 +539,20 @@
 
     const figure = (src, name, sizes, over = "") => `<figure class="rv">${pic(src, name, sizes)}${over && `<p class="spread__over">${esc(over)}</p>`}</figure>`;
 
+    // a film on YouTube: our own picture first, the player loads only after a click
+    const youtube = (src, cover) => `
+      <figure class="embed rv">
+        <button class="embed__open" type="button" data-youtube="${esc(src.split("/").pop())}" data-cursor="link" aria-label="Play the film from YouTube"><img src="${esc(cover)}" alt="" loading="lazy"></button>
+        <figcaption>A click on the picture loads the film from YouTube (Google). <a href="privacy.html#youtube">Privacy</a> · <a href="${esc(src)}" target="_blank" rel="noopener">Open on YouTube ↗</a></figcaption>
+      </figure>`;
+    const playYoutube = btn => btn.addEventListener("click", () => {
+      btn.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(btn.dataset.youtube)}?autoplay=1&rel=0&modestbranding=1" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="Film on YouTube"></iframe>`;
+    });
+
     // one magazine spread; where photos and text sit is up to its layout in style.css
-    const spread = (s, name) => `
+    const spread = (s, name, cover) => `
       <section class="spread spread--${esc(s.layout)}">
-        ${s.photos.map((src, i) => isClip(src) ? clip(src) : figure(src, name, `(max-width: 820px) 100vw, ${i ? 33 : 66}vw`, i ? "" : s.over)).join("")}
+        ${s.photos.map((src, i) => isClip(src) ? clip(src) : isYoutube(src) ? youtube(src, cover) : figure(src, name, `(max-width: 820px) 100vw, ${i ? 33 : 66}vw`, i ? "" : s.over)).join("")}
         ${s.quote ? `<p class="spread__quote fade">${esc(s.quote)}</p>` : ""}
         ${s.text ? `<div class="spread__text fade">${s.title ? `<h2>${esc(s.title)}</h2>` : ""}<p>${esc(s.text)}</p></div>` : ""}
       </section>`;
@@ -552,13 +563,6 @@
         <section class="p-film">
           <div class="p-film__player">${player(p.film, p.poster, reduce ? 'preload="none"' : "autoplay")}</div>
           ${p.stills ? `<div class="p-stills">${p.stills.map(src => `<img src="${esc(src)}" alt="Still from the film" width="640" height="360">`).join("")}</div>` : ""}
-        </section>`;
-      if (p.youtube) return `
-        <section class="p-film">
-          <button class="facade" type="button" data-yt="${esc(p.youtube)}" data-cursor="link" aria-label="Play the film">
-            <img src="${esc(p.cover)}" alt="">
-          </button>
-          <p class="p-film__note">A click on the picture loads the film from YouTube (Google). <a href="privacy.html#youtube">Privacy</a> · <a href="https://youtu.be/${esc(p.youtube)}" target="_blank" rel="noopener">Open on YouTube ↗</a></p>
         </section>`;
       if (!p.cover) return "";
       return `
@@ -592,15 +596,13 @@
             <div class="p-text__cols">${p.text.map(t => `<p>${esc(t)}</p>`).join("")}</div>
           </div>
         </section>
-        ${p.story ? p.story.map(s => spread(s, name)).join("")
+        ${p.story ? p.story.map(s => spread(s, name, p.cover)).join("")
           : `<section class="p-gallery">${gallery.map(g => figure(g, name, "(max-width: 820px) 100vw, 50vw")).join("")}</section>`}`;
 
-      const film = $(".p-film__player", main), facade = $(".facade", main);
+      const film = $(".p-film__player", main);
       film && filmPlayer(film, "Film");
       $$(".clip", main).forEach((box, i) => { filmPlayer(box, `Clip ${i + 1}`); clipIo.observe($("video", box)); });
-      facade && facade.addEventListener("click", () => {
-        facade.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(p.youtube)}?autoplay=1&rel=0&modestbranding=1" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(p.title)}"></iframe>`;
-      });
+      $$("[data-youtube]", main).forEach(playYoutube);
       return main;
     };
 

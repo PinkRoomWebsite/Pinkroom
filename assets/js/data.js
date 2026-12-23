@@ -184,6 +184,12 @@ window.PR_PROJECTS = [
     location: "Julian Alps, Slovenia & Salzburg",
     featured: true,
     cover: "assets/img/schoeffel-cover.webp",
+    film: "assets/video/schoeffel-film.mp4",
+    poster: "assets/img/schoeffel-film-poster.jpg",
+    stills: [
+      "assets/img/schoeffel-still-01.webp", "assets/img/schoeffel-still-02.webp", "assets/img/schoeffel-still-03.webp", "assets/img/schoeffel-still-04.webp",
+      "assets/img/schoeffel-still-05.webp", "assets/img/schoeffel-still-06.webp", "assets/img/schoeffel-still-07.webp", "assets/img/schoeffel-still-08.webp"
+    ],
     services: ["Concept", "Creative Production", "Photography", "Film"],
     intro: "A trekking campaign that feels young, casual and real.",
     text: [
@@ -197,8 +203,10 @@ window.PR_PROJECTS = [
       { layout: "steps", photos: ["assets/img/schoeffel-04.webp", "assets/img/schoeffel-05.webp"], title: "Knee-deep", text: "Off the path the grass takes over. The camera stays low and goes along." },
       { layout: "wide-left", photos: ["assets/img/schoeffel-06.webp"], title: "A clear minute", text: "Then the clouds open and the mountain behind shows up after all." },
       { layout: "quote", photos: ["assets/img/schoeffel-07.webp", "assets/img/schoeffel-08.webp"], quote: "Turn your head." },
+      { layout: "wide", photos: ["assets/video/schoeffel-trailer.mp4"], title: "The trailer", text: "Twenty seconds of the trek. Puddles, a map by headlamp and a group hug on the ridge." },
       { layout: "lead", photos: ["assets/img/schoeffel-09.webp", "assets/img/schoeffel-10.webp"], title: "Concrete counts too", text: "The same idea, down in town. Grey walls, a staircase and jackets that work without a summit." },
       { layout: "steps", photos: ["assets/img/schoeffel-11.webp", "assets/img/schoeffel-12.webp"], title: "Rock and reed", text: "Two quiet portraits. Nobody is climbing anything, and that is fine." },
+      { layout: "wide-left", photos: ["assets/video/schoeffel-short.mp4"], title: "The short one", text: "Twenty-five seconds about the clothes. Hood up, zip closed, out into the wet grass." },
       { layout: "cover", photos: ["assets/img/schoeffel-13.webp", "assets/img/schoeffel-14.webp", "assets/img/schoeffel-15.webp"], over: "Look up.", title: "Hard light", text: "Orange against almost black. Everything that is not needed disappears." },
       { layout: "wide", photos: ["assets/img/schoeffel-16.webp"], title: "Close again", text: "Wind in the hair, collar up, and the green valley out of focus." },
       { layout: "end", photos: ["assets/img/schoeffel-17.webp"], text: "And then, a rainbow." }
@@ -271,18 +279,30 @@ window.PR_PROJECTS = [
     title: "Trust Our Madness",
     type: "Social Media, Lead Agency",
     year: "2026",
-    location: "Kitzsteinhorn & Stubai Glacier",
+    location: "Kitzsteinhorn, Stubai, Innsbruck & Vienna",
     featured: true,
     cover: "assets/img/eltony-cover.jpg",
-    youtube: "IXBIScu3sgQ", // The Austrian Freestyle Team
+    film: "assets/video/eltony-film.mp4", // Freeski Action Austria
+    poster: "assets/img/eltony-film-poster.jpg",
+    stills: [
+      "assets/img/eltony-still-01.webp", "assets/img/eltony-still-02.webp", "assets/img/eltony-still-03.webp", "assets/img/eltony-still-04.webp",
+      "assets/img/eltony-still-05.webp", "assets/img/eltony-still-06.webp", "assets/img/eltony-still-07.webp", "assets/img/eltony-still-08.webp"
+    ],
     services: ["Social Media", "Concept", "Film", "Photography"],
     intro: "Lead agency for all of El Tony Mate's social media.",
     text: [
-      "We run the complete social media for El Tony Mate as lead agency. More pieces are on the way. [TBC]",
-      "It started with this: the Swiss brand El Tony is expanding into Austria and asked us to introduce its Austrian freeski team: Sam, Lukas and Hannes. The main piece is a personal, approachable 5 to 8 minute vlog, plus a social trailer, an action-only edit and a set of campaign stills.",
-      "Two days during the athletes' season prep. Fun fact: our followcam specialist Philipp Traunmüller accidentally landed the biggest air of the day."
+      "El Tony is a Swiss mate brand on its way into Austria. We run its complete social media, from the idea to the finished reel.",
+      "It started in the snow, with the Austrian freeski team. Then came Best Mates, a series about people who did something everyone else called crazy."
     ],
-    gallery: ["assets/img/eltony-cover.jpg"]
+    // The texts are drafts and need to be checked by the team. Names and stories come from the films.
+    story: [
+      { layout: "lead", photos: ["assets/img/eltony-01.webp", "assets/img/eltony-02.webp"], title: "Two days of air", text: "Sam, Lukas and Hannes during their season prep. We followed them over the kickers and into the skate hall." },
+      { layout: "wide", photos: ["https://youtu.be/IXBIScu3sgQ"], title: "Meet the team", text: "The Austrian freestyle team in its own film, on YouTube." },
+      { layout: "quote", photos: ["assets/img/eltony-03.webp", "assets/img/eltony-04.webp"], quote: "Our followcam landed the biggest air of the day. By accident." },
+      { layout: "trio", photos: ["assets/video/eltony-double-9x16.mp4", "assets/video/eltony-freedom-9x16.mp4", "assets/video/eltony-yogic-9x16.mp4"], title: "Best Mates", text: "Three portraits, one can of mate each. Adi from X-Double in Innsbruck, Luca and Fabio from Freedom Skateshop and Lina and Judy from Yogic Hive, both in Vienna." },
+      { layout: "cover", photos: ["assets/img/eltony-05.webp", "assets/img/eltony-06.webp", "assets/img/eltony-07.webp"], title: "Crazy enough", text: "One opened a snowboard shop next to his studies, in 1996. Two took over a skate shop and painted it in the dark, because there was no power for a week. Two turned a sold-out yoga rave into a studio." },
+      { layout: "end", photos: ["assets/img/eltony-08.webp"], text: "Trust the madness." }
+    ]
   },
   {
     slug: "kohla-corse",
@@ -416,6 +436,6 @@ window.PR_CITIES = [
 ];
 
 /* The postcard on contact.html.
-   endpoint: address that receives the note (POST, multipart form: name, company, email, message or the picture `note`).
+   endpoint: address that receives the note (POST, multipart form: name, company, email, the typed `message` and, if something was drawn, the picture `note`).
    While it is empty, the note is saved as a picture and the visitor's own mail program opens. */
 window.PR_NOTE = { endpoint: "", email: "contact@pinkroom-collective.com" };

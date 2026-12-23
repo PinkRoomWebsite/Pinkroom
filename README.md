@@ -25,6 +25,7 @@ Any static file server works (`npx serve`, VS Code Live Server, …). Opening `i
 ├── _headers              Security headers incl. Content-Security-Policy (Netlify / Cloudflare Pages format)
 ├── robots.txt
 ├── favicon.svg, apple-touch-icon.png
+├── tools/stamp.py        Draws the cloth stamp of the contact page (assets/img/stamp.webp)
 ├── tools/check.js        Automatic check of all pages at 21 screen sizes (see "Checking the site")
 └── assets/
     ├── css/style.css     All styles. Colours, fonts and spacing are variables at the top (:root)
@@ -45,13 +46,13 @@ Everything you normally want to change is in **`assets/js/data.js`**:
 
 - **Projects**: one block per project. The order in the file is the order on the site.
   `featured: true` puts a project into the grid view; every project appears in the index.
-  `youtube: "VIDEO_ID"` opens the detail page with the film from YouTube.
   `film: "assets/video/name.mp4"` + `poster` plays our own file instead, muted until clicked. Phones load `name-sm.mp4` (720p).
   `stills: ["a.webp", …]` shows small frames under the film. Export them as 640 px WebP.
   `story` (instead of `gallery`) lays the page out like a magazine, one entry per spread:
   `{ layout, photos, title, text, quote, over }`. The layouts (`lead`, `wide`, `wide-left`, `steps`, `quote`, `cover`, `trio`, `end`) are explained in `style.css`; see Raiden for an example.
   `photos` can also hold clips (`assets/video/name.mp4`, with `name-sm.mp4` and `assets/img/name-poster.jpg`). They run muted while on screen, a click turns the sound on. See Heimat.
-  A clip in 4:3 has `-4x3` in its name (`name-4x3.mp4`), so it is shown uncropped. See Contour.
+  A clip in 4:3 has `-4x3` in its name (`name-4x3.mp4`), so it is shown uncropped. See Contour. Upright reels have `-9x16`.
+  A film on YouTube goes in as its link (`https://youtu.be/VIDEO_ID`). It shows the project cover and loads only after a click. See El Tony.
   `credits: { Photographer: "Name" }` adds lines to the project info, for people outside the crew.
   `next: "slug"` picks the project that opens from the bottom of the page. Without it, the next one in the list follows.
   Text marked `[TBC]` is a draft and still needs to be written by the team.
@@ -137,9 +138,9 @@ node tools/check.js
 
 ## The postcard (contact page)
 
-Visitors draw or type a note, add name, company and email, and press "Send note". `PR_NOTE` at the end of `data.js` says where it goes:
+Visitors draw or type a note (or both on the same card), add name, company and email, and press "Send note". `PR_NOTE` at the end of `data.js` says where it goes:
 
-- `endpoint` set: the note is sent there in the background as a multipart form (`name`, `company`, `email`, and either `note`, a PNG, or `message`). Any form service or small server function that accepts files and answers with 200 works. If it runs on another domain, add that domain to `connect-src` in `_headers`.
+- `endpoint` set: the note is sent there in the background as a multipart form (`name`, `company`, `email`, `message` with the typed words, and `note`, a PNG of the whole card, if something was drawn). Any form service or small server function that accepts files and answers with 200 works. If it runs on another domain, add that domain to `connect-src` in `_headers`.
 - `endpoint` empty (now): the picture is saved to the visitor's downloads and their mail program opens with everything filled in; they attach the picture themselves. Meant as a stopgap until the hosting is decided.
 
 Before going live, name the service in `privacy.html` (section "Handwritten notes").
