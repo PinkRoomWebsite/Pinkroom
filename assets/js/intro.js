@@ -8,7 +8,8 @@
 (() => {
   const intro = document.querySelector(".intro");
   const FILMS = { wide: { src: "assets/video/intro.mp4", w: 1280, h: 720 }, tall: { src: "assets/video/intro-phone.mp4", w: 720, h: 1280 } };
-  const LOGO_AT = 1.70;   // seconds: the cake has become the flat mark
+  const LOGO_AT = 2.24;   // seconds: the cake has become the flat mark
+  const HOLD = 500;       // ms: the finished logo stands still
   const PATIENCE = 2500;  // ms: on a slow connection go on without the film
 
   const read = (area, key) => { try { return window[area].getItem(key); } catch (e) { return null; } };
@@ -20,7 +21,7 @@
 
   const film = innerWidth < innerHeight ? FILMS.tall : FILMS.wide;
   const video = intro.querySelector("video");
-  const [paper, logo, mark, ...name] = intro.querySelectorAll(".intro__paper, .intro__logo, .intro__logo i");
+  const [ground, logo, mark, ...name] = intro.querySelectorAll(".intro__ground, .intro__logo, .intro__logo i");
   const fit = () => intro.style.setProperty("--s", Math.max(innerWidth / film.w, innerHeight / film.h));
   const wait = ms => new Promise(done => setTimeout(done, ms));
   const play = (el, frames, duration, easing = "ease-out", delay = 0) => el.animate(frames, { duration, easing, delay, fill: "both" }).finished;
@@ -50,19 +51,18 @@
     video.src = film.src;
   });
 
-  // One movement: the logo starts to come closer the moment it stands, slowly at first, then rushes past
+  // White logo on the cake's pink: it stands for a moment, then comes closer, slowly at first, and rushes past
   const showLogo = async () => {
     intro.classList.add("is-logo");
-    play(paper, { opacity: [0, 1] }, 80);
+    play(ground, { opacity: [0, 1] }, 80);
     play(mark, { opacity: [0, 1] }, 80);
-    name.forEach(el => play(el, { opacity: [0, 1] }, 240));
-    const flight = play(logo, { transform: ["scale(.25)", "scale(3.5)"] }, 950, "cubic-bezier(.6, .04, .9, .35)");
-    play(logo, { opacity: [1, 0] }, 330, "ease-in", 620);
-    await wait(420);
-    video.remove(); // the paper covers it by now and is about to fade
-    play(paper, { opacity: [1, 0] }, 430, "ease-in", 80);
-    setTimeout(reveal, 200);
-    await flight;
+    await Promise.all(name.map(el => play(el, { opacity: [0, 1] }, 200)));
+    await wait(HOLD);
+    video.remove(); // the pink ground covers it by now and is about to fade
+    setTimeout(reveal, 450);
+    play(ground, { opacity: [1, 0] }, 430, "ease-in", 330);
+    play(logo, { opacity: [1, 0] }, 280, "ease-in", 570);
+    await play(logo, { transform: ["scale(.25)", "scale(3.5)"] }, 850, "cubic-bezier(.6, .04, .9, .35)");
   };
 
   fit();

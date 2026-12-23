@@ -118,7 +118,7 @@ async function open(ctx, url, where, intro = false) {
     pg = await open(first, "index.html", "intro", true);
     if (!await pg.locator(".intro").count()) fail("intro", "does not show on the first visit");
     if (skip) await pg.mouse.click(600, 400);
-    await pg.waitForTimeout(skip ? 100 : 4500);
+    await pg.waitForTimeout(skip ? 100 : 5500);
     if (await pg.locator(".intro").count()) fail("intro", skip ? "a click does not skip it" : "does not clear itself");
     if (!await pg.evaluate(() => document.body.classList.contains("is-loaded"))) fail("intro", "page is not revealed");
     await pg.reload();
