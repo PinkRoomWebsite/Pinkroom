@@ -76,6 +76,39 @@ window.PR_PROJECTS = [
     ]
   },
   {
+    slug: "red-bull-bora-hansgrohe",
+    client: "Red Bull Bora Hansgrohe",
+    title: "Fastest Kit Launch",
+    type: "Kit Launch Film",
+    year: "2026",
+    location: "Mallorca, Spain",
+    featured: true,
+    cover: "assets/img/bora-cover.webp",
+    film: "assets/video/bora-film.mp4",
+    poster: "assets/img/bora-film-poster.jpg",
+    stills: [
+      "assets/img/bora-still-01.webp", "assets/img/bora-still-02.webp", "assets/img/bora-still-03.webp", "assets/img/bora-still-04.webp",
+      "assets/img/bora-still-05.webp", "assets/img/bora-still-06.webp", "assets/img/bora-still-07.webp", "assets/img/bora-still-08.webp"
+    ],
+    services: ["Edit"],
+    credits: { Production: "3MPG" },
+    intro: "Edited within 8 hours after the shoot.",
+    text: [
+      "The 2026 kit launch for Red Bull Bora Hansgrohe, filmed on the mountain roads of Mallorca. One rider, one rally car, one road.",
+      "3MPG produced the film. We did the edit."
+    ],
+    // The texts are drafts and need to be checked by the team.
+    story: [
+      { layout: "lead", photos: ["assets/img/bora-01.webp", "assets/img/bora-02.webp"], title: "The new kit", text: "Blue, white and a lot of sun. The camera starts at the front wheel and works its way up." },
+      { layout: "wide", photos: ["assets/img/bora-03.webp"], title: "Two ways down", text: "A road bike and a rally car take the same bend. The whole film is built on that." },
+      { layout: "steps", photos: ["assets/img/bora-04.webp", "assets/img/bora-05.webp"], title: "Inside, outside", text: "Hands, pedals and a helmet on one side, wind and tarmac on the other. The edit jumps between the two." },
+      { layout: "cover", photos: ["assets/img/bora-06.webp", "assets/img/bora-07.webp", "assets/img/bora-08.webp"], over: "Mallorca.", title: "One road", text: "Seen from above, from the bonnet and through a stone arch." },
+      { layout: "quote", photos: ["assets/img/bora-10.webp", "assets/img/bora-11.webp"], quote: "8 hours for 40 seconds." },
+      { layout: "wide-left", photos: ["assets/img/bora-09.webp"], title: "Low and fast", text: "The rider leans in, the background turns into stripes." },
+      { layout: "end", photos: ["assets/img/bora-12.webp"], text: "Through the arch and gone." }
+    ]
+  },
+  {
     slug: "schoeffel-dna",
     client: "Schöffel",
     title: "The All New Schöffel DNA",
