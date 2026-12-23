@@ -26,12 +26,14 @@ Any static file server works (`npx serve`, VS Code Live Server, …). Opening `i
 ├── robots.txt
 ├── favicon.svg, apple-touch-icon.png
 ├── tools/stamp.py        Draws the cloth stamp of the contact page (assets/img/stamp.webp)
+├── tools/spray.py        Draws the pink spray behind the statement (assets/img/spray.webp, spray-tall.webp)
 ├── tools/check.js        Automatic check of all pages at 21 screen sizes (see "Checking the site")
 └── assets/
     ├── css/style.css     All styles. Colours, fonts and spacing are variables at the top (:root)
     ├── js/data.js        ← CONTENT: projects, team, clock cities. Edit texts here
     ├── js/main.js        Interactions (cursor, clock, altimeter, showreel, index, easter eggs)
     ├── js/dare.js        The floating "We dare." (weight, spin, starling flock). Tuning values in CONFIG
+    ├── js/grains.js      The logo made of loose grains above the footer. Tuning values in CONFIG
     ├── js/contact.js     The postcard: pen, undo, sending
     ├── fonts/            Self-hosted webfonts (woff2)
     ├── img/              Web-optimised photos (max 1600–2200 px, JPEG q78)

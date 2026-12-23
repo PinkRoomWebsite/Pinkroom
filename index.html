@@ -96,6 +96,7 @@
 
     <!-- STATEMENT -->
     <section class="statement" aria-label="Who we are">
+      <div class="statement__spray" aria-hidden="true"></div>
       <p class="label mute">(About)</p>
       <div class="statement__text" data-words>
         <p class="statement__lead">Good ideas should make you a little <b>nervous</b>. When everything is possible, everything can end up looking the same. So you have to <b>dare</b>. That’s where we come in.</p>
@@ -189,7 +190,8 @@
         <p class="foot__press label">Press me</p>
         <button class="foot__dare script" type="button" data-game data-cursor aria-label="Do you dare? Press me: starts a hidden paper plane game">Do you dare?</button>
       </div>
-      <a class="foot__mark" href="#top" data-cursor="link" aria-label="Back to top" data-top></a>
+      <!-- the logo as loose pink grains: see assets/js/grains.js -->
+      <a class="foot__mark" href="#top" data-cursor="link" aria-label="Back to top" data-top><canvas aria-hidden="true" data-grains="assets/logo/mark.svg"></canvas></a>
     </div>
     <div class="foot__cols">
       <p>Pink Room<br><span class="mute">Production House</span></p>
@@ -209,5 +211,6 @@
   <script src="assets/js/data.js"></script>
   <script src="assets/js/main.js"></script>
   <script src="assets/js/dare.js"></script>
+  <script src="assets/js/grains.js"></script>
 </body>
 </html>

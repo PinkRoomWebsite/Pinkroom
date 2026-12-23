@@ -243,7 +243,11 @@ body.menu-open .bar__menu { display: block; }
 
 /* ---------- Statement ---------- */
 .statement { align-items: baseline; padding: clamp(70px, 12vh, 150px) var(--pad); row-gap: var(--gap); }
-.statement .label { grid-column: 1 / 3; margin: 0; }
+.statement .label { grid-column: 1 / 3; margin: 0; color: var(--ink); }
+/* pink spray paint under the words (pictures made by tools/spray.py) */
+.statement { position: relative; }
+.statement > :not(.statement__spray) { position: relative; }
+.statement__spray { position: absolute; inset: 0; background: url("../img/spray.webp") center/100% 100% no-repeat; pointer-events: none; }
 /* the thought, and below it the two ways in, side by side */
 .statement__text { grid-column: 3 / -1; display: grid; grid-template-columns: subgrid; row-gap: clamp(36px, 6vh, 80px); }
 .statement__text p { grid-column: span 5; margin: 0; font-size: var(--t3); line-height: 1.3; text-wrap: balance; }
@@ -385,7 +389,7 @@ html::-webkit-scrollbar { display: none; }
 .team:hover .team__row:not(:hover) .name { color: var(--mute); }
 
 /* ---------- Footer ---------- */
-.foot { margin-top: clamp(120px, 20vh, 240px); padding: 0 var(--pad) var(--pad); border-top: 1px solid var(--line); }
+.foot { overflow-x: clip; margin-top: clamp(120px, 20vh, 240px); padding: 0 var(--pad) var(--pad); border-top: 1px solid var(--line); }
 .foot__big { display: flex; flex-wrap: wrap; gap: 24px 8px; justify-content: space-between; align-items: end; padding: clamp(40px, 8vh, 90px) 0; }
 .foot__press { width: max-content; margin: 0 0 .9em max(36px, var(--t1) * .45); transform: translateX(-50%); /* centred over the D */ color: var(--pink-text); animation: blink 2s steps(1) infinite; }
 .foot__dare { font-size: var(--t1); line-height: .8; color: var(--pink); margin: 0; }
@@ -393,8 +397,8 @@ html::-webkit-scrollbar { display: none; }
 .foot__cols p { grid-column: span 3; margin: 0; }
 .foot__cols a:hover { color: var(--pink-text); }
 .foot__cols a { padding: 7px 0; } /* inline padding: 24 px tap height, layout unchanged */
-.foot__mark { flex: none; width: clamp(80px, 12vw, 180px); aspect-ratio: 1; background: var(--ink); -webkit-mask: url("../logo/mark.svg") center/contain no-repeat; mask: url("../logo/mark.svg") center/contain no-repeat; transition: transform 1.2s var(--ease); }
-.foot__mark:hover { transform: rotate(180deg); }
+.foot__mark { position: relative; flex: none; width: clamp(200px, 27vw, 560px); aspect-ratio: 1; }
+.foot__mark canvas { position: absolute; inset: -20%; width: 140%; height: 140%; pointer-events: none; } /* room for grains that fly off */
 
 /* ---------- Page transition curtain ---------- */
 .curtain { position: fixed; inset: 0; z-index: 9400; display: grid; place-items: center; pointer-events: none; background: var(--paper); opacity: 0; transition: opacity .2s ease; }
@@ -518,7 +522,7 @@ body:not(.menu-open):has(.p-hero, .p-film) .bar:not(.is-solid) .bar__mark { back
 .foot__cols a[aria-current] { color: var(--ink); }
 
 /* ---------- Contact: a postcard to write on (assets/js/contact.js) ---------- */
-.contact { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; row-gap: clamp(20px, 3.5vh, 44px); padding: clamp(84px, 12vh, 130px) var(--pad) 0; }
+.contact { overflow-x: clip; min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; row-gap: clamp(20px, 3.5vh, 44px); padding: clamp(84px, 12vh, 130px) var(--pad) 0; }
 .contact h1 { margin: 0; font: 600 var(--t1)/.9 var(--sans); font-stretch: 100%; letter-spacing: -.04em; word-spacing: .08em; text-transform: uppercase; }
 .contact__status { min-height: 3.1em; margin: 0; max-width: 60ch; }
 .contact__status a, .card__send a { text-decoration: underline; text-underline-offset: .2em; }
@@ -576,9 +580,15 @@ body:not(.menu-open):has(.p-hero, .p-film) .bar:not(.is-solid) .bar__mark { back
 .card__postmark { position: absolute; z-index: 1; right: 45%; top: 30%; width: 13ch; aspect-ratio: 1; margin: 0; display: grid; place-content: center; text-align: center; border: 2px solid; border-radius: 50%; outline: 1px solid; outline-offset: -8px; font-size: var(--t5); line-height: 1.3; text-transform: uppercase; opacity: 0; transform: rotate(-14deg) scale(1.6); transition: opacity .15s, transform .25s cubic-bezier(.5, 0, .9, .4); }
 .is-sent .card__postmark { opacity: .85; transform: rotate(-14deg); }
 .card.is-sent { pointer-events: none; animation: card-out 1s 1.1s var(--ease-io) forwards; }
-/* the thank you takes its place */
-.contact:has(.is-sent) .contact__status { grid-row: 2; grid-column: 1; align-self: center; font-size: var(--t2); line-height: 1.12; letter-spacing: -.05em; max-width: 22ch; animation: thanks 1s 1.8s var(--ease) both; }
-.contact:has(.is-sent) .card { grid-row: 2; grid-column: 1; }
+/* the thank you takes its place: large words, the logo in flat pink over them */
+.thanks { display: none; position: relative; grid-area: 1 / 1 / 3 / 2; align-content: center; }
+.thanks p { margin: 0; font: 600 var(--t1)/.9 var(--sans); font-stretch: 100%; letter-spacing: -.04em; word-spacing: .08em; text-transform: uppercase; animation: thanks 1s 1.8s var(--ease) both; }
+.thanks::after { content: ""; position: absolute; --size: min(62vw, 78svh); left: 26%; top: 50%; width: var(--size); aspect-ratio: 1; margin-top: calc(var(--size) / -2); background: var(--pink); opacity: .88; -webkit-mask: url("../logo/mark.svg") center/contain no-repeat; mask: url("../logo/mark.svg") center/contain no-repeat; pointer-events: none; animation: lay 1.4s 2.4s var(--ease) both; }
+@keyframes lay { from { opacity: 0; transform: rotate(-14deg) scale(1.12); } }
+.contact:has(.is-sent) .thanks { display: grid; }
+.contact:has(.is-sent) h1 { opacity: 0; transition: opacity .6s 1.2s; }
+.contact:has(.is-sent) .contact__status { font-size: var(--t3); animation: thanks 1s 3.1s var(--ease) both; }
+.contact:has(.is-sent) .card { grid-area: 2 / 1; }
 @keyframes thanks { from { opacity: 0; transform: translateY(24px); } }
 @keyframes card-out { to { opacity: 0; transform: translateY(-110vh) rotate(-5deg); } }
 
@@ -632,7 +642,9 @@ body.dare .grain { opacity: .14; }
   .index__row > :nth-child(3), .index__row > :nth-child(4) { display: none; }
   .team__row { grid-template-columns: 3ch 1fr auto; } .team__row .role { grid-column: 3; }
   .foot__cols p { grid-column: span 6; }
-  .foot__mark { width: 15vw; }
+  .statement__spray { background-image: url("../img/spray-tall.webp"); }
+  .foot__mark { width: 64vw; margin-left: auto; }
+  .thanks::after { --size: 120vw; left: 0; }
   .p-facts, .p-text { grid-column: 1 / -1; } .p-text__cols { grid-template-columns: 1fr; }
   .p-facts { margin-bottom: 36px; }
   .p-head { flex-direction: column; align-items: flex-start; }
