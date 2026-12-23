@@ -163,8 +163,9 @@ main, header, footer { position: relative; z-index: 1; }
   color: #fff; background: rgba(232, 84, 154, .86); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
   opacity: 0; pointer-events: none; transition: opacity .4s var(--ease);
 }
-.menu a { opacity: 0; font: 500 var(--t1)/1 var(--sans); font-stretch: 118%; letter-spacing: -.03em; transform: translateX(30vw); transition: transform .8s var(--ease), opacity .6s var(--ease); }
-.menu a:nth-child(2) { transition-delay: .07s; } .menu a:nth-child(3) { transition-delay: .14s; }
+.menu a { opacity: 0; font: 500 var(--t1)/1 var(--sans); font-stretch: 118%; letter-spacing: -.03em; transform: translateX(30vw); transition: transform .8s var(--ease) var(--wait, 0s), opacity .6s var(--ease) var(--wait, 0s), scale .5s var(--ease); }
+.menu a:nth-child(2) { --wait: .07s; } .menu a:nth-child(3) { --wait: .14s; } .menu a:nth-child(4) { --wait: .21s; }
+@media (hover: hover) { .menu a { transform-origin: right; } .menu a:hover { scale: 1.06; } }
 body.menu-open .menu { opacity: 1; pointer-events: auto; }
 body.menu-open .menu a { transform: none; opacity: 1; }
 body.menu-open .bar { transform: none; color: #fff; }
