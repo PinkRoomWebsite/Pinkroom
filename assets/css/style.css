@@ -239,10 +239,10 @@ body.menu-open .bar__menu { display: block; }
 
 /* ---------- Statement ---------- */
 .statement { padding: clamp(70px, 12vh, 150px) var(--pad); row-gap: var(--gap); }
-.statement .label { grid-column: 1 / 4; margin: 0; padding-top: .35em; }
+.statement .label { grid-column: 1 / -1; margin: 0; }
 .statement__text {
-  grid-column: 4 / 10; margin: 0;
-  font-size: var(--t3); line-height: 1.35; letter-spacing: -.03em; text-wrap: pretty;
+  grid-column: 1 / -1; margin: 0;
+  font-size: var(--t2); line-height: 1.12; letter-spacing: -.05em; text-wrap: pretty;
 }
 .statement__text .w { opacity: .22; transition: opacity .5s; }
 .statement__text .w.on { opacity: 1; }
