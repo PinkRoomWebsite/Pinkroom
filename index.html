@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PINK ROOM — Production House, Salzburg</title>
+  <title>PINK ROOM · Production House, Salzburg</title>
   <meta name="claude:search" content="Prototype website for a young production house. A light, minimal portfolio with a large wordmark, a running world clock, a scroll-driven showreel, a project grid and index, and an about section. Paper grain texture and a custom cursor.">
-  <meta name="description" content="PINK ROOM is a young production house from Salzburg. From concept to photo and film campaigns, print and out of home — all in-house.">
+  <meta name="description" content="PINK ROOM is a young production house from Salzburg. From concept to photo and film campaigns, print and out of home, all in-house.">
   <meta name="theme-color" content="#f6f3ec">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <!-- Sharing previews. Add og:url, og:image (absolute URL) and a canonical link once the domain is known. -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="PINK ROOM">
-  <meta property="og:title" content="PINK ROOM — Production House, Salzburg">
-  <meta property="og:description" content="PINK ROOM is a young production house from Salzburg. From concept to photo and film campaigns, print and out of home — all in-house.">
+  <meta property="og:title" content="PINK ROOM · Production House, Salzburg">
+  <meta property="og:description" content="PINK ROOM is a young production house from Salzburg. From concept to photo and film campaigns, print and out of home, all in-house.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="assets/fonts/courier-prime-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
@@ -23,18 +23,16 @@
 <body data-page="home" data-view="index">
   <a class="skip" href="#main">Skip to content</a>
   <div class="grain" aria-hidden="true"></div>
-  <div class="cursor" aria-hidden="true"></div>
 
   <div class="loader" aria-hidden="true">
     <div class="loader__mark"></div>
-    <div class="loader__count">000</div>
-    <div class="loader__line">Salzburg, Austria</div>
+    <p class="loader__line">Entering the Pink Room</p>
   </div>
   <div class="curtain" aria-hidden="true"><i></i></div>
 
   <header class="bar">
     <a class="bar__brand" href="index.html" data-cursor="link" aria-label="PINK ROOM home">
-      <span class="bar__mark"></span><span>Pink Room</span>
+      <span class="bar__mark"></span>
     </a>
     <nav class="bar__nav" aria-label="Main">
       <a href="#work" data-cursor="link">Work</a>
@@ -59,8 +57,10 @@
         <div class="hero__meta">
           <p>Pink Room<br>Production House</p>
           <p>Concept / Creative Direction<br>Film / Photography</p>
-          <div class="hero__now"><div class="clock" data-clock></div><p>Everything in-house</p>
-            <button class="hero__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu>Menu</button></div>
+          <div class="hero__now">
+            <div><div class="clock" data-clock></div><p>Everything in-house</p></div>
+            <button class="hero__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu>Menu</button>
+          </div>
         </div>
       </div>
 
@@ -87,7 +87,7 @@
       <div class="reel__sticky">
         <div class="reel__frame">
           <video src="assets/video/showreel.mp4" poster="assets/img/showreel-poster.jpg" muted loop playsinline preload="none" data-reel-video></video>
-          <button class="reel__btn" type="button" data-reel-play data-cursor="link" aria-label="Showreel: sound on"><span class="reel__state" data-reel-state data-icon="sound">Sound on</span></button>
+          <button class="reel__btn" type="button" data-reel-play data-cursor="link" aria-label="Showreel: sound on"><span class="reel__state" data-reel-state>Sound on</span></button>
         </div>
       </div>
     </section>
@@ -95,9 +95,11 @@
     <!-- STATEMENT -->
     <section class="statement" aria-label="Who we are">
       <p class="label mute">(About)</p>
-      <p class="statement__text" data-words>
-        From the first idea to the last poster. Concept, photo and film, print and out of home: the whole campaign stays in one room, so nothing gets lost on the way.
-      </p>
+      <div class="statement__text" data-words>
+        <p class="statement__lead">Good ideas should make you a little <b>nervous</b>. When everything is possible, everything can end up looking the same. So you have to <b>dare</b>. That’s where we come in.</p>
+        <p>Either we make you <b>nervous</b> in the first place.</p>
+        <p>Or we help you <b>trust</b> in the vision.</p>
+      </div>
     </section>
 
     <!-- WORK -->
@@ -121,28 +123,58 @@
 
     <!-- DISCIPLINES -->
     <section class="disc" aria-label="What we do">
-      <p class="label mute">(What we do)</p>
-      <ol>
-        <li class="fade"><b>Concept</b><span>Every project starts with an idea worth defending. We dig into the brand, the product and the people behind it, then write treatments, moodboards and storyboards until the idea holds up on its own.</span></li>
-        <li class="fade"><b>Creative Direction</b><span>One look and one voice from the first pitch deck to the last social cut-down. We set the visual language, cast the faces, pick the locations and keep every piece of the campaign speaking the same way.</span></li>
-        <li class="fade"><b>Film</b><span>Campaign films, brand documentaries and athlete stories. Directed, shot and edited by us, from drone and followcam in deep snow to quiet interviews in the studio, finished with our own grade and sound.</span></li>
-        <li class="fade"><b>Photography</b><span>Campaign, lifestyle and product stills with an analog heart and a modern eye. We shoot alongside the film crew, so stills and motion come from the same day and feel like one story.</span></li>
-        <li class="fade"><b>Production</b><span>Our own camera, light and grip kit, plus a team that is used to long days in the mountains. Small crews, short decision paths, and no middlemen between your idea and the finished piece.</span></li>
-      </ol>
+      <h2>What <br>we do</h2>
+      <div class="disc__blocks">
+        <article class="fade">
+          <h3>Concept</h3>
+          <div>
+            <p>Every project starts with an idea worth defending. We dig into the brand, the product and the people behind it, and we keep asking until we know what the piece is really about.</p>
+            <p>Then we write. Treatments, moodboards and storyboards, reworked until the idea holds up on its own, with or without a camera.</p>
+          </div>
+          <p class="disc__list">Research<br>Treatment<br>Storyboard</p>
+        </article>
+        <article class="fade">
+          <h3>Creative Direction</h3>
+          <div>
+            <p>One look and one voice, from the first pitch deck to the last social cut-down. We set the visual language, cast the faces and pick the locations.</p>
+            <p>On set and in the edit we stay on it, so every piece of the campaign speaks the same way, whether it hangs on a wall or runs on a phone.</p>
+          </div>
+          <p class="disc__list">Visual language<br>Casting<br>Locations</p>
+        </article>
+        <article class="fade">
+          <h3>Film</h3>
+          <div>
+            <p>Campaign films, brand documentaries and athlete stories. Directed, shot and edited by us, from drone and followcam in deep snow to quiet interviews in the studio.</p>
+            <p>We finish what we start: the cut, the grade and the sound all happen in-house, in the same room where the idea was written.</p>
+          </div>
+          <p class="disc__list">Direction<br>Camera<br>Edit, grade and sound</p>
+        </article>
+        <article class="fade">
+          <h3>Photography</h3>
+          <div>
+            <p>Campaign, lifestyle and product stills with an analog heart and a modern eye. Grain, blur and hard light are welcome when they tell more than a clean frame.</p>
+            <p>We shoot alongside the film crew, so stills and motion come from the same day and feel like one story.</p>
+          </div>
+          <p class="disc__list">Campaign<br>Lifestyle<br>Product</p>
+        </article>
+        <article class="fade">
+          <h3>Production</h3>
+          <div>
+            <p>Our own camera, light and grip kit, plus a team that is used to long days in the mountains. We plan it, carry it up and bring it back down.</p>
+            <p>Small crews, short decision paths, and no middlemen between your idea and the finished piece, from the first frame to print and out of home.</p>
+          </div>
+          <p class="disc__list">Planning<br>Equipment<br>Print and out of home</p>
+        </article>
+      </div>
     </section>
 
     <!-- ABOUT -->
     <section class="about" id="about" aria-label="About us">
       <div class="about__grid">
-        <h2 class="about__lead fade">Met at film school.<br>Stayed for the <span class="script">mountains</span>.</h2>
+        <h2 class="about__lead fade">Pee on<br><span class="script">yourself</span>.</h2>
         <div class="about__copy fade">
-          <p>We met while studying film, moved in together and spent every free day in the mountains. Somewhere between the van trips and the late-night edits, a collective became a company.</p>
-          <p>From 2027 we are PINK ROOM, a production house. Still the same five people, still between 22 and 29, still a bit too ambitious.</p>
-        </div>
-        <div class="about__photos">
-          <figure class="rv"><img src="assets/img/pascal-13.jpg" srcset="assets/img/pascal-13-sm.webp 800w, assets/img/pascal-13.jpg 1600w" sizes="(max-width: 820px) 50vw, 33vw" alt="Black and white photo of friends running through snow" loading="lazy"><figcaption>On the road, 25/26</figcaption></figure>
-          <figure class="rv"><img src="assets/img/pascal-5.jpg" srcset="assets/img/pascal-5-sm.webp 800w, assets/img/pascal-5.jpg 1600w" sizes="(max-width: 820px) 50vw, 33vw" alt="Portrait with hair blown across the face in the wind" loading="lazy"><figcaption>Wind, mostly</figcaption></figure>
-          <figure class="rv"><img src="assets/img/pascal-6.jpg" srcset="assets/img/pascal-6-sm.webp 800w, assets/img/pascal-6.jpg 1600w" sizes="(max-width: 820px) 50vw, 33vw" alt="Two friends in ski jackets at sunset" loading="lazy"><figcaption>After the shot</figcaption></figure>
+          <p>Met at film school. Moved in together. The rest is history. Somewhere between the van trips and the late-night edits, a collective became a company.</p>
+          <p>Since 2027 we are a production house. Still with a collective vibe, and with friends all over the industry to sharpen our skill set.</p>
         </div>
       </div>
       <div class="team" data-team></div>
@@ -170,11 +202,10 @@
     <span class="alti__track"><span class="alti__mark"><b data-alti-val>3798 m</b></span></span>
     <span class="alti__bot">Salzburg 424 m</span>
   </div>
-  <div class="affe" aria-hidden="true"><img src="assets/img/affe.jpg" alt=""></div>
+  <div class="affe" aria-hidden="true"><img data-src="assets/img/affe.jpg" alt=""></div>
 
   <script src="assets/js/data.js"></script>
   <script src="assets/js/main.js"></script>
-  <script src="assets/js/cursor.js"></script>
   <script src="assets/js/dare.js"></script>
 </body>
 </html>

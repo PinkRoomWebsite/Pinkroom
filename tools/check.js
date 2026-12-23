@@ -54,7 +54,7 @@ async function open(ctx, url, where) {
         if (document.documentElement.scrollWidth > vw) out.push(`horizontal scroll (${document.documentElement.scrollWidth} > ${vw})`);
         document.querySelectorAll("main *, footer *, .bar *").forEach(el => {
           const cs = getComputedStyle(el), b = el.getBoundingClientRect();
-          if (!b.width || cs.visibility === "hidden" || el.closest("[aria-hidden=true], .hero, .reel, .p-hero, .menu, .sr, .skip")) return;
+          if (!b.width || cs.visibility === "hidden" || el.closest("[aria-hidden=true], .hero, .reel, .p-hero, .p-film__player, .menu, .sr, .skip, .p-stills")) return; // cropped on purpose by their box; the stills scroll sideways on phones
           if (b.right > vw + 1 || b.left < -1) out.push(`outside the screen: ${el.className || el.tagName}`);
         });
         // WCAG 2.5.8: 24 × 24 px, links inside running text are exempt
@@ -64,6 +64,11 @@ async function open(ctx, url, where) {
           if (!b.width || cs.visibility === "hidden" || el.closest("[aria-hidden=true], .menu, .skip, .clock__list, .bar.is-hidden")) return;
           if (b.height < 23.5) out.push(`small tap target ${Math.round(b.width)}×${Math.round(b.height)}: ${(el.textContent.trim() || el.getAttribute("aria-label") || "").slice(0, 24)}`);
         });
+        // four type sizes, one for details, and three typefaces, on every page (script words set inside the logo area included)
+        const text = [...document.querySelectorAll("body *")].filter(el => !el.closest("script, noscript, style") && [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(el => getComputedStyle(el));
+        const sizes = new Set(text.map(cs => cs.fontSize)), fonts = new Set(text.map(cs => cs.fontFamily));
+        if (sizes.size > 5) out.push(`more than 5 type sizes: ${[...sizes].join(", ")}`);
+        if (fonts.size > 3) out.push(`more than 3 typefaces: ${[...fonts].join(" | ")}`);
         return [...new Set(out)];
       });
       r.forEach(x => fail(where, x));

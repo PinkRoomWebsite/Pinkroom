@@ -1,5 +1,5 @@
 /*
-  PINK ROOM — project data
+  PINK ROOM: project data
   ------------------------------------------------------------
   Every project on the site comes from this list.
   Order here = order on the landing page.
@@ -11,26 +11,40 @@ window.PR_PROJECTS = [
     slug: "untouched-height",
     client: "Raiden Vision",
     title: "Untouched Heights",
-    type: "Campaign — Photo & Film",
+    type: "Campaign, Photo & Film",
     year: "2026",
-    location: "Alps",
+    location: "Alps & Tromsø",
     featured: true,
     cover: "assets/img/raiden-cover.jpg",
-    loop: "assets/video/raiden-loop.mp4",
-    youtube: "Gbe9D8iknms",
+    film: "assets/video/raiden-film.mp4", // phones load raiden-film-sm.mp4
+    poster: "assets/img/raiden-poster.jpg",
+    stills: [ // small frames under the film
+      "assets/img/raiden-still-01.webp", "assets/img/raiden-still-02.webp", "assets/img/raiden-still-03.webp", "assets/img/raiden-still-04.webp",
+      "assets/img/raiden-still-05.webp", "assets/img/raiden-still-06.webp", "assets/img/raiden-still-07.webp", "assets/img/raiden-still-08.webp"
+    ],
     services: ["Concept", "Creative Direction", "Photography", "Film", "Post-Production"],
     intro: "Campaign launch for Raiden Vision.",
     text: [
       "A launch film for a new pair of goggles, built around one idea: lines nobody has drawn yet. We wrote the concept, scouted the faces and shot everything with our own crew and kit.",
-      "High alpine light, long lenses, a lot of waiting for the right ten seconds. [TBC]"
+      "High alpine light, long lenses, a lot of waiting for the right ten seconds."
     ],
-    gallery: ["assets/img/raiden-still-6.jpg", "assets/img/raiden-still-12.jpg", "assets/img/raiden-still-18.jpg", "assets/img/raiden-still-23.jpg"]
+    next: "unbound", // without this, the next project in the list follows
+    // The page as a magazine. Each entry is one spread; layouts: lead, wide, wide-left, steps, quote, cover, end.
+    // The texts are drafts and need to be checked by the team.
+    story: [
+      { layout: "lead", photos: ["assets/img/raiden-01.webp", "assets/img/raiden-02.webp"], title: "Faces first", text: "A goggle sits in the middle of a face, so that is where we started. Close, in hard sun, with the mountain showing up in the lens." },
+      { layout: "wide", photos: ["assets/img/raiden-03.webp"], title: "Small people, big mountain", text: "Shot through glass and flare, until the slope starts to look like a memory of one." },
+      { layout: "steps", photos: ["assets/img/raiden-06.webp", "assets/img/raiden-07.webp"], title: "Alps & Tromsø", text: "Home mountains on one side, the fjords up north on the other. In the edit the two become one place." },
+      { layout: "quote", photos: ["assets/img/raiden-08.webp", "assets/img/raiden-09.webp"], quote: "Ten good seconds are worth a long wait." },
+      { layout: "wide-left", photos: ["assets/img/raiden-17.webp"], title: "Nobody stands still", text: "The blur stays in. Wind, hair and people on the move say more about a day up there than a clean product shot." },
+      { layout: "cover", photos: ["assets/img/raiden-11.webp", "assets/img/raiden-12.webp", "assets/img/raiden-13.webp"], over: "Nothing above but sky.", title: "Last light", text: "When the sun was gone we kept shooting. Goggles, snow and whatever colour was left in the sky." }
+    ]
   },
   {
     slug: "schoeffel-dna",
     client: "Schöffel",
     title: "The All New Schöffel DNA",
-    type: "SS26 Campaign — Photo & Film",
+    type: "SS26 Campaign, Photo & Film",
     year: "2025",
     location: "Julian Alps, Slovenia",
     featured: true,
@@ -65,7 +79,7 @@ window.PR_PROJECTS = [
     slug: "el-tony",
     client: "El Tony Mate",
     title: "Trust Our Madness",
-    type: "Social Media — Lead Agency",
+    type: "Social Media, Lead Agency",
     year: "2026",
     location: "Kitzsteinhorn & Stubai Glacier",
     featured: true,
@@ -75,7 +89,7 @@ window.PR_PROJECTS = [
     intro: "Lead agency for all of El Tony Mate's social media.",
     text: [
       "We run the complete social media for El Tony Mate as lead agency. More pieces are on the way. [TBC]",
-      "It started with this: the Swiss brand El Tony is expanding into Austria and asked us to introduce its Austrian freeski team: Sam, Lukas and Hannes. The main piece is a personal, approachable 5–8 minute vlog, plus a social trailer, an action-only edit and a set of campaign stills.",
+      "It started with this: the Swiss brand El Tony is expanding into Austria and asked us to introduce its Austrian freeski team: Sam, Lukas and Hannes. The main piece is a personal, approachable 5 to 8 minute vlog, plus a social trailer, an action-only edit and a set of campaign stills.",
       "Two days during the athletes' season prep. Fun fact: our followcam specialist Philipp Traunmüller accidentally landed the biggest air of the day."
     ],
     gallery: ["assets/img/eltony-cover.jpg"]
@@ -100,14 +114,14 @@ window.PR_PROJECTS = [
     slug: "bixs",
     client: "BIXS",
     title: "Kennst du den Moment",
-    type: "Campaign — Photo & Film",
+    type: "Campaign, Photo & Film",
     year: "2026",
     location: "[TBC]",
     featured: true,
     cover: "assets/img/bixs-7.jpg",
     services: ["Concept", "Photography", "Film"],
     intro: "A whole campaign for BIXS, in photo and film. [TBC]",
-    text: ["[TBC — project text to be written by the team]"],
+    text: ["[TBC: project text to be written by the team]"],
     gallery: ["assets/img/bixs-4.jpg", "assets/img/bixs-10.jpg"]
   },
   {
@@ -128,26 +142,26 @@ window.PR_PROJECTS = [
     slug: "stoneman",
     client: "Flachau",
     title: "Stoneman",
-    type: "Campaign — Photo & Film",
+    type: "Campaign, Photo & Film",
     year: "2026",
     location: "Flachau, Austria",
     cover: null, // photos to come
     services: ["Concept", "Photography", "Film"],
     intro: "A photo and video campaign for Flachau. [TBC]",
-    text: ["[TBC — project text to be written by the team]"],
+    text: ["[TBC: project text to be written by the team]"],
     gallery: []
   },
   {
     slug: "gran-turismo",
     client: "Gran Turismo",
     title: "Gran Turismo",
-    type: "Spec Ad — Film",
+    type: "Spec Ad, Film",
     year: "2026 [TBC]",
     location: "[TBC]",
     cover: null, // stills to come
     services: ["Concept", "Film"],
     intro: "A spec ad for Gran Turismo. [TBC]",
-    text: ["[TBC — project text to be written by the team]"],
+    text: ["[TBC: project text to be written by the team]"],
     gallery: []
   },
   {
@@ -169,15 +183,18 @@ window.PR_PROJECTS = [
   },
   {
     slug: "unbound",
-    client: "Unbound [TBC]",
+    client: "Flying Eagle",
     title: "Unbound",
-    type: "Film",
+    type: "Athlete Portrait",
     year: "2026",
-    location: "—",
+    location: "Windischgarsten, Austria",
     cover: "assets/img/unbound-cover.jpg",
+    film: "assets/video/unbound-film.mp4",
+    poster: "assets/img/unbound-poster.jpg",
     services: ["Film"],
-    intro: "[TBC]",
-    text: ["[TBC — project text to be written by the team]"],
+    credits: { Athlete: "Björn Hunger" },
+    intro: "An athlete portrait of Björn Hunger for Flying Eagle.",
+    text: ["Björn on off-road skates in Windischgarsten, across open meadows and down forest trails."], // draft, needs to be checked by the team
     gallery: ["assets/img/unbound-cover.jpg"]
   }
 ];

@@ -30,7 +30,6 @@ Any static file server works (`npx serve`, VS Code Live Server, …). Opening `i
     ├── js/data.js        ← CONTENT: projects, team, clock cities. Edit texts here
     ├── js/main.js        Interactions (cursor, clock, altimeter, showreel, index, easter eggs)
     ├── js/dare.js        The floating "We dare." (weight, spin, starling flock). Tuning values in CONFIG
-    ├── js/cursor.js      Particle trail behind the cursor with RGB split (2D canvas). Tuning values in CONFIG
     ├── fonts/            Self-hosted webfonts (woff2)
     ├── img/              Web-optimised photos (max 1600–2200 px, JPEG q78)
     ├── video/            Web-optimised videos (H.264 MP4, faststart)
@@ -44,15 +43,20 @@ Everything you normally want to change is in **`assets/js/data.js`**:
 
 - **Projects**: one block per project. The order in the file is the order on the site.
   `featured: true` puts a project into the grid view; every project appears in the index.
-  `youtube: "VIDEO_ID"` opens the detail page with the film.
+  `youtube: "VIDEO_ID"` opens the detail page with the film from YouTube.
+  `film: "assets/video/name.mp4"` + `poster` plays our own file instead, muted until clicked. Phones load `name-sm.mp4` (720p).
+  `stills: ["a.webp", …]` shows small frames under the film. Export them as 640 px WebP.
+  `story` (instead of `gallery`) lays the page out like a magazine, one entry per spread:
+  `{ layout, photos, title, text, quote, over }`. The layouts (`lead`, `wide`, `wide-left`, `steps`, `quote`, `cover`, `end`) are explained in `style.css`; see Raiden for an example.
+  `next: "slug"` picks the project that opens from the bottom of the page. Without it, the next one in the list follows.
   Text marked `[TBC]` is a draft and still needs to be written by the team.
 - **Team**: names and roles.
 - **Clock cities**: city name and time zone ([list](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)).
 
 ### Adding a project
 
-1. Export the images as JPEG, about 1600 px on the long side, and put them into `assets/img/` with a lowercase name, e.g. `newclient-01.jpg`.
-2. Run `python3 tools/small-images.py`. It makes an 800 px WebP copy (`newclient-01-sm.webp`) that phones and small tiles load instead of the JPEG.
+1. Export the images as JPEG or WebP (WebP is about half the size) in sRGB, about 1600 px on the long side, and put them into `assets/img/` with a lowercase name, e.g. `newclient-01.jpg`.
+2. Run `python3 tools/small-images.py`. It makes an 800 px WebP copy (`newclient-01-sm.webp`) that phones and small tiles load instead of the original.
 3. Copy an existing block in `data.js`, give it a new `slug` (lowercase, dashes only), and update the texts and image paths.
 4. The detail page is then reachable at `project.html#your-slug`.
 
