@@ -118,7 +118,7 @@
       cur.classList.toggle("is-link", on("[data-cursor], a, button"));
       cur.classList.toggle("is-film", on(".reel__frame, .p-film__player, .facade, .clip") || (on(".bar:not(.is-solid)") && !!$(".p-film")));
       cur.classList.toggle("is-pen", on("[data-pen]"));   // the pen on the contact page follows without gliding
-      cur.classList.toggle("is-text", on("input, textarea")); // fields show the usual text cursor
+      cur.classList.toggle("is-text", on("input")); // fields show the usual text cursor
       if (e.target.tagName === "IFRAME") cur.classList.add("is-hidden"); // YouTube shows its own cursor
     });
   }

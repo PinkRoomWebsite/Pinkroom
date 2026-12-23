@@ -52,25 +52,21 @@
     <form class="card" data-note novalidate>
       <div class="card__note">
         <div class="card__pad">
-          <canvas data-pen role="img" aria-label="Your handwritten note. To use the keyboard, choose Type instead."></canvas>
+          <canvas data-pen role="img" aria-label="Your handwritten note. If you cannot draw, write to contact@pinkroom-collective.com."></canvas>
           <p class="card__hint script" aria-hidden="true">Write or draw here</p>
-          <textarea name="message" maxlength="3000" aria-label="Your note" placeholder="Dear Pink Room," hidden></textarea>
         </div>
-        <div class="card__tools">
-          <div class="card__draw" role="group" aria-label="Pen">
-            <button class="card__ink" type="button" data-ink="--ink" aria-pressed="true" aria-label="Black ink"></button>
-            <button class="card__ink" type="button" data-ink="--pink" aria-pressed="false" aria-label="Pink ink"></button>
-            <button type="button" data-undo disabled>Undo</button>
-            <button type="button" data-clear disabled>Clear</button>
-          </div>
-          <button type="button" data-mode>Type instead</button>
+        <div class="card__tools" role="group" aria-label="Pen">
+          <button class="card__ink" type="button" data-ink="--ink" aria-pressed="true" aria-label="Black ink"></button>
+          <button class="card__ink" type="button" data-ink="--pink" aria-pressed="false" aria-label="Pink ink"></button>
+          <button type="button" data-undo disabled>Undo</button>
+          <button type="button" data-clear disabled>Clear</button>
         </div>
       </div>
 
       <div class="card__side">
         <p class="card__to"><span class="mute">To</span><br>Pink Room<br>Bräumühlweg 5a<br>5101 Lengfelden<br>Austria</p>
         <div class="card__stamp" aria-hidden="true">
-          <i></i>
+          <img src="assets/img/stamp.webp" width="500" height="600" alt="">
           <p class="card__postmark">Salzburg<br><span data-today></span></p>
         </div>
         <div class="card__from">

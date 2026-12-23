@@ -1,5 +1,5 @@
 /*
-  Contact page: a postcard to write or draw on.
+  Contact page: a postcard to write or draw on by hand.
   Strokes are kept as points, so they can be undone and redrawn sharply at any size.
   Where the note goes is set in PR_NOTE in data.js.
 */
@@ -7,15 +7,14 @@
   const PEN = { width: 2.8, thin: .55, thick: 1.35, fast: 2.2 }; // px; factors for fast and slow strokes; px per ms that counts as fast
 
   const $ = s => document.querySelector(s);
-  const form = $("[data-note]"), canvas = $("canvas[data-pen]"), typed = form.elements.message;
-  const status = $("[data-status]"), sendBtn = $("[data-send]"), undoBtn = $("[data-undo]"), clearBtn = $("[data-clear]"), modeBtn = $("[data-mode]");
+  const form = $("[data-note]"), canvas = $("canvas[data-pen]");
+  const status = $("[data-status]"), sendBtn = $("[data-send]"), undoBtn = $("[data-undo]"), clearBtn = $("[data-clear]");
   const inks = [...document.querySelectorAll("[data-ink]")];
   const ctx = canvas.getContext("2d");
   const colour = name => getComputedStyle(form).getPropertyValue(name).trim();
 
   let strokes = [], stroke = null, ink = colour("--ink");
   let base = null; // size of the pad when the first stroke was made; all points are measured in it
-  const isTyping = () => form.classList.contains("is-typing");
 
   /* ---------- Drawing ---------- */
   const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
@@ -108,15 +107,9 @@
   clearBtn.addEventListener("click", () => { strokes = []; redraw(); showState(); });
   addEventListener("keydown", e => {
     if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== "z") return;
-    if (stroke || !strokes.length || isTyping() || e.target.closest("input, textarea")) return;
+    if (stroke || !strokes.length || e.target.closest("input")) return;
     e.preventDefault();
     undo();
-  });
-  modeBtn.addEventListener("click", () => {
-    const typing = form.classList.toggle("is-typing");
-    typed.hidden = !typing;
-    modeBtn.textContent = typing ? "Draw instead" : "Type instead";
-    if (typing) typed.focus();
   });
 
   /* ---------- Sending ---------- */
@@ -134,7 +127,7 @@
   const problem = () => {
     const { name, email } = form.elements;
     [name, email].forEach(f => f.setAttribute("aria-invalid", String(!f.validity.valid || !f.value.trim())));
-    if (isTyping() ? !typed.value.trim() : !strokes.length) return ["The card is still empty. Write or draw something first.", isTyping() ? typed : null];
+    if (!strokes.length) return ["The card is still empty. Write or draw something first."];
     if (!name.value.trim()) return ["Who is the note from? Please add your name.", name];
     if (!email.value.trim() || !email.validity.valid) return ["Please add an email address, so we can answer you.", email];
     return null;
@@ -151,19 +144,14 @@
   };
   // no endpoint yet: the picture is saved and the visitor's mail program opens
   const byMail = data => {
-    const note = data.get("note");
-    if (note) {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(note); a.download = note.name;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    }
+    const note = data.get("note"), a = document.createElement("a");
+    a.href = URL.createObjectURL(note); a.download = note.name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     const from = [data.get("name"), data.get("company")].filter(Boolean).join(", ");
-    const body = `${data.get("message") || `(Please attach ${note.name} from your downloads.)`}\n\n${from}\n${data.get("email")}`;
+    const body = `(Please attach ${note.name} from your downloads.)\n\n${from}\n${data.get("email")}`;
     location.href = `mailto:${address}?subject=${encodeURIComponent(`A note from ${from}`)}&body=${encodeURIComponent(body)}`;
-    status.textContent = note
-      ? `Almost there: your note was saved as ${note.name}. Please attach it to the email that just opened and send it to ${address}.`
-      : `Almost there: please send the email that just opened to ${address}.`;
+    status.textContent = `Almost there: your note was saved as ${note.name}. Please attach it to the email that just opened and send it to ${address}.`;
   };
 
   form.addEventListener("submit", async e => {
@@ -174,10 +162,7 @@
     status.textContent = "";
     try {
       const data = new FormData(form);
-      if (!isTyping()) { // only what is visible on the card is sent
-        data.delete("message");
-        data.append("note", await picture(), "pink-room-note.png");
-      }
+      data.append("note", await picture(), "pink-room-note.png");
       await (endpoint ? post(data) : byMail(data));
     } catch (err) {
       console.warn(err);
