@@ -1,0 +1,15 @@
+/* Intro on the first visit: cake film, then the logo flies past the viewer (assets/js/intro.js).
+   It lies right below the site's own .grain, so film and logo get the same grain as every page. */
+.intro { position: fixed; inset: 0; z-index: 8900; overflow: hidden; cursor: pointer; }
+.intro__film, .intro__ground { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--pink); }
+.intro__film { object-fit: cover; }
+.intro:not(.is-logo) .intro__ground, .intro:not(.is-logo) .intro__logo { visibility: hidden; }
+/* Size and place match the last picture of the film: --s = shown size of the film / its own size.
+   Drawn four times as large and scaled down, so it stays sharp in flight without being redrawn (smooth on every device). */
+.intro__logo { --u: calc(4px * var(--s)); position: absolute; left: 50%; top: 50%; width: calc(250 * var(--u)); height: calc(250 * var(--u)); margin: calc(-117.25 * var(--u)) 0 0 calc(-104.375 * var(--u)); transform: scale(.25); transform-origin: 39% 40%; will-change: transform, opacity; }
+.intro__logo i { position: absolute; background: #fff; }
+.intro__mark { inset: 0; -webkit-mask: url("../logo/mark.svg") center/100% 100% no-repeat; mask: url("../logo/mark.svg") center/100% 100% no-repeat; }
+.intro__pink, .intro__room { top: calc(284 * var(--u)); height: calc(40 * var(--u)); }
+.intro__pink { left: calc(-80 * var(--u)); width: calc(169 * var(--u)); -webkit-mask: url("../logo/pink.svg") center/100% 100% no-repeat; mask: url("../logo/pink.svg") center/100% 100% no-repeat; }
+.intro__room { left: calc(113 * var(--u)); width: calc(217 * var(--u)); -webkit-mask: url("../logo/room.svg") center/100% 100% no-repeat; mask: url("../logo/room.svg") center/100% 100% no-repeat; }
+.intro__body { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }  /* the logo as a solid body, js/logo3d.js */

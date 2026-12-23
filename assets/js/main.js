@@ -58,22 +58,10 @@
     showState();
   };
 
-  /* ---------- Loader ----------
-     Half a second on every visit to the home page, then it fades out. Not when coming back from our own pages. */
-  const nav = performance.getEntriesByType("navigation")[0]?.type;
-  const inside = nav !== "reload" && (nav === "back_forward" || session.get("pr-project") === "1" || document.referrer.startsWith(location.origin + "/"));
-  const loader = $(".loader");
-  const wait = ms => new Promise(done => setTimeout(done, ms));
-  const finishLoad = () => {
-    if (loader) { loader.classList.add("is-done"); setTimeout(() => loader.remove(), 800); } // 800 ms: its fade in style.css
-    document.body.classList.add("is-loaded");
-  };
-  if (loader && !inside && !reduce) {
-    requestAnimationFrame(() => Promise.all([wait(500), Promise.race([document.fonts.ready, wait(1500)])]).then(finishLoad));
-  } else {
-    loader && loader.remove();
-    requestAnimationFrame(finishLoad);
-  }
+  const nav = performance.getEntriesByType("navigation")[0]?.type; // how this page was opened
+
+  /* ---------- Reveal: right away, or by the intro (intro.js) on the first visit ---------- */
+  if (!$(".intro")) requestAnimationFrame(() => document.body.classList.add("is-loaded"));
 
   /* ---------- Loading ahead ---------- */
   const warm = src => { if (src && !navigator.connection?.saveData) new Image().src = src; };

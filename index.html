@@ -18,16 +18,20 @@
   <link rel="preload" href="assets/fonts/courier-prime-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/intro.css">
   <noscript><link rel="stylesheet" href="assets/css/noscript.css"></noscript>
 </head>
 <body data-page="home" data-view="index">
   <a class="skip" href="#main">Skip to content</a>
   <div class="grain" aria-hidden="true"></div>
 
-  <div class="loader" aria-hidden="true">
-    <div class="loader__mark"></div>
-    <p class="loader__line">Entering the Pink Room</p>
+  <div class="intro" aria-hidden="true">
+    <video class="intro__film" muted playsinline preload="auto" tabindex="-1"></video>
+    <div class="intro__ground"></div>
+    <div class="intro__logo"><i class="intro__mark"></i><i class="intro__pink"></i><i class="intro__room"></i></div>
+    <canvas class="intro__body"></canvas>
   </div>
+  <script src="assets/js/intro.js"></script>
   <div class="curtain" aria-hidden="true"><i></i></div>
 
   <header class="bar">

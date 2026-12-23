@@ -22,15 +22,16 @@ const CSP = fs.readFileSync(path.join(__dirname, "..", "_headers"), "utf8").matc
 const problems = [];
 const fail = (where, what) => { problems.push(`${where}: ${what}`); console.log(`✗ ${where}: ${what}`); };
 
-async function open(ctx, url, where) {
+async function open(ctx, url, where, intro = false) {
   const pg = await ctx.newPage();
+  if (!intro) await pg.addInitScript(() => { try { localStorage.setItem("pr-intro", "1"); } catch (e) {} }); // as on a second visit
   pg.on("console", m => m.type() === "error" && fail(where, "console: " + m.text().slice(0, 160)));
   pg.on("pageerror", e => fail(where, "script error: " + e.message));
   pg.on("response", r => r.status() >= 400 && fail(where, `${r.status()} ${r.url()}`));
   pg.on("request", r => /^https?:/.test(r.url()) && !r.url().startsWith(BASE) && fail(where, "external request " + r.url()));
   await pg.route(BASE + "/**", async route => {
-    const res = await route.fetch();
-    route.fulfill({ response: res, headers: { ...res.headers(), "content-security-policy": CSP } });
+    const res = await route.fetch().catch(() => null); // the page may close or reload in between
+    if (res) route.fulfill({ response: res, headers: { ...res.headers(), "content-security-policy": CSP } }).catch(() => {});
   });
   await pg.goto(`${BASE}/${url}`, { waitUntil: "load" });
   await pg.waitForTimeout(1200);
@@ -111,10 +112,24 @@ async function open(ctx, url, where) {
   await pg.close();
   await desk.close();
 
+  // the intro: only on the first visit, clears itself, a click skips it
+  for (const skip of [false, true]) {
+    const first = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    pg = await open(first, "index.html", "intro", true);
+    if (!await pg.locator(".intro").count()) fail("intro", "does not show on the first visit");
+    if (skip) await pg.mouse.click(600, 400);
+    await pg.waitForTimeout(skip ? 100 : 5500);
+    if (await pg.locator(".intro").count()) fail("intro", skip ? "a click does not skip it" : "does not clear itself");
+    if (!await pg.evaluate(() => document.body.classList.contains("is-loaded"))) fail("intro", "page is not revealed");
+    await pg.reload();
+    if (await pg.locator(".intro").count()) fail("intro", "shows again on the second visit");
+    await first.close();
+  }
+
   const nojs = await browser.newContext({ viewport: { width: 1280, height: 800 }, javaScriptEnabled: false });
   pg = await nojs.newPage();
   await pg.goto(`${BASE}/index.html`);
-  if (await pg.locator(".loader").isVisible()) fail("no JavaScript", "loader covers the page");
+  if (await pg.locator(".intro").isVisible()) fail("no JavaScript", "intro covers the page");
   await nojs.close();
 
   await browser.close();
