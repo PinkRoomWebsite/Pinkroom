@@ -256,6 +256,9 @@
     addEventListener("scroll", draw, { passive: true });
     addEventListener("resize", draw);
     draw();
+    // out of the way while the index is on screen, its years stand at the same edge
+    const list = $(".index");
+    if (list) new IntersectionObserver(([e]) => alti.classList.toggle("is-away", e.isIntersecting), { rootMargin: "-20% 0px" }).observe(list);
   }
 
   /* ---------- Reveal on scroll ---------- */
