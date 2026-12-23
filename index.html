@@ -26,14 +26,13 @@
 
   <div class="loader" aria-hidden="true">
     <div class="loader__mark"></div>
-    <div class="loader__count">000</div>
-    <div class="loader__line">Salzburg, Austria</div>
+    <p class="loader__line">Entering the Pink Room</p>
   </div>
   <div class="curtain" aria-hidden="true"><i></i></div>
 
   <header class="bar">
     <a class="bar__brand" href="index.html" data-cursor="link" aria-label="PINK ROOM home">
-      <span class="bar__mark"></span><span>Pink Room</span>
+      <span class="bar__mark"></span>
     </a>
     <nav class="bar__nav" aria-label="Main">
       <a href="#work" data-cursor="link">Work</a>
@@ -58,8 +57,10 @@
         <div class="hero__meta">
           <p>Pink Room<br>Production House</p>
           <p>Concept / Creative Direction<br>Film / Photography</p>
-          <div class="hero__now"><div class="clock" data-clock></div><p>Everything in-house</p>
-            <button class="hero__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu>Menu</button></div>
+          <div class="hero__now">
+            <div><div class="clock" data-clock></div><p>Everything in-house</p></div>
+            <button class="hero__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu>Menu</button>
+          </div>
         </div>
       </div>
 
@@ -120,8 +121,8 @@
 
     <!-- DISCIPLINES -->
     <section class="disc" aria-label="What we do">
-      <p class="label mute">(What we do)</p>
-      <div class="disc__cols">
+      <h2>What<br>we do</h2>
+      <div class="disc__blocks">
         <article class="fade">
           <h3>Concept</h3>
           <div>
@@ -174,9 +175,9 @@
           <p>From 2027 we are PINK ROOM, a production house. Still the same five people, still between 22 and 29, still a bit too ambitious.</p>
         </div>
         <div class="about__photos">
-          <figure class="rv"><img src="assets/img/pascal-13.jpg" srcset="assets/img/pascal-13-sm.webp 800w, assets/img/pascal-13.jpg 1600w" sizes="(max-width: 820px) 50vw, 33vw" alt="Black and white photo of friends running through snow" loading="lazy"><figcaption>On the road, 25/26</figcaption></figure>
-          <figure class="rv"><img src="assets/img/pascal-5.jpg" srcset="assets/img/pascal-5-sm.webp 800w, assets/img/pascal-5.jpg 1600w" sizes="(max-width: 820px) 50vw, 33vw" alt="Portrait with hair blown across the face in the wind" loading="lazy"><figcaption>Wind, mostly</figcaption></figure>
-          <figure class="rv"><img src="assets/img/pascal-6.jpg" srcset="assets/img/pascal-6-sm.webp 800w, assets/img/pascal-6.jpg 1600w" sizes="(max-width: 820px) 50vw, 33vw" alt="Two friends in ski jackets at sunset" loading="lazy"><figcaption>After the shot</figcaption></figure>
+          <figure class="rv"><img src="assets/img/pascal-13.jpg" srcset="assets/img/pascal-13-sm.webp 800w, assets/img/pascal-13.jpg 1600w" sizes="(max-width: 820px) 50vw, 25vw" alt="Black and white photo of friends running through snow" loading="lazy"><figcaption>On the road, 25/26</figcaption></figure>
+          <figure class="rv"><img src="assets/img/pascal-5.jpg" srcset="assets/img/pascal-5-sm.webp 800w, assets/img/pascal-5.jpg 1600w" sizes="(max-width: 820px) 50vw, 25vw" alt="Portrait with hair blown across the face in the wind" loading="lazy"><figcaption>Wind, mostly</figcaption></figure>
+          <figure class="rv"><img src="assets/img/pascal-6.jpg" srcset="assets/img/pascal-6-sm.webp 800w, assets/img/pascal-6.jpg 1600w" sizes="(max-width: 820px) 50vw, 25vw" alt="Two friends in ski jackets at sunset" loading="lazy"><figcaption>After the shot</figcaption></figure>
         </div>
       </div>
       <div class="team" data-team></div>
@@ -204,7 +205,7 @@
     <span class="alti__track"><span class="alti__mark"><b data-alti-val>3798 m</b></span></span>
     <span class="alti__bot">Salzburg 424 m</span>
   </div>
-  <div class="affe" aria-hidden="true"><img src="assets/img/affe.jpg" alt=""></div>
+  <div class="affe" aria-hidden="true"><img data-src="assets/img/affe.jpg" alt=""></div>
 
   <script src="assets/js/data.js"></script>
   <script src="assets/js/main.js"></script>
