@@ -9,7 +9,7 @@ const fs = require("fs");
 const path = require("path");
 
 const BASE = (process.env.BASE || "http://localhost:8000").replace(/\/$/, "");
-const PAGES = ["index.html", "project.html#untouched-height", "project.html#kohla-corse", "project.html#stoneman", "imprint.html", "privacy.html"];
+const PAGES = ["index.html", "project.html#untouched-height", "project.html#kohla-corse", "project.html#stoneman", "imprint.html", "privacy.html", "contact.html"];
 const SIZES = [ // width, height, touch
   [320, 640, 1], [360, 780, 1], [375, 667, 1], [390, 844, 1], [414, 896, 1], [430, 932, 1], [600, 960, 1],
   [768, 1024, 1], [820, 1180, 1], [1024, 1366, 1], [1280, 800], [1440, 900], [1600, 900], [1920, 1080], [2560, 1440],
@@ -59,7 +59,7 @@ async function open(ctx, url, where) {
         });
         // WCAG 2.5.8: 24 × 24 px, links inside running text are exempt
         document.querySelectorAll("a, button").forEach(el => {
-          if (el.closest(".legal p, .p-text p")) return;
+          if (el.closest(".legal p, .p-text p, .card__send p")) return;
           const b = el.getBoundingClientRect(), cs = getComputedStyle(el);
           if (!b.width || cs.visibility === "hidden" || el.closest("[aria-hidden=true], .menu, .skip, .clock__list, .bar.is-hidden")) return;
           if (b.height < 23.5) out.push(`small tap target ${Math.round(b.width)}×${Math.round(b.height)}: ${(el.textContent.trim() || el.getAttribute("aria-label") || "").slice(0, 24)}`);
@@ -108,6 +108,31 @@ async function open(ctx, url, where) {
   await pg.goto(`${BASE}/project.html#contour`);
   await pg.waitForTimeout(800);
   if (!await pg.locator(".p-film__note").isVisible()) fail("desktop", "no YouTube note under the film");
+  await pg.close();
+
+  // the postcard: nothing leaves while something is missing, then the note arrives with its picture
+  pg = await open(desk, "contact.html", "postcard");
+  await pg.route("**/data.js", async r => { const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()).replace('endpoint: ""', 'endpoint: "note-test"') }); });
+  let sent = null;
+  await pg.route("**/note-test", r => { sent = r.request().postDataBuffer().toString("latin1"); r.fulfill({ status: 200, body: "{}" }); });
+  await pg.reload();
+  await pg.waitForTimeout(1500);
+  await pg.locator("[data-send]").click();
+  if (sent || !/empty/.test(await pg.locator("[data-status]").textContent())) fail("postcard", "an empty card can be sent");
+  const pad = await pg.locator("canvas[data-pen]").boundingBox();
+  await pg.mouse.move(pad.x + 80, pad.y + 80);
+  await pg.mouse.down();
+  await pg.mouse.move(pad.x + 300, pad.y + 200, { steps: 20 });
+  await pg.mouse.up();
+  await pg.locator("[name=name]").fill("Test");
+  await pg.locator("[name=email]").fill("not an address");
+  await pg.locator("[data-send]").click();
+  if (sent || !/email/.test(await pg.locator("[data-status]").textContent())) fail("postcard", "a wrong email address can be sent");
+  await pg.locator("[name=email]").fill("test@example.com");
+  await pg.locator("[data-send]").click();
+  await pg.waitForTimeout(3500);
+  if (!sent || !/name="note"; filename="pink-room-note.png"/.test(sent) || !sent.includes("test@example.com")) fail("postcard", "note or sender did not arrive");
+  if (!/Thank you/.test(await pg.locator("[data-status]").textContent())) fail("postcard", "no thank you after sending");
   await pg.close();
   await desk.close();
 
