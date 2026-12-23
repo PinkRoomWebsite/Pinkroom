@@ -143,6 +143,39 @@ window.PR_PROJECTS = [
     ]
   },
   {
+    slug: "pas-normal",
+    client: "Pas Normal Studios",
+    title: "Pas Normal",
+    type: "Spec Ad, Film",
+    year: "2026",
+    location: "[TBC]",
+    featured: true,
+    cover: "assets/img/pas-normal-cover.webp",
+    film: "assets/video/pas-normal-film.mp4",
+    poster: "assets/img/pas-normal-film-poster.jpg",
+    stills: [
+      "assets/img/pas-normal-still-01.webp", "assets/img/pas-normal-still-02.webp", "assets/img/pas-normal-still-03.webp", "assets/img/pas-normal-still-04.webp",
+      "assets/img/pas-normal-still-05.webp", "assets/img/pas-normal-still-06.webp", "assets/img/pas-normal-still-07.webp", "assets/img/pas-normal-still-08.webp"
+    ],
+    services: ["Film"],
+    intro: "A spec ad. Nobody ordered it, we wanted to make it.",
+    text: [
+      "One rider, one jersey, 46 seconds. The film is our own take on Pas Normal Studios and was not commissioned by the brand.",
+      "It starts on an indoor trainer in a dark hallway and ends on a mountain road in low sun."
+    ],
+    // The texts are drafts and need to be checked by the team.
+    story: [
+      { layout: "lead", photos: ["assets/img/pas-normal-01.webp", "assets/img/pas-normal-02.webp"], title: "Zip up", text: "The jersey comes first. Black background, one light and a red that does not need any help." },
+      { layout: "wide", photos: ["assets/img/pas-normal-03.webp"], title: "End of the hallway", text: "A trainer, a window and a long dark corridor. From far away the rider is only a silhouette." },
+      { layout: "steps", photos: ["assets/img/pas-normal-04.webp", "assets/img/pas-normal-05.webp"], title: "A little daylight", text: "The light comes in through one window and one skylight. The rest stays black." },
+      { layout: "cover", photos: ["assets/img/pas-normal-06.webp", "assets/img/pas-normal-07.webp", "assets/img/pas-normal-08.webp"], over: "And then, outside.", title: "Off the trainer", text: "A blur turns from red to green and the same rider is out between the trees." },
+      { layout: "wide-left", photos: ["assets/img/pas-normal-09.webp"], title: "Low sun", text: "Camera close to the tarmac, long shadows and an empty road." },
+      { layout: "quote", photos: ["assets/img/pas-normal-10.webp", "assets/img/pas-normal-11.webp"], quote: "Same bike, better view." },
+      { layout: "wide", photos: ["assets/img/pas-normal-12.webp"], title: "Without the red", text: "A few shots are black and white. When the colour comes back, you notice it." },
+      { layout: "end", photos: ["assets/img/pas-normal-13.webp"], text: "Back on the hanger." }
+    ]
+  },
+  {
     slug: "schoeffel-dna",
     client: "Schöffel",
     title: "The All New Schöffel DNA",
@@ -209,14 +242,28 @@ window.PR_PROJECTS = [
     location: "Studio / Lyngen Alps, Norway",
     featured: true,
     cover: "assets/img/contour-10.jpg",
-    youtube: "_FFsIvqWBr0", // The new Contour GUIDE 2.0 climbing skins
+    film: "assets/video/contour-film.mp4", // The new Contour GUIDE 2.0 climbing skins
+    poster: "assets/img/contour-film-poster.jpg",
+    stills: [
+      "assets/img/contour-still-01.webp", "assets/img/contour-still-02.webp", "assets/img/contour-still-03.webp", "assets/img/contour-still-04.webp",
+      "assets/img/contour-still-05.webp", "assets/img/contour-still-06.webp", "assets/img/contour-still-07.webp", "assets/img/contour-still-08.webp"
+    ],
     services: ["Concept", "Creative Direction", "Photography", "Moving Image"],
     intro: "Two launches. One in the studio, one above the Arctic Circle.",
     text: [
       "Two product launch campaigns for Contour: abstract, dynamic and built entirely around each product's key selling points.",
       "One production was shot fully in the studio, the other in the Lyngen Alps in northern Norway."
     ],
-    gallery: ["assets/img/contour-02.jpg", "assets/img/drawyourline-cover.jpg"]
+    // The texts are drafts and need to be checked by the team.
+    story: [
+      { layout: "lead", photos: ["assets/img/contour-01.webp", "assets/img/contour-02.jpg"], title: "Snow in the studio", text: "The first launch, for the GUIDE 2.0 climbing skins. One helmet, one light and a lot of flakes in the air." },
+      { layout: "wide", photos: ["assets/img/drawyourline-cover.jpg"], title: "Two skins, one stage", text: "Petrol hangs from a stand, red sits on black cloth. Everything around them stays dark." },
+      { layout: "quote", photos: ["assets/img/contour-03.webp", "assets/img/contour-04.webp"], quote: "First paint, then contour lines." },
+      { layout: "wide-left", photos: ["assets/video/contour-lyngen-4x3.mp4"], title: "Limited. Edition. Only.", text: "The second launch, far up north. A climbing skin with a leopard print, pink and green, in a place that is mostly white." },
+      { layout: "steps", photos: ["assets/img/contour-05.webp", "assets/img/contour-06.webp"], title: "From the pier to the peak", text: "Skis in hand by the water, skins on, and up through the birch trees." },
+      { layout: "cover", photos: ["assets/img/contour-07.webp", "assets/img/contour-08.webp", "assets/img/contour-09.webp"], over: "Above the Arctic Circle.", title: "Skins off", text: "Up on top the leopard comes off the ski and goes back into the bag." },
+      { layout: "end", photos: ["assets/img/contour-11.webp"], text: "One line down." }
+    ]
   },
   {
     slug: "el-tony",
@@ -367,3 +414,8 @@ window.PR_CITIES = [
   { city: "London", tz: "Europe/London" },
   { city: "Nepal", tz: "Asia/Kathmandu" }
 ];
+
+/* The postcard on contact.html.
+   endpoint: address that receives the note (POST, multipart form: name, company, email, message or the picture `note`).
+   While it is empty, the note is saved as a picture and the visitor's own mail program opens. */
+window.PR_NOTE = { endpoint: "", email: "contact@pinkroom-collective.com" };
